@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.26.0 WIP
+
+### Added
+
+- Add Marquee component
+
 ## 3.25.32 (December 7, 2026)
 
 ### Fixed
