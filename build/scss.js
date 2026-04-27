@@ -39,7 +39,7 @@ for (const file of (await glob('src/less/**/*.less'))
                 .map((mixin) => `    @include ${mixin}();\n`)
                 .join('')}}`,
         );
-    } else if (source.match(/hook-inverse(?!-)/)) {
+    } else if (/hook-inverse(?!-)/.test(source)) {
         /* theme files get their own mixin, so they don't overwrite the core one */
         const mixin = inverseMixinName(file.includes('theme/') ? 'theme' : 'components', filename);
         source = source.replace(/hook-inverse(?!-)/, mixin);
