@@ -6,6 +6,10 @@
 
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
 
+### Changed
+
+- IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
