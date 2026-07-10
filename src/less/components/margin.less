@@ -80,6 +80,9 @@
     margin-bottom: auto;
 }
 
+.uk-margin-auto-vertical-gap { margin-bottom: auto; }
+* + .uk-margin-auto-vertical-gap { margin-top: auto; }
+
 .uk-margin-auto {
     margin-left: auto;
     margin-right: auto;
@@ -274,6 +277,13 @@
     .uk-margin-remove-right\@xl { margin-right: 0; }
 
 }
+
+/*
+ * Trim
+ */
+
+.uk-margin-trim-block > :first-child { margin-top: 0; }
+.uk-margin-trim-block > :last-child { margin-bottom: 0; }
 
 
 // Hooks
