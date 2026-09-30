@@ -10,6 +10,7 @@
 ### Changed
 
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
+- Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
 
 ## 3.25.34 (December 21, 2026)
