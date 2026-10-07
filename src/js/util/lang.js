@@ -178,8 +178,8 @@ export function uniqueBy(array, prop) {
 
 export function pick(obj, props) {
     const result = {};
-    for (const prop of props) {
-        result[prop] = obj[prop];
+    for (const key of props) {
+        result[key] = obj[key];
     }
     return result;
 }
