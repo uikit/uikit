@@ -5,6 +5,7 @@ import {
     css,
     dimensions,
     filter,
+    findIndex,
     getIndex,
     hasClass,
     includes,
@@ -21,17 +22,16 @@ import {
 import { generateId } from '../api/instance';
 import { lazyload } from '../api/observables';
 import Class from '../mixin/class';
+import Connect from '../mixin/connect';
 import { maybeDefaultPreventClick } from '../mixin/event';
-import Togglable from '../mixin/togglable';
 import { keyMap } from '../util/keys';
 
 const wrappers = new WeakMap();
 
 export default {
-    mixins: [Class, Togglable],
+    mixins: [Class, Connect],
 
     props: {
-        animation: Boolean,
         targets: String,
         active: null,
         collapsible: Boolean,
@@ -39,18 +39,25 @@ export default {
         toggle: String,
         content: String,
         offset: Number,
+        switcherConnect: String,
     },
 
     data: {
         targets: '> *',
         active: false,
-        animation: true,
+        animation: [true],
         collapsible: true,
         multiple: false,
         clsOpen: 'uk-open',
+        cls: 'uk-active',
         toggle: '.uk-accordion-title',
         content: '.uk-accordion-content',
         offset: 0,
+        switcherConnect: '',
+    },
+
+    beforeConnect() {
+        this.connect = this.$props.connect = this.switcherConnect;
     },
 
     computed: {
@@ -80,6 +87,13 @@ export default {
             if (active) {
                 this.toggle(active, false);
             }
+        },
+
+        connectChildren() {
+            this.showConnects(
+                findIndex(this.items, (el) => hasClass(el, this.clsOpen)),
+                false,
+            );
         },
 
         toggles() {
@@ -148,17 +162,12 @@ export default {
                 continue;
             }
 
-            toggle.id = generateId(this, toggle);
-            content.id = generateId(this, content);
-
             const active = includes(activeItems, this.items[index]);
-            attr(toggle, {
-                role: isTag(toggle, 'a') ? 'button' : null,
-                'aria-controls': content.id,
-                'aria-expanded': active,
-                'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
-            });
 
+            attr(content, {
+                id: generateId(this, content),
+                'aria-labelledby': toggle.id,
+            });
             if (isTag(content, 'ul')) {
                 if (!content.hasAttribute('role')) {
                     attr(content, 'role', 'list');
@@ -166,38 +175,59 @@ export default {
             } else {
                 attr(content, 'role', 'region');
             }
-            attr(content, 'aria-labelledby', toggle.id);
+
+            const controls = [
+                content.id,
+                ...this.connects.map(({ children }) => children[index]?.id).filter(Boolean),
+            ];
+
+            attr(toggle, {
+                role: isTag(toggle, 'a') ? 'button' : null,
+                'aria-controls': controls.join(' '),
+                'aria-expanded': active,
+                'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
+            });
         }
     },
 
     methods: {
-        toggle(item, animate) {
-            item = this.items[getIndex(item, this.items)];
+        async toggle(item, animate) {
+            animate = animate !== false;
+
+            const next = getIndex(item, this.items);
+
+            item = this.items[next];
             let items = [item];
             const activeItems = filter(this.items, `.${this.clsOpen}`);
+            const isActive = includes(activeItems, item);
 
-            if (!this.multiple && !includes(activeItems, items[0])) {
-                items = items.concat(activeItems);
+            if (isActive && !this.collapsible && activeItems.length < 2) {
+                return;
             }
 
-            if (!this.collapsible && activeItems.length < 2 && includes(activeItems, item)) {
-                items = [];
+            if (!isActive && !this.multiple) {
+                items.push(...activeItems);
             }
 
-            return Promise.all(
-                items.map((el) =>
-                    this.toggleElement(el, !includes(activeItems, el), (el, show) => {
-                        toggleClass(el, this.clsOpen, show);
+            const toggle = (el) =>
+                this.toggleElement(el, !includes(activeItems, el), (el, show) => {
+                    toggleClass(el, this.clsOpen, show);
 
-                        if (animate === false || !this.animation) {
-                            hide($(this.content, el), !show);
-                            return;
-                        }
+                    if (!animate || !this.hasAnimation) {
+                        hide($(this.content, el), !show);
+                        return;
+                    }
 
-                        return transition(el, show, this);
-                    }),
-                ),
-            );
+                    return transition(el, show, this);
+                });
+
+            const hideIndex = () =>
+                findIndex(this.items, (i) => i !== item && includes(activeItems, i));
+
+            return Promise.all([
+                ...items.map(toggle),
+                this.showConnects(isActive ? hideIndex() : next, animate),
+            ]);
         },
     },
 };
