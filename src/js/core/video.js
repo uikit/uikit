@@ -13,12 +13,13 @@ import {
     query,
 } from 'uikit-util';
 import { intersection } from '../api/observables';
+import Media from '../mixin/media';
 import ScrollDriven from '../mixin/scroll-driven';
 
 const loopKey = Symbol();
 
 export default {
-    mixins: [ScrollDriven],
+    mixins: [Media, ScrollDriven],
 
     args: 'autoplay',
 
@@ -42,15 +43,21 @@ export default {
         hoverTarget: false,
         hoverRewind: 0,
         reducedMotionTime: 0,
+        media: '(prefers-reduced-motion: reduce)',
     },
 
     beforeConnect() {
         const isVideo = (this.isVideo = isTag(this.$el, 'video'));
 
+        this.interactionDriven = ['hover', 'parallax'].includes(this.autoplay);
+
+        if (this.interactionDriven && !isVideo) {
+            this.interactionDriven = this.autoplay = false;
+        }
+
         this.restart = isVideo && this.restart;
-        this.parallax = isVideo && this.autoplay === 'parallax';
-        this.manualControl = ['hover', 'parallax'].includes(this.autoplay);
-        this.inviewQueued = this.autoplay === 'inview' && this.inviewQueued;
+        this.parallax = this.autoplay === 'parallax';
+        this.inviewQueued = isVideo && this.autoplay === 'inview' && this.inviewQueued;
 
         if (this.inviewQueued) {
             this.$el[loopKey] = this.$el.loop;
@@ -70,14 +77,10 @@ export default {
         }
 
         if (this.autoplay === 'hover') {
-            if (isVideo) {
-                this.hoverTarget = query(this.hoverTarget, this.$el) || this.$el;
+            this.hoverTarget = query(this.hoverTarget, this.$el) || this.$el;
 
-                if (!isFocusable(this.hoverTarget)) {
-                    this.hoverTarget.tabIndex = 0;
-                }
-            } else {
-                this.autoplay = true;
+            if (!isFocusable(this.hoverTarget)) {
+                this.hoverTarget.tabIndex = 0;
             }
         }
 
@@ -89,16 +92,17 @@ export default {
 
     connected() {
         if (
-            this.isVideo &&
             !this.$el.controls &&
             !this.$el.poster &&
-            (this.manualControl || this.inviewQueued)
+            (this.interactionDriven || this.inviewQueued)
         ) {
             this.cancelPreview = preview(this.$el);
         }
     },
 
     disconnected() {
+        this._reverseAbort?.abort();
+
         this.cancelPreview?.();
         this.cancelPreview = null;
 
@@ -136,11 +140,18 @@ export default {
             filter: ({ autoplay }) => autoplay === 'hover',
 
             handler(e) {
-                if (!isTouch(e)) {
+                if (!isTouch(e) && !this.matchMedia) {
                     this._reverseAbort?.abort();
                     this.pause();
                     this._reverseAbort = playReverse(this.$el, this.hoverRewind);
                 }
+            },
+        },
+        {
+            name: 'loadedmetadata durationchange',
+            filter: ({ parallax }) => parallax,
+            handler() {
+                this.$emit('resize');
             },
         },
         {
@@ -166,12 +177,12 @@ export default {
         }),
 
         intersection({
-            filter: ({ $el, manualControl }) => !manualControl && $el.preload !== 'none',
+            filter: ({ $el, interactionDriven }) => !interactionDriven && $el.preload !== 'none',
             handler([{ isIntersecting }]) {
                 if (!document.fullscreenElement) {
                     if (isIntersecting) {
                         if (this.autoplay) {
-                            this._autoplay();
+                            this.play();
                         }
                     } else {
                         this.pause();
@@ -193,9 +204,9 @@ export default {
             }
 
             const { duration, seeking } = this.$el;
-
             if (!isNaN(duration) && !seeking) {
-                this.$el.currentTime = percent * duration;
+                const value = this.matchMedia ? this.reducedMotionTime : percent * duration;
+                setCurrentTime(this.$el, value);
             }
         },
 
@@ -203,20 +214,14 @@ export default {
     },
 
     methods: {
-        _autoplay() {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        play() {
+            if (this.matchMedia) {
                 this.pause();
 
                 if (this.isVideo) {
-                    this.$el.currentTime = this.reducedMotionTime;
+                    setCurrentTime(this.$el, this.reducedMotionTime);
                 }
-            } else {
-                this.play();
-            }
-        },
-
-        play() {
-            if (this.inviewQueued) {
+            } else if (this.inviewQueued) {
                 queue.set(this.$el, this.inviewQueued);
                 playNextQueued();
             } else {
@@ -231,11 +236,17 @@ export default {
             queue.delete(this.$el);
 
             if (this.restart) {
-                this.$el.currentTime = 0;
+                setCurrentTime(this.$el, 0);
             }
         },
     },
 };
+
+function setCurrentTime(videoEl, time) {
+    if (videoEl.currentTime !== time) {
+        videoEl.currentTime = time;
+    }
+}
 
 function isPlaying(videoEl) {
     return !videoEl.paused && !videoEl.ended;
@@ -270,23 +281,25 @@ const queue = new Map();
 const played = new WeakMap();
 
 let frame;
-async function playNextQueued() {
+function playNextQueued() {
     cancelAnimationFrame(frame);
-    await new Promise((resolve) => (frame = requestAnimationFrame(resolve)));
+    frame = requestAnimationFrame(() => {
+        const getPlayed = (el) => played.get(el) ?? 0;
+        const videos = shuffle(queue.keys()).sort((a, b) => getPlayed(a) - getPlayed(b));
+        let active = videos.filter(isPlaying).length;
 
-    const getPlayed = (el) => played.get(el) ?? 0;
-    const videos = shuffle(queue.keys()).sort((a, b) => getPlayed(a) - getPlayed(b));
+        for (const el of videos) {
+            const maxQueued = queue.get(el);
 
-    for (const el of videos) {
-        const maxQueued = queue.get(el);
+            if (isPlaying(el) || active / queue.size >= maxQueued) {
+                continue;
+            }
 
-        if (isPlaying(el) || videos.filter(isPlaying).length / queue.size >= maxQueued) {
-            continue;
+            played.set(el, getPlayed(el) + 1);
+            play(el);
+            active++;
         }
-
-        played.set(el, getPlayed(el) + 1);
-        play(el);
-    }
+    });
 }
 
 function shuffle(array) {
