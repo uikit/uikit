@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
 - Add text balance class to Text component
 - Add margin trim block class to Margin component
