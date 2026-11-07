@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add support for `h1-h6/a` and `details/summary` markup to Accordion component
 - Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
 - Add text balance class to Text component
@@ -14,6 +15,7 @@
 
 ### Changed
 
+- IMPORTANT: Use heading element with `<a>` inside for the accordion title
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
