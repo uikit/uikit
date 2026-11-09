@@ -22,6 +22,10 @@
 - Show switcher content item if no navigation is connected
 - Replace clean-css with cssnano for stylesheet minification
 
+### Fixed
+
+- Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
