@@ -57,42 +57,12 @@
  ========================================================================== */
 
 /*
- * 1. Optimize animation
- * 2. Create a containing block. In Safari it's neither created by `transform` nor `will-change`.
- * 3. Disable horizontal panning gestures
+ * 1. Create a containing block.
  */
 
 .uk-marquee-items {
     /* 1 */
-    will-change: transform;
-    /* 2 */
     position: relative;
-    /* 3 */
-    touch-action: pan-y;
-        /* 4 */
-    animation: uk-marquee-left 10s linear infinite;
-}
-
-.uk-marquee-items:hover  { animation-play-state: paused; }
-
-@keyframes uk-marquee-left {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
-}
-
-@keyframes uk-marquee-right {
-    0% { transform: translateX(); }
-    100% { transform: translateX(100%); }
-}
-
-@keyframes uk-marquee-top {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-100%); }
-}
-
-@keyframes uk-marquee-bottom {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(100%); }
 }
 
 /*
@@ -120,6 +90,9 @@
  * 1. Let items take content dimensions (0 0 auto)
  *    `max-width` needed to keep image responsiveness and prevent content overflow
  * 2. Create position context
+ * 3. Create animation along offset-path
+ *    Use a large finite iteration count instead of `infinite`, because Firefox throttles
+ *    infinite animations on elements clipped out of view, so items pop in late after wrapping
  */
 
 .uk-marquee-items > * {
@@ -129,6 +102,16 @@
     max-width: 100%;
     /* 2 */
     position: relative;
+    /* 3 */
+    offset-anchor: 0 0;
+    offset-rotate: 0deg;
+    offset-path: path(var(--uk-marquee-path));
+    animation: var(--uk-marquee-duration) linear calc(var(--uk-marquee-start) / -100 * var(--uk-marquee-duration)) 1000000 var(--uk-marquee-direction) uk-marquee;
+}
+
+@keyframes uk-marquee {
+    0% { offset-distance: 0; }
+    100% { offset-distance: 100%; }
 }
 
 
