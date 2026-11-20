@@ -4,8 +4,12 @@
 
 ### Added
 
+- Add Marquee component
 - Add support for `h1-h6/a` and `details/summary` markup to Accordion component
+- Add options to control an additional switcher container to Accordion component
 - Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
+- Add `inview-margin` option to change the autoplay inview area in Video component
+- Add `hover-rewind` option to fast rewind videos after hovering in Video component
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
 - Add text balance class to Text component
 - Add margin trim block class to Margin component
