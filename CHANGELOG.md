@@ -31,6 +31,7 @@
 
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
+- Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
 
 ## 3.25.34 (December 21, 2026)
 
