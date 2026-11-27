@@ -284,12 +284,12 @@ function getBackgroundImageDimensions(el) {
     if (src) {
         image.src = src;
 
-        if (!image.naturalWidth && !loading[src]) {
-            once(image, 'error load', () => {
-                dimensions[src] = toDimensions(image);
-                trigger(el, createEvent('load', false));
-            });
-            loading[src] = true;
+        if (!image.naturalWidth) {
+            // Notify all elements sharing the image, and don't cache the dimensions while loading
+            loading[src] ||= new Promise((resolve) =>
+                once(image, 'error load', () => resolve((dimensions[src] = toDimensions(image)))),
+            );
+            loading[src].then(() => trigger(el, createEvent('load', false)));
 
             return toDimensions(image);
         }
