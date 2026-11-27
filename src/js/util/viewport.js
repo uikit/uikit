@@ -1,5 +1,5 @@
 import { hasClass } from './class';
-import { dimensions, offset, offsetPosition } from './dimensions';
+import { dimensions, offset, offsetPosition, toPx } from './dimensions';
 import { isVisible, parent, parents } from './filter';
 import {
     clamp,
@@ -120,16 +120,24 @@ export function scrolledOver(element, startOffset = 0, endOffset = 0) {
         return 0;
     }
 
+    return scrollRange(element, startOffset, endOffset).percent;
+}
+
+// Offsets are pixels or `toPx()` values, `%` relates to the element's height
+export function scrollRange(element, startOffset = 0, endOffset = 0) {
+    startOffset = toPx(startOffset, 'height', element, true);
+    endOffset = toPx(endOffset, 'height', element, true);
+
     const scrollElement = scrollParent(element, true);
-    const { scrollHeight, scrollTop } = scrollElement;
     const { height: viewportHeight } = offsetViewport(scrollElement);
-    const maxScroll = scrollHeight - viewportHeight;
+    const max = scrollElement.scrollHeight - viewportHeight;
     const elementOffsetTop = offsetPosition(element)[0] - offsetPosition(scrollElement)[0];
 
     const start = Math.max(0, elementOffsetTop - viewportHeight + startOffset);
-    const end = Math.min(maxScroll, elementOffsetTop + element.offsetHeight - endOffset);
+    const end = Math.min(max, elementOffsetTop + element.offsetHeight - endOffset);
+    const percent = start < end ? clamp((scrollElement.scrollTop - start) / (end - start)) : 1;
 
-    return start < end ? clamp((scrollTop - start) / (end - start)) : 1;
+    return { start, end, percent, scrollElement };
 }
 
 export function scrollParents(element, scrollable = false, props = []) {

@@ -11,13 +11,13 @@ import {
 } from 'uikit-util';
 import { intersection } from '../api/observables';
 import Media from '../mixin/media';
-import ScrollDriven from '../mixin/scroll-driven';
+import ScrollProgress from '../mixin/scroll-progress';
 import { mute, pause, play } from './internal/player';
 
 const loopKey = Symbol();
 
 export default {
-    mixins: [Media, ScrollDriven],
+    mixins: [Media, ScrollProgress],
 
     args: 'autoplay',
 

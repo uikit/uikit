@@ -31,6 +31,8 @@
 - IMPORTANT: Use heading element with `<a>` inside for the accordion title
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
 - IMPORTANT: Rename `uk-height-max-*` to `uk-max-height-*` in Height component
+- IMPORTANT: Use scroll-driven animations in Parallax component. Browsers without scroll timeline support show the content without parallax effect
+- IMPORTANT: Use scroll-driven animations for parallax options in Grid component. Browsers without scroll timeline support show the grid without parallax effect
 - Refactor selector specificity in Grid, Base and Form components to remove important keywords in Margin component
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Respect `prefers-reduced-motion` preference for all autoplay modes in Video component
@@ -54,6 +56,7 @@
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
 - Fix Tooltip not closing on ESC or when removed while its input has focus
+- Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
 
 ## WIP

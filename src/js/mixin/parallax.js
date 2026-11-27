@@ -6,6 +6,7 @@ import {
     findIndex,
     isString,
     isUndefined,
+    memoize,
     noop,
     once,
     propName,
@@ -50,17 +51,38 @@ export default {
 
     computed: {
         props(properties, $el) {
-            const stops = {};
-            for (const prop in properties) {
-                if (prop in props && !isUndefined(properties[prop])) {
-                    stops[prop] = properties[prop].slice();
+            // Parsing reads computed styles, which must not include a running animation
+            const parse = () => {
+                const stops = {};
+                for (const prop in properties) {
+                    if (prop in props && !isUndefined(properties[prop])) {
+                        stops[prop] = properties[prop].slice();
+                    }
                 }
+                const result = {};
+                for (const prop in stops) {
+                    result[prop] = props[prop](prop, $el, stops[prop], stops, properties);
+                }
+                return result;
+            };
+
+            return this.withoutAnimation ? this.withoutAnimation($el, parse) : parse();
+        },
+
+        // Keyframes at the stops, the browser interpolates linearly in between
+        keyframes(properties) {
+            const offsets = new Set([0, 1]);
+            for (const prop in this.props) {
+                const stops = parseStops(properties[prop]).map(([, percent]) => percent);
+                stops.forEach((percent, i) =>
+                    // Two stops at the same percent jump right after it
+                    offsets.add(clamp(percent === stops[i - 1] ? percent + 1e-9 : percent)),
+                );
             }
-            const result = {};
-            for (const prop in stops) {
-                result[prop] = props[prop](prop, $el, stops[prop], stops, properties);
-            }
-            return result;
+
+            return [...offsets]
+                .sort((a, b) => a - b)
+                .map((offset) => ({ ...this.getCss(offset, false), offset }));
         },
     },
 
@@ -75,12 +97,14 @@ export default {
             resetProps(this.$el, this.getCss(0));
         },
 
-        getCss(percent) {
+        getCss(percent, willChange = true) {
             const css = {};
             for (const prop in this.props) {
                 this.props[prop](css, clamp(percent));
             }
-            css.willChange = Object.keys(css).map(propName).join(',');
+            if (willChange) {
+                css.willChange = Object.keys(css).map(propName).join(',');
+            }
             return css;
         },
     },
@@ -205,8 +229,7 @@ function backgroundFn(prop, el, stops, props, { bgSize: [width, height] = [] }) 
     }
 
     if (getCssValue(el, 'backgroundSize', '') === 'cover') {
-        const dimImage =
-            width && height ? { width, height } : getBackgroundImageDimensions(el);
+        const dimImage = width && height ? { width, height } : getBackgroundImageDimensions(el);
         return backgroundCoverFn(dimImage, el, props);
     }
 
@@ -266,7 +289,8 @@ function setBackgroundPosFn(bgProps, positions, props) {
     return function (css, percent) {
         for (const prop of bgProps) {
             const value = getValue(props[prop], percent);
-            css[`background-position-${prop.slice(-1)}`] = `calc(${positions[prop]} + ${value}px)`;
+            css[`backgroundPosition${ucfirst(prop.slice(-1))}`] =
+                `calc(${positions[prop]} + ${value}px)`;
         }
     };
 }
@@ -401,3 +425,14 @@ function fillObject(keys, value) {
 export function ease(percent, easing) {
     return easing >= 0 ? Math.pow(percent, easing + 1) : 1 - Math.pow(1 - percent, 1 - easing);
 }
+
+// Samples `ease()` as a `linear()` easing, supported by all browsers with scroll timelines
+export const toEasing = memoize((easing) => {
+    if (!easing) {
+        return 'linear';
+    }
+
+    const steps = 50;
+    const points = Array.from({ length: steps + 1 }, (_, i) => +ease(i / steps, easing).toFixed(4));
+    return `linear(${points})`;
+});

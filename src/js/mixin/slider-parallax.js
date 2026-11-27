@@ -1,7 +1,7 @@
-import ScrollDriven from './scroll-driven';
+import ScrollProgress from './scroll-progress';
 
 export default {
-    mixins: [ScrollDriven],
+    mixins: [ScrollProgress],
 
     props: {
         parallax: Boolean,
