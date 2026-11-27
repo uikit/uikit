@@ -43,7 +43,7 @@ function handleMouseDrag(e) {
     const { $el: el, threshold } = this;
     let started;
 
-    const isVertical = hasClass(el, 'uk-overflow-fade-vertical');
+    const isVertical = hasClass(el, 'uk-overflow-fade-y');
     const prop = isVertical ? 'y' : 'x';
     const origin = getEventPos(e);
     let pos = origin;
