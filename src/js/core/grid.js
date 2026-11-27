@@ -1,12 +1,23 @@
-import { addClass, css, isRtl, scrolledOver, sumBy, toFloat, toggleClass, toPx } from 'uikit-util';
-import { scroll } from '../api/observables';
+import {
+    addClass,
+    css,
+    isRtl,
+    isVisible,
+    scrollRange,
+    sumBy,
+    toFloat,
+    toggleClass,
+    toPx,
+} from 'uikit-util';
+import { scrollRangeResize } from '../api/observables';
 import Class from '../mixin/class';
+import ScrollTimeline, { hasScrollTimeline } from '../mixin/scroll-timeline';
 import Margin from './margin';
 
 export default {
     extends: Margin,
 
-    mixins: [Class],
+    mixins: [Class, ScrollTimeline],
 
     name: 'grid',
 
@@ -33,7 +44,10 @@ export default {
         this.masonry && addClass(this.$el, 'uk-flex-top', 'uk-flex-wrap-top');
     },
 
-    observe: scroll({ filter: ({ parallax, parallaxJustify }) => parallax || parallaxJustify }),
+    observe: scrollRangeResize({
+        filter: ({ parallax, parallaxJustify }) =>
+            hasScrollTimeline && (parallax || parallaxJustify),
+    }),
 
     update: [
         {
@@ -49,7 +63,9 @@ export default {
                 const { rows } = data;
                 let { masonry, parallax, parallaxJustify } = this;
 
-                parallax = Math.max(0, toPx(parallax));
+                // Without scroll timelines, the grid is shown without parallax effect
+                parallax = hasScrollTimeline ? Math.max(0, toPx(parallax)) : 0;
+                parallaxJustify &&= hasScrollTimeline;
 
                 // Filter component makes elements positioned absolute
                 if (
@@ -59,7 +75,7 @@ export default {
                         rows.some((row) => row[i] && row[i].offsetWidth !== el.offsetWidth),
                     )
                 ) {
-                    return (data.translates = data.scrollColumns = false);
+                    return (data.translates = data.scrollColumns = data.items = false);
                 }
 
                 let gutter = toFloat(css(this.$el, 'row-gap'));
@@ -78,8 +94,6 @@ export default {
                 const height = Math.max(0, ...columnHeights);
 
                 let scrollColumns;
-                let parallaxStart;
-                let parallaxEnd;
                 if (parallax || parallaxJustify) {
                     scrollColumns = columnHeights.map((hgt, i) =>
                         parallaxJustify ? height - hgt + parallax : parallax / (i % 2 || 8),
@@ -89,16 +103,25 @@ export default {
                             ...columnHeights.map((hgt, i) => hgt + scrollColumns[i] - height),
                         );
                     }
-                    parallaxStart = toPx(this.parallaxStart, 'height', this.$el, true);
-                    parallaxEnd = toPx(this.parallaxEnd, 'height', this.$el, true);
                 }
 
+                // Keyframes are kept while only the scroll range changes
+                const items = columns.flatMap((column, i) =>
+                    column.map((el, j) => {
+                        const [x, y] = translates?.[i][j] ?? [0, 0];
+                        const scroll = scrollColumns?.[i] ?? 0;
+                        const translate = (percent) => ({
+                            translate: `${x}px ${y + percent * scroll}px`,
+                        });
+
+                        return { el, translate, keyframes: [translate(0), translate(1)] };
+                    }),
+                );
+
                 return {
-                    columns,
+                    items,
                     translates,
                     scrollColumns,
-                    parallaxStart,
-                    parallaxEnd,
                     padding: parallax,
                     height: translates ? height : '',
                 };
@@ -113,34 +136,36 @@ export default {
         },
 
         {
-            read({ rows, scrollColumns, parallaxStart, parallaxEnd }) {
+            read({ rows, scrollColumns }) {
+                // Hidden grids are updated once shown, on the resize of the grid
+                if (!isVisible(this.$el)) {
+                    return false;
+                }
+
                 return {
-                    scrolled:
+                    range:
                         scrollColumns && !positionedAbsolute(rows)
-                            ? scrolledOver(this.$el, parallaxStart, parallaxEnd)
+                            ? scrollRange(this.$el, this.parallaxStart, this.parallaxEnd)
                             : false,
                 };
             },
 
-            write({ columns, scrolled, scrollColumns, translates }) {
-                if (scrolled === false && !translates) {
-                    return;
-                }
-
-                columns.forEach((column, i) =>
-                    column.forEach((el, j) => {
-                        let [x, y] = translates?.[i][j] ?? [0, 0];
-
-                        if (scrolled) {
-                            y += scrolled * scrollColumns[i];
-                        }
-
-                        css(el, 'translate', `${x}px ${y}px`);
-                    }),
+            write({ items, range, translates }) {
+                this.animateOnScroll(
+                    range || translates
+                        ? items.map(({ el, translate, keyframes }) => [
+                              el,
+                              {
+                                  range,
+                                  keyframes: range && keyframes,
+                                  style: translate(range ? range.percent : 0),
+                              },
+                          ])
+                        : [],
                 );
             },
 
-            events: ['scroll', 'resize'],
+            events: ['resize', 'scrollRange'],
         },
     ],
 };

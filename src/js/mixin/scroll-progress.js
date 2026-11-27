@@ -1,7 +1,8 @@
-import { query, scrolledOver, toPx } from 'uikit-util';
+import { query, scrolledOver } from 'uikit-util';
 import { resize, scroll } from '../api/observables';
 import { ease } from './parallax';
 
+// Scroll progress computed on scroll, for effects which cannot run on a scroll timeline
 export default {
     props: {
         parallaxTarget: Boolean,
@@ -42,11 +43,12 @@ export default {
                 return;
             }
 
-            const start = toPx(this.parallaxStart, 'height', target, true);
-            const end = toPx(this.parallaxEnd, 'height', target, true);
-            const percent = ease(scrolledOver(target, start, end), this.parallaxEasing);
-
-            return { percent };
+            return {
+                percent: ease(
+                    scrolledOver(target, this.parallaxStart, this.parallaxEnd),
+                    this.parallaxEasing,
+                ),
+            };
         },
 
         events: ['scroll', 'resize'],
