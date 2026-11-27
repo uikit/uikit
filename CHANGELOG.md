@@ -5,10 +5,9 @@
 ### Added
 
 - Add Marquee component
+- Add overflow offset x/y to preserve content that overflows perpendicular to the overflow direction to Overflow component
 - Add overflow fade animate to adjust edge fades based on scroll position to Overflow component
-- Add overflow fade offset to preserve content that overflows perpendicular to the fade direction to Overflow component
 - Add overflow fade outside to move the fade area outside the content bounds to Overflow component
-- Add overflow fade grid to prepare flex-based content for native scrolling to Overflow component
 - Add support for `h1-h6/a` and `details/summary` markup to Accordion component
 - Add options to control an additional switcher container to Accordion component
 - Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
@@ -28,7 +27,7 @@
 ### Changed
 
 - IMPORTANT: Remove `uk-overflow-fade` attribute. Use `uk-overflow-fade-*` classes and `uk-overflow-drag` attribute instead
-- IMPORTANT: Remove `uk-slider-container-offset` class and its Less variable. Use `uk-overflow-fade-offset` class instead
+- IMPORTANT: Remove `uk-slider-container-offset` class and its Less variable. Use `uk-overflow-offset-x/y` classes instead
 - IMPORTANT: Use heading element with `<a>` inside for the accordion title
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
 - IMPORTANT: Rename `uk-height-max-*` to `uk-max-height-*` in Height component
@@ -36,7 +35,7 @@
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Respect `prefers-reduced-motion` preference for all autoplay modes in Video component
 - Move logo, dropcap and floating shadow from utility to their own components
-- Moved Search component LESS import to load after the Form component
+- Move Search component LESS import to load after the Form component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
 - Show switcher content item if no navigation is connected
 - Replace clean-css with cssnano for stylesheet minification
@@ -45,8 +44,7 @@
 
 ### Removed
 
-- Remove JavaScript edge fade calculation from Overflow Fade component. Use the CSS-only animate modifier instead.
-- Remove container offset from Slider component. Use Overflow component instead.
+- Remove JavaScript edge fade calculation from Overflow Fade component. Use the CSS-only animate modifier instead
 - Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement` and `toEventTargets` utility functions
 
 ### Fixed
