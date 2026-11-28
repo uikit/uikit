@@ -27,7 +27,7 @@ export default {
             this._translate(prevIndex === nextIndex ? 1 : slidePercent);
         },
 
-        events: ['scroll', 'resize'],
+        events: ['scroll', 'resize', 'scrollRange'],
     },
 
     methods: {
