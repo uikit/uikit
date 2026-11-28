@@ -58,6 +58,7 @@
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
+- Fix parallax not updating on viewport height changes in Slider, Slideshow and Video components
 
 ## WIP
 
