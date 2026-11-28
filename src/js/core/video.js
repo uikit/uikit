@@ -208,7 +208,7 @@ export default {
             }
         },
 
-        events: ['scroll', 'resize'],
+        events: ['scroll', 'resize', 'scrollRange'],
     },
 
     methods: {

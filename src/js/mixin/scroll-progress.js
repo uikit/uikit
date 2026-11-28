@@ -1,5 +1,5 @@
 import { query, scrolledOver } from 'uikit-util';
-import { resize, scroll } from '../api/observables';
+import { scroll, scrollRangeResize } from '../api/observables';
 import { ease } from './parallax';
 
 // Scroll progress computed on scroll, for effects which cannot run on a scroll timeline
@@ -20,8 +20,8 @@ export default {
     },
 
     observe: [
-        resize({
-            target: ({ $el, parallaxTarget }) => [$el, parallaxTarget],
+        scrollRangeResize({
+            target: ({ parallaxTarget }) => parallaxTarget,
             filter: ({ parallax }) => parallax,
         }),
         scroll({ filter: ({ parallax }) => parallax }),
@@ -51,6 +51,6 @@ export default {
             };
         },
 
-        events: ['scroll', 'resize'],
+        events: ['scroll', 'resize', 'scrollRange'],
     },
 };
