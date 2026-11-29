@@ -96,7 +96,7 @@ export async function compile(
             svgPlugin(),
 
             esbuild({
-                target: 'safari14',
+                target: 'safari15.4',
                 sourceMap: !!debug,
                 minify: false,
                 supported: { destructuring: true },
@@ -135,7 +135,7 @@ export async function compile(
                 debug
                     ? undefined
                     : esbuildMinify({
-                          target: 'safari14',
+                          target: 'safari15.4',
                           supported: { destructuring: true },
                       }),
             ],
