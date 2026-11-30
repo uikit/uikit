@@ -23,7 +23,8 @@ import {
 import { callUpdate } from './update';
 
 export function resize(options) {
-    return observe(observeResize, options, 'resize');
+    // Also passed when the targets are updated, `observeResize()` only defaults to it initially
+    return observe(observeResize, { options: { box: 'border-box' }, ...options }, 'resize');
 }
 
 export function intersection(options) {
