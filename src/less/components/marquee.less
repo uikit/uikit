@@ -19,26 +19,22 @@
  ========================================================================== */
 
 /*
- * 1. Fallback for Safari 15.8 and older
- * 2. Clip child elements
+ * 1. Clip child elements
  *    `clip` prevents accidental scrolling through elements in slide getting focused
  *    `clip` also works in only one direction
- * 3. Prevent tab highlighting on iOS.
+ * 2. Prevent tab highlighting on iOS.
  */
 
 .uk-marquee {
     /* 1 */
-    overflow-x: hidden;
-    /* 2 */
     overflow-x: clip;
-    /* 3 */
+    /* 2 */
     -webkit-tap-highlight-color: transparent;
     .hook-marquee();
 }
 
 .uk-marquee-vertical {
     overflow: visible;
-    overflow-y: hidden;
     overflow-y: clip;
 }
 
