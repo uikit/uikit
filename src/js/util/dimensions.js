@@ -1,5 +1,4 @@
 import { $, append, remove } from './dom';
-import { on } from './event';
 import {
     isDocument,
     isElement,
@@ -198,10 +197,13 @@ function percent(base, value) {
 }
 
 let vh;
+let vhKey;
 let vhEl;
 
+// Measured per window size, independent of the order of resize listeners
 function getViewportHeight() {
-    if (vh) {
+    const key = `${window.innerWidth}x${window.innerHeight}`;
+    if (vh && vhKey === key) {
         return vh;
     }
     if (!vhEl) {
@@ -210,11 +212,11 @@ function getViewportHeight() {
             height: '100vh',
             position: 'fixed',
         });
-        on(window, 'resize', () => (vh = null));
     }
 
     append(document.body, vhEl);
     vh = vhEl.clientHeight;
+    vhKey = key;
     remove(vhEl);
     return vh;
 }
