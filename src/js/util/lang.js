@@ -143,10 +143,6 @@ export function swap(value, a, b) {
     return value.replace(new RegExp(`${a}|${b}`, 'g'), (match) => (match === a ? b : a));
 }
 
-export function last(array) {
-    return array[array.length - 1];
-}
-
 export function each(obj, cb) {
     for (const key in obj) {
         if (false === cb(obj[key], key)) {
