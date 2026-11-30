@@ -45,7 +45,7 @@
 ### Removed
 
 - Remove JavaScript edge fade calculation from Overflow Fade component. Use the CSS-only animate modifier instead
-- Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement` and `toEventTargets` utility functions
+- Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets` and `last` utility functions
 
 ### Fixed
 

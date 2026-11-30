@@ -1,4 +1,4 @@
-import { dimensions, getEventPos, last, on, pointInRect } from 'uikit-util';
+import { dimensions, getEventPos, on, pointInRect } from 'uikit-util';
 
 export class MouseTracker {
     init() {
@@ -33,7 +33,7 @@ export class MouseTracker {
         const { left, right, top, bottom } = p;
 
         const [prevPosition] = this.positions;
-        const position = last(this.positions);
+        const position = this.positions.at(-1);
         const path = [prevPosition, position];
 
         if (pointInRect(position, p)) {
