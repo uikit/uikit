@@ -1,6 +1,5 @@
-import { inBrowser } from './env';
 import { on } from './event';
-import { noop, toNodes } from './lang';
+import { toNodes } from './lang';
 
 export function observeIntersection(targets, cb, options = {}, { intersecting = true } = {}) {
     const observer = new IntersectionObserver(
@@ -20,13 +19,8 @@ export function observeIntersection(targets, cb, options = {}, { intersecting = 
     return observer;
 }
 
-const hasResizeObserver = inBrowser && window.ResizeObserver;
 export function observeResize(targets, cb, options = { box: 'border-box' }) {
-    if (hasResizeObserver) {
-        return observe(ResizeObserver, targets, cb, options);
-    }
-
-    return { disconnect: noop };
+    return observe(ResizeObserver, targets, cb, options);
 }
 
 export function observeViewportResize(cb) {
