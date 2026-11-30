@@ -1,4 +1,3 @@
-import { inBrowser } from './env';
 import { on } from './event';
 import { toNodes } from './lang';
 
@@ -20,15 +19,8 @@ export function observeIntersection(targets, cb, options = {}, { intersecting = 
     return observer;
 }
 
-const hasResizeObserver = inBrowser && window.ResizeObserver;
 export function observeResize(targets, cb, options = { box: 'border-box' }) {
-    if (hasResizeObserver) {
-        return observe(ResizeObserver, targets, cb, options);
-    }
-
-    // Fallback Safari < 13.1
-    const off = [on(window, 'load resize', cb), on(document, 'loadedmetadata load', cb, true)];
-    return { disconnect: () => off.forEach((cb) => cb()) };
+    return observe(ResizeObserver, targets, cb, options);
 }
 
 export function observeViewportResize(cb) {
