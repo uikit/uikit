@@ -52,6 +52,7 @@
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
+- Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
 
 ## 3.25.34 (December 21, 2026)
 
