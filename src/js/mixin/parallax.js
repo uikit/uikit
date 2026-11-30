@@ -199,7 +199,7 @@ function strokeFn(prop, el, stops) {
 
     const unit = getUnit(stops);
     const length = getMaxPathLength(el);
-    stops = parseStops(stops.reverse(), (stop) => {
+    stops = parseStops(stops, (stop) => {
         stop = toFloat(stop);
         return unit === '%' ? (stop * length) / 100 : stop;
     });
@@ -210,8 +210,9 @@ function strokeFn(prop, el, stops) {
 
     css(el, 'strokeDasharray', length);
 
+    // Stops are the drawn length, the dash offset hides the rest
     return (css, percent) => {
-        css.strokeDashoffset = getValue(stops, percent);
+        css.strokeDashoffset = length - getValue(stops, percent);
     };
 }
 

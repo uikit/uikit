@@ -59,6 +59,7 @@
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
 - Fix parallax not updating on viewport height changes in Slider, Slideshow and Video components
+- Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
 
 ## 3.25.32 (December 7, 2026)
 
