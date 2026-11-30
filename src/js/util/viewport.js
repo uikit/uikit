@@ -176,35 +176,27 @@ export function offsetViewport(scrollElement) {
     const documentScrollingElement = scrollingElement(scrollElement);
     const useWindow = !isNode(scrollElement) || scrollElement.contains(documentScrollingElement);
 
-    if (useWindow && window.visualViewport) {
+    if (useWindow) {
         let { height, width, scale, pageTop: top, pageLeft: left } = window.visualViewport;
         height = Math.round(height * scale);
         width = Math.round(width * scale);
         return { height, width, top, left, bottom: top + height, right: left + width };
     }
 
-    let rect = offset(useWindow ? window : scrollElement);
+    const rect = offset(scrollElement);
     if (css(scrollElement, 'display') === 'inline') {
         return rect;
     }
 
-    const { body, documentElement } = window.document;
-    const viewportElement = useWindow
-        ? documentScrollingElement === documentElement ||
-          // In quirks mode the scrolling element is body, even though the viewport is html
-          documentScrollingElement.clientHeight < body.clientHeight
-            ? documentScrollingElement
-            : body
-        : scrollElement;
     for (let [prop, dir, start, end] of [
         ['width', 'x', 'left', 'right'],
         ['height', 'y', 'top', 'bottom'],
     ]) {
         const subpixel = rect[prop] % 1;
 
-        rect[start] += toFloat(css(viewportElement, `border-${start}-width`));
+        rect[start] += toFloat(css(scrollElement, `border-${start}-width`));
         rect[prop] = rect[dir] =
-            viewportElement[`client${ucfirst(prop)}`] -
+            scrollElement[`client${ucfirst(prop)}`] -
             (subpixel ? (subpixel < 0.5 ? -subpixel : 1 - subpixel) : 0);
         rect[end] = rect[prop] + rect[start];
     }
