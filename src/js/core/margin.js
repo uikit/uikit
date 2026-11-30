@@ -55,7 +55,7 @@ export default {
                 for (const el of row) {
                     toggleClass(el, this.margin, rows[0] !== row);
                     toggleClass(el, this.firstRow, rows[0] === row);
-                    toggleClass(el, this.firstColumn, row[isRtl ? row.length - 1 : 0] === el);
+                    toggleClass(el, this.firstColumn, row.at(isRtl ? -1 : 0) === el);
                 }
             }
         },

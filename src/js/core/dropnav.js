@@ -210,7 +210,7 @@ export default {
                 }
 
                 const elements = getFocusableElements(current);
-                if (target === elements[e.shiftKey ? 0 : elements.length - 1]) {
+                if (target === elements.at(e.shiftKey ? 0 : -1)) {
                     active.targetEl.focus();
                     if (e.shiftKey) {
                         e.preventDefault();
