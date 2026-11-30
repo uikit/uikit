@@ -78,8 +78,13 @@
 }
 
 /* 2 */
-:where(.uk-overflow-fade-x, .uk-overflow-fade-y) {
-    overflow: auto;
+:where(.uk-overflow-fade-x) {
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+:where(.uk-overflow-fade-y) {
+    overflow-y: auto;
     scrollbar-width: none;
 }
 
