@@ -2,6 +2,7 @@ import {
     $$,
     css,
     dimensions,
+    inBrowser,
     intersectRect,
     matches,
     observeResize,
@@ -158,18 +159,21 @@ function findTargetColor(target) {
     return last ? `uk-${last}` : '';
 }
 
-// TODO: once it becomes Baseline `element.checkVisibility({ opacityProperty: true, visibilityProperty: true })`
-function checkVisibility(element) {
-    if (css(element, 'visibility') !== 'visible') {
-        return false;
-    }
+const checkVisibility =
+    inBrowser && Element.prototype.checkVisibility
+        ? (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+        : // TODO: Remove once the build target is Safari 17.4
+          (element) => {
+              if (css(element, 'visibility') !== 'visible') {
+                  return false;
+              }
 
-    while (element) {
-        if (css(element, 'opacity') === '0') {
-            return false;
-        }
-        element = parent(element);
-    }
+              while (element) {
+                  if (css(element, 'opacity') === '0') {
+                      return false;
+                  }
+                  element = parent(element);
+              }
 
-    return true;
-}
+              return true;
+          };
