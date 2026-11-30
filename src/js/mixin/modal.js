@@ -7,7 +7,6 @@ import {
     includes,
     isFocusable,
     isSameSiteAnchor,
-    last,
     matches,
     on,
     once,
@@ -251,7 +250,7 @@ function animate(el, show, { transitionElement, _toggle }) {
 
 function preventBackgroundFocus(modal) {
     return on(document, 'focusin', (e) => {
-        if (last(active) !== modal || modal.$el.contains(e.target)) {
+        if (active.at(-1) !== modal || modal.$el.contains(e.target)) {
             return;
         }
 
@@ -273,14 +272,14 @@ function listenForBackgroundClose(modal) {
             (!modal.overlay || modal.$el.contains(target)) &&
             Boolean(modal.panel) &&
             !modal.panel.contains(target),
-        () => last(active) === modal,
+        () => active.at(-1) === modal,
     );
 }
 
 function listenForEscClose(modal) {
     return onEscape(
         () => modal.hide(),
-        () => last(active) === modal,
+        () => active.at(-1) === modal,
     );
 }
 

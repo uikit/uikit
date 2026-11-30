@@ -9,7 +9,6 @@ import {
     getIndex,
     includes,
     isVisible,
-    last,
     toFloat,
     toNumber,
     toggleClass,
@@ -57,7 +56,7 @@ export default {
             }
 
             if (this.center) {
-                return last(this.sets);
+                return this.sets.at(-1);
             }
 
             let lft = 0;
@@ -314,10 +313,10 @@ export default {
 
         getIndexAt(percent) {
             const widths = this.slideWidths;
-            const width = (i) => widths[i] ?? 0;
+            const width = (i) => widths.at(i) ?? 0;
             let index = -1;
             const scrollDist = this.center
-                ? sum(widths) - (width(0) + width(widths.length - 1)) / 2
+                ? sum(widths) - (width(0) + width(-1)) / 2
                 : sum(widths.slice(0, this.maxIndex));
 
             let dist = percent * scrollDist;
