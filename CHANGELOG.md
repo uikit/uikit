@@ -5,6 +5,9 @@
 ### Added
 
 - Add Marquee component
+- Add overflow offset x/y to preserve content that overflows perpendicular to the overflow direction to Overflow component
+- Add overflow fade animate to adjust edge fades based on scroll position to Overflow component
+- Add overflow fade outside to move the fade area outside the content bounds to Overflow component
 - Add support for `h1-h6/a` and `details/summary` markup to Accordion component
 - Add options to control an additional switcher container to Accordion component
 - Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
@@ -21,14 +24,23 @@
 
 ### Changed
 
+- IMPORTANT: Remove `uk-overflow-fade` attribute. Use `uk-overflow-fade-*` classes and `uk-overflow-drag` attribute instead
 - IMPORTANT: Use heading element with `<a>` inside for the accordion title
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
 - IMPORTANT: Rename `uk-height-max-*` to `uk-max-height-*` in Height component
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
+- Move logo, dropcap, floating shadow and overflow from utility to their own components
+- Move Search component LESS import to load after the Form component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
 - Show switcher content item if no navigation is connected
 - Replace clean-css with cssnano for stylesheet minification
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
+
+### Removed
+
+- Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
+- Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
+- Remove `min-width: max-content` from children of overflow fade containers in Overflow component
 
 ### Fixed
 
