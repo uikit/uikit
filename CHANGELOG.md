@@ -36,7 +36,7 @@
 - Refactor selector specificity in Grid, Base and Form components to remove important keywords in Margin component
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Respect `prefers-reduced-motion` preference for all autoplay modes in Video component
-- Move logo, dropcap and floating shadow from utility to their own components
+- Move logo, dropcap, floating shadow and overflow from utility to their own components
 - Move Search component LESS import to load after the Form component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
 - Show switcher content item if no navigation is connected
@@ -46,7 +46,9 @@
 
 ### Removed
 
-- Remove JavaScript edge fade calculation from Overflow Fade component. Use the CSS-only animate modifier instead
+- Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
+- Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
+- Remove `min-width: max-content` from children of overflow fade containers in Overflow component
 - Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets` and `last` utility functions
 
 ### Fixed
