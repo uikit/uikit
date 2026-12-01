@@ -1,6 +1,6 @@
 import {
+    css,
     getEventPos,
-    hasClass,
     isInput,
     isTouch,
     on,
@@ -37,14 +37,24 @@ function handleMouseDrag(e) {
         return;
     }
 
+    const { $el: el, threshold } = this;
+    const axes = ['x', 'y'].filter((axis) => {
+        const size = axis === 'x' ? 'Width' : 'Height';
+        return (
+            el[`scroll${size}`] > el[`client${size}`] &&
+            /auto|scroll/.test(css(el, `overflow-${axis}`))
+        );
+    });
+
+    if (!axes.length) {
+        return;
+    }
+
     e.preventDefault();
 
     const pointerOptions = { passive: false, capture: true };
-    const { $el: el, threshold } = this;
     let started;
 
-    const isVertical = hasClass(el, 'uk-overflow-fade-y');
-    const prop = isVertical ? 'y' : 'x';
     const origin = getEventPos(e);
     let pos = origin;
 
@@ -55,10 +65,12 @@ function handleMouseDrag(e) {
         const lastPos = pos;
         pos = getEventPos(e);
 
-        started ||= Math.abs(pos[prop] - origin[prop]) > threshold;
+        started ||= axes.some((axis) => Math.abs(pos[axis] - origin[axis]) > threshold);
 
         if (started) {
-            el[isVertical ? 'scrollTop' : 'scrollLeft'] += lastPos[prop] - pos[prop];
+            for (const axis of axes) {
+                el[axis === 'x' ? 'scrollLeft' : 'scrollTop'] += lastPos[axis] - pos[axis];
+            }
         }
     }
 
