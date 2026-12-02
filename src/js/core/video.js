@@ -3,6 +3,7 @@ import {
     isFocusable,
     isTag,
     isTouch,
+    matches,
     observeIntersection,
     on,
     parent,
@@ -121,6 +122,10 @@ export default {
             filter: ({ autoplay }) => autoplay === 'hover',
 
             handler(e) {
+                if (e.type === 'focusin' && !matches(e.target, ':focus-visible')) {
+                    return;
+                }
+
                 this._reverseAbort?.abort();
 
                 if (!isTouch(e) || !isPlaying(this.$el)) {
