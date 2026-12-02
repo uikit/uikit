@@ -45,35 +45,29 @@ export default {
         },
     },
 
+    disconnected() {
+        this.inView = false;
+    },
+
     observe: [
         resize({
             target: ({ $el, items }) => [$el, ...items],
         }),
         intersection({
+            handler([{ isIntersecting }]) {
+                this.inView = isIntersecting;
+                isIntersecting && preloadNext(this);
+            },
+            args: { intersecting: false },
+        }),
+        intersection({
             handler(entries) {
-                let active;
                 for (const entry of entries) {
                     entry.target.inert = !entry.isIntersecting;
-                    active ||= entry.isIntersecting && entry.target;
                 }
 
-                if (!active) {
-                    return;
-                }
-
-                const { items } = this;
-                const index = items.indexOf(active);
-                if (!~index) {
-                    return;
-                }
-
-                const direction = this.reverse ? 1 : -1;
-                for (let offset = 1; offset < items.length; offset++) {
-                    const item = items[getIndex(index + direction * offset, items)];
-                    if (item.inert) {
-                        preloadMedia(item);
-                        break;
-                    }
+                if (this.inView && entries.some(({ isIntersecting }) => isIntersecting)) {
+                    preloadNext(this);
                 }
             },
             target: ({ items }) => items,
@@ -143,3 +137,22 @@ export default {
         events: ['resize'],
     },
 };
+
+function preloadNext({ items, reverse }) {
+    const index = items.findIndex((item) => !item.inert);
+
+    if (!~index) {
+        return;
+    }
+
+    // Visible items form a contiguous run, so walking from any of them in scroll
+    // direction reaches the next hidden item
+    const direction = reverse ? 1 : -1;
+    for (let offset = 1; offset < items.length; offset++) {
+        const item = items[getIndex(index + direction * offset, items)];
+        if (item.inert) {
+            preloadMedia(item);
+            break;
+        }
+    }
+}
