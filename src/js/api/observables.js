@@ -2,6 +2,7 @@ import {
     $$,
     getEventPos,
     isFunction,
+    isTag,
     isTouch,
     noop,
     observeIntersection,
@@ -38,9 +39,9 @@ export function mutation(options) {
 export function lazyload(options = {}) {
     return intersection({
         handler: function (entries, observer) {
-            const { targets = this.$el, preload = 5, media = false } = options;
+            const { targets = this.$el, preload, media = false } = options;
             for (const el of toNodes(isFunction(targets) ? targets(this) : targets)) {
-                (media ? preloadMedia : loadLazyElements)(el, preload);
+                preloadMedia(el, preload, media);
             }
 
             for (const { isIntersecting, target } of entries) {
@@ -51,18 +52,15 @@ export function lazyload(options = {}) {
     });
 }
 
-export function preloadMedia(el, preload = 5) {
-    loadLazyElements(el, preload);
-
-    for (const video of $$('video[preload="none"]', el)) {
-        video.preload = '';
+export function preloadMedia(el, preload = 4, videos = true) {
+    const selector = `[loading="lazy"]${videos ? ',video[preload="none"]' : ''}`;
+    for (const node of $$(selector, el).slice(0, preload)) {
+        if (isTag(node, 'video')) {
+            node.preload = 'metadata';
+        } else {
+            removeAttr(node, 'loading');
+        }
     }
-}
-
-function loadLazyElements(el, preload) {
-    $$('[loading="lazy"]', el)
-        .slice(0, preload - 1)
-        .forEach((el) => removeAttr(el, 'loading'));
 }
 
 export function viewport(options) {

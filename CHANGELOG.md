@@ -44,6 +44,7 @@
 - Replace clean-css with cssnano for stylesheet minification
 - Raise the esbuild compilation and minification target to Safari 15.4
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
+- Load only metadata for videos with `autoplay: hover` when they come into view in Video component
 
 ### Removed
 

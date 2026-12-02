@@ -7,6 +7,7 @@ import {
     isSameSiteAnchor,
     isTag,
     isTouch,
+    isVisible,
     matches,
     pointerDown,
     pointerEnter,
@@ -60,7 +61,7 @@ export default {
         }
     },
 
-    observe: lazyload({ targets: ({ target }) => target }),
+    observe: lazyload({ targets: ({ target }) => target.filter((el) => !isVisible(el)) }),
 
     events: [
         {

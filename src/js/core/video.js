@@ -4,6 +4,7 @@ import {
     isTag,
     isTouch,
     observeIntersection,
+    on,
     parent,
     pointerEnter,
     pointerLeave,
@@ -169,7 +170,8 @@ export default {
         intersection({
             filter: ({ $el }) => $el.preload === 'none',
             handler([{ target }]) {
-                target.preload = '';
+                // Hover videos only need their first frame until they are played
+                target.preload = this.autoplay === 'hover' ? 'metadata' : '';
                 this.$reset();
             },
         }),
@@ -255,22 +257,41 @@ function preview($el) {
         return;
     }
 
-    let frame;
-    const pausePreview = () => {
+    let frame, off, done;
+    const disconnect = () => {
+        done = true;
+        observer.disconnect();
+        off?.();
+        $el.cancelVideoFrameCallback(frame);
+    };
+
+    const playPreview = () => {
         disconnect();
-        pause($el);
+        frame = $el.requestVideoFrameCallback(() => {
+            disconnect();
+            pause($el);
+        });
+        play($el);
+    };
+
+    // Most browsers render the first frame once it's loaded. Only play the video to its
+    // first frame if loading suspends before any frame data is available (iOS Safari).
+    const check = () => {
+        if ($el.readyState >= $el.HAVE_CURRENT_DATA) {
+            disconnect();
+        } else if ($el.networkState === $el.NETWORK_IDLE && $el.preload !== 'none') {
+            playPreview();
+        }
     };
 
     const observer = observeIntersection($el, () => {
+        if (done) {
+            return;
+        }
         observer.disconnect();
-        frame = $el.requestVideoFrameCallback(pausePreview);
-        play($el);
+        off = on($el, 'loadeddata suspend', check);
+        check();
     });
-
-    const disconnect = () => {
-        observer.disconnect();
-        $el.cancelVideoFrameCallback(frame);
-    };
 
     return disconnect;
 }
