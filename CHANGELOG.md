@@ -64,6 +64,7 @@
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
 - Fix parallax not updating on viewport height changes in Slider, Slideshow and Video components
 - Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
+- Fix videos with `autoplay: hover` starting when focused by tap or click instead of keyboard in Video component
 
 ## WIP
 
