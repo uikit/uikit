@@ -4,7 +4,6 @@ import {
     append,
     css,
     data,
-    fastdom,
     children as getChildren,
     hasClass,
     includes,
@@ -125,7 +124,7 @@ export default {
         },
 
         updateState() {
-            fastdom.write(() => this.setState(this.getState(), false));
+            queueMicrotask(() => this._connected && this.setState(this.getState(), false));
         },
     },
 };
