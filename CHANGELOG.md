@@ -47,6 +47,7 @@
 - Raise the esbuild compilation and minification target to Safari 15.4
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
 - Load only metadata for videos with `autoplay: hover` when they come into view in Video component
+- Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
 
 ### Removed
 
@@ -54,6 +55,7 @@
 - Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component
 - Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets` and `last` utility functions
+- Remove `fastdom` utility
 
 ### Fixed
 
