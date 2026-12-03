@@ -5,7 +5,6 @@ export * from './dimensions';
 export * from './dom';
 export * from './env';
 export * from './event';
-export * from './fastdom';
 export * from './filter';
 export * from './lang';
 export * from './observer';

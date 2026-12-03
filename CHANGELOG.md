@@ -41,6 +41,7 @@
 - Replace clean-css with cssnano for stylesheet minification
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
 - Load only metadata for videos with `autoplay: hover` when they come into view in Video component
+- Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
 - Add `px` unit in `css()` util only to properties that do not accept plain numbers, determined with `CSS.supports()` instead of a fixed list (e.g. `flex: 1` no longer becomes `flex: 1px`)
 
 ### Removed
