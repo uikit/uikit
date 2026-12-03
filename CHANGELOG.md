@@ -16,17 +16,19 @@
 - Add `hover-rewind` option to fast rewind videos after hovering in Video component
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
 - Add `parallax` autoplay mode and `parallax-start`, `parallax-end`, `parallax-target`, and `parallax-easing` options to Video component
+- Add flex expand height classes to make a nested element fill the remaining height of a container in Flex component
 - Add text balance class to Text component
 - Add margin trim block class to Margin component
 - Add margin vertical auto gap class to Margin component
 - Add intrinsic min widths classes to Width component
-- Add min height zero class to Height component
+- Add min and max height utility classes to Height component
 - Add position cover support for images and videos in Position component
 - Add `duration` option to control Notification transition duration
 - Add `bg-size` option to set the background image dimensions in Parallax component
 
 ### Changed
 
+- IMPORTANT: Remove `uk-overflow-auto` attribute. Use `uk-overflow-auto` class and `uk-flex-expand-height-*` classes instead
 - IMPORTANT: Remove `uk-overflow-fade` attribute. Use `uk-overflow-fade-*` classes and `uk-overflow-drag` attribute instead
 - IMPORTANT: Remove `uk-slider-container-offset` class and its Less variable. Use `uk-overflow-offset-x/y` classes instead
 - IMPORTANT: Use heading element with `<a>` inside for the accordion title
