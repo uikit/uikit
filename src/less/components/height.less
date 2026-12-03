@@ -2,6 +2,7 @@
 // Description:     Utilities for heights
 //
 // Component:       `uk-height-*`
+//                  `uk-min-height-*`
 //                  `uk-max-height-*`
 //
 // ========================================================================
@@ -19,7 +20,9 @@
    Component: Height
  ========================================================================== */
 
-[class*="uk-height"] { box-sizing: border-box; }
+[class*="uk-height"],
+[class*="uk-min-height"],
+[class*="uk-max-height"] { box-sizing: border-box; }
 
 /*
  * Only works if parent element has a height set
@@ -45,6 +48,10 @@
 .uk-height-medium { height: @height-medium-height; }
 .uk-height-large { height: @height-large-height; }
 
+.uk-min-height-small { min-height: @height-small-height; }
+.uk-min-height-medium { min-height: @height-medium-height; }
+.uk-min-height-large { min-height: @height-large-height; }
+
 .uk-max-height-small { max-height: @height-small-height; }
 .uk-max-height-medium { max-height: @height-medium-height; }
 .uk-max-height-large { max-height: @height-large-height; }
@@ -54,6 +61,9 @@
  */
 
 .uk-min-height-0 { min-height: 0; }
+
+.uk-max-height-1-1 { max-height: 100%; }
+
 
 // Hooks
 // ========================================================================
