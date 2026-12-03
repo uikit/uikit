@@ -2,6 +2,10 @@
 
 ## WIP
 
+### Added
+
+- Add support for pages enforcing Trusted Types (`require-trusted-types-for 'script'`) with a Trusted Types policy named `uikit`
+
 ### Fixed
 
 - Fix Parallax component dropping the background position and Cover component leaving a gap if the cover size rounded below the element size
