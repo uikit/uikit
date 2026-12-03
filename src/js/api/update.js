@@ -1,4 +1,4 @@
-import { assign, fastdom, isPlainObject } from 'uikit-util';
+import { assign, isPlainObject } from 'uikit-util';
 
 export function initUpdates(instance) {
     instance._data = {};
@@ -11,37 +11,66 @@ export function prependUpdate(instance, update) {
     instance._updates.unshift(update);
 }
 
+// Updates of all instances queued in the same task are batched: all reads run before all writes
+const queue = new Map();
+let scheduled = false;
+
 export function callUpdate(instance, e = 'update') {
-    if (!instance._connected) {
+    if (!instance._connected || !instance._updates.length) {
         return;
     }
 
-    if (!instance._updates.length) {
-        return;
+    if (!scheduled) {
+        scheduled = true;
+        queueMicrotask(flush);
     }
 
-    if (!instance._queued) {
-        instance._queued = new Set();
-        fastdom.read(() => {
-            if (instance._connected) {
-                if (!instance._updateCount) {
-                    instance._updateCount = 0;
-                    requestAnimationFrame(() => (instance._updateCount = 0));
-                }
-
-                if (instance._updateCount < 10) {
-                    instance._updateCount++;
-                    runUpdates(instance, instance._queued);
-                }
-            }
-            instance._queued = null;
-        });
+    let types = queue.get(instance);
+    if (!types) {
+        queue.set(instance, (types = new Set()));
     }
 
-    instance._queued.add(e.type || e);
+    types.add(e.type || e);
 }
 
-function runUpdates(instance, types) {
+function flush() {
+    scheduled = false;
+    const writes = [];
+
+    // Updates queued while reading are read in this same pass. An instance stays queued until
+    // its reads are done, so updates it queues itself join the types currently being read
+    for (const [instance, types] of queue) {
+        try {
+            if (!instance._connected) {
+                continue;
+            }
+
+            if (!instance._updateCount) {
+                instance._updateCount = 0;
+                requestAnimationFrame(() => (instance._updateCount = 0));
+            }
+
+            if (instance._updateCount < 10) {
+                instance._updateCount++;
+                runReads(instance, types, writes);
+            }
+        } catch (e) {
+            console.error(e);
+        } finally {
+            queue.delete(instance);
+        }
+    }
+
+    for (const write of writes) {
+        try {
+            write();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+}
+
+function runReads(instance, types, writes) {
     for (const { read, write, events = [] } of instance._updates) {
         if (!types.has('update') && !events.some((type) => types.has(type))) {
             continue;
@@ -49,7 +78,12 @@ function runUpdates(instance, types) {
 
         let result;
         if (read) {
-            result = read.call(instance, instance._data, types);
+            try {
+                result = read.call(instance, instance._data, types);
+            } catch (e) {
+                console.error(e);
+                continue;
+            }
 
             if (result && isPlainObject(result)) {
                 assign(instance._data, result);
@@ -57,11 +91,7 @@ function runUpdates(instance, types) {
         }
 
         if (write && result !== false) {
-            fastdom.write(() => {
-                if (instance._connected) {
-                    write.call(instance, instance._data, types);
-                }
-            });
+            writes.push(() => instance._connected && write.call(instance, instance._data, types));
         }
     }
 }
