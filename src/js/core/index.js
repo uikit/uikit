@@ -17,7 +17,6 @@ export { default as Modal } from './modal';
 export { default as Nav } from './nav';
 export { default as Navbar } from './navbar';
 export { default as Offcanvas } from './offcanvas';
-export { default as OverflowAuto } from './overflow-auto';
 export { default as OverflowDrag } from './overflow-drag';
 export { default as Responsive } from './responsive';
 export { default as Scroll } from './scroll';

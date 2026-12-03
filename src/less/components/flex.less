@@ -300,6 +300,41 @@
 }
 
 
+/* Expand height
+ ========================================================================== */
+
+/*
+ * Pass the height of a start element down to a nested end element
+ * 1. Create a flex column for the start element and all elements between start and end
+ * 2. Fill the available height and allow shrinking
+ * 3. Allow shrinking below the content height, e.g. for images or overflowing elements
+ * 4. Include the last element in the flex column
+ */
+
+@scope (.uk-flex-expand-height-start) to (.uk-flex-expand-height-end) {
+
+    /* 1 */
+    :scope,
+    :has(.uk-flex-expand-height-end) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    :has(.uk-flex-expand-height-end) {
+        /* 2 */
+        flex: 1;
+        /* 3 */
+        min-height: 0;
+    }
+}
+
+/* 4 */
+.uk-flex-expand-height-end {
+    flex: 1;
+    min-height: 0;
+}
+
+
 // Hooks
 // ========================================================================
 
