@@ -127,6 +127,7 @@ export default {
     },
 
     disconnected() {
+        this._observer?.disconnect();
         remove(this._dropbar);
         delete this._dropbar;
     },
@@ -291,6 +292,7 @@ export default {
                         target,
                     );
                 };
+                this._observer?.disconnect();
                 this._observer = observeResize([drop.$el, ...drop.target], adjustHeight);
                 adjustHeight();
             },
