@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Fix invalid region roles on Nav sublists
+
 - Fix Parallax component dropping the background position and Cover component leaving a gap if the cover size rounded below the element size
 
 ## 3.25.31 (November 10, 2026)
