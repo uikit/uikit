@@ -121,6 +121,15 @@
                 </div>
             </div>
 
+            <h2>Scroll and Toggle</h2>
+
+            <div id="toggle-scroll-start"></div>
+            <div class="uk-card uk-card-default uk-card-body" id="toggle-scroll-card">
+                <a class="uk-button uk-button-default" href="#toggle-scroll-end" uk-scroll uk-toggle="target: #toggle-scroll-card; cls: uk-background-secondary uk-light">Toggle card and scroll down</a>
+                <div style="height: 100vh"></div>
+                <a class="uk-button uk-button-default" id="toggle-scroll-end" href="#toggle-scroll-start" uk-scroll uk-toggle="target: #toggle-scroll-card; cls: uk-background-secondary uk-light">Toggle card and scroll up</a>
+            </div>
+
             <h2>JavaScript Options</h2>
 
             <div class="uk-overflow-auto">

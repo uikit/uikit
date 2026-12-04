@@ -158,14 +158,21 @@ export default {
                 const isButtonLike =
                     isSameSiteAnchor(link) && (!link.hash || matches(this.target, link.hash));
 
-                if (this._preventClick || isButtonLike || (link && !this.isToggled(this.target))) {
+                const isScrollLink =
+                    this.cls && isSameSiteAnchor(link) && link.hash && !isButtonLike;
+
+                if (
+                    this._preventClick ||
+                    isButtonLike ||
+                    (link && !isScrollLink && !this.isToggled(this.target))
+                ) {
                     e.preventDefault();
                 }
 
                 if (
                     !this._preventClick &&
                     includes(this.mode, 'click') &&
-                    (!link || isButtonLike || e.defaultPrevented)
+                    (!link || isButtonLike || isScrollLink || e.defaultPrevented)
                 ) {
                     this.toggle();
                 }
