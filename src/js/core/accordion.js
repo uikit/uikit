@@ -160,7 +160,7 @@ export default {
                 'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
             });
 
-            attr(content, { role: 'region', 'aria-labelledby': toggle.id });
+            attr(content, { role: isTag(content, 'ul') ? 'group' : 'region', 'aria-labelledby': toggle.id });
             if (isTag(content, 'ul')) {
                 attr(children(content), 'role', 'presentation');
             }
