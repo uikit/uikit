@@ -158,7 +158,8 @@ export default {
                 const isButtonLike =
                     isSameSiteAnchor(link) && (!link.hash || matches(this.target, link.hash));
 
-                const isScrollLink = this.cls && isSameSiteAnchor(link) && link.hash && !isButtonLike;
+                const isScrollLink =
+                    this.cls && isSameSiteAnchor(link) && link.hash && !isButtonLike;
 
                 if (
                     this._preventClick ||
