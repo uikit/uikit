@@ -43,7 +43,7 @@ export default {
 
     methods: {
         show() {
-            if (this.isToggled(this.tooltip || null)) {
+            if (this.reset || this.isToggled(this.tooltip || null)) {
                 return;
             }
 
@@ -54,15 +54,23 @@ export default {
             }
 
             const titleAttr = attr(this.$el, 'title');
+            const describedby = attr(this.$el, 'aria-describedby');
+            const id = generateId(this);
             const off = on(this.$el, ['blur', pointerLeave], (e) => !isTouch(e) && this.hide());
 
             this.reset = () => {
-                attr(this.$el, { title: titleAttr, 'aria-describedby': null });
+                const descriptions = (attr(this.$el, 'aria-describedby') || '')
+                    .split(/[\t\n\f\r ]+/)
+                    .filter((description) => description && description !== id)
+                    .join(' ');
+                attr(this.$el, { title: titleAttr, 'aria-describedby': descriptions || null });
                 off();
             };
 
-            const id = generateId(this);
-            attr(this.$el, { title: null, 'aria-describedby': id });
+            attr(this.$el, {
+                title: null,
+                'aria-describedby': [describedby, id].filter(Boolean).join(' '),
+            });
 
             clearTimeout(this.showTimer);
             this.showTimer = setTimeout(() => this._show(title, id), delay);
@@ -80,6 +88,7 @@ export default {
             }
 
             this.reset?.();
+            this.reset = null;
             remove(this.tooltip);
             this.tooltip = null;
         },
