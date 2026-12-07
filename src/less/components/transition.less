@@ -44,7 +44,7 @@
 
 /*
  * The toggle is triggered on touch devices by two methods:
- * 1. Using `:focus` and tabindex
+ * 1. Using `:focus` and tabindex. Covered by `:focus-within`, which also matches the element itself.
  * 2. Using `:hover` and a `touchstart` event listener registered on the document
  *    (Doesn't work on Surface touch devices)
  */
@@ -76,7 +76,6 @@
  */
 
 .uk-transition-toggle:hover .uk-transition-fade,
-.uk-transition-toggle:focus .uk-transition-fade,
 .uk-transition-toggle:focus-within .uk-transition-fade,
 .uk-transition-active.uk-active .uk-transition-fade { opacity: 1; }
 
@@ -99,7 +98,6 @@
 
 /* Show */
 .uk-transition-toggle:hover .uk-transition-scale-up,
-.uk-transition-toggle:focus .uk-transition-scale-up,
 .uk-transition-toggle:focus-within .uk-transition-scale-up,
 .uk-transition-active.uk-active .uk-transition-scale-up {
     --uk-scale-x: @transition-scale;
@@ -108,7 +106,6 @@
 }
 
 .uk-transition-toggle:hover .uk-transition-scale-down,
-.uk-transition-toggle:focus .uk-transition-scale-down,
 .uk-transition-toggle:focus-within .uk-transition-scale-down,
 .uk-transition-active.uk-active .uk-transition-scale-down {
     --uk-scale-x: 1;
@@ -137,7 +134,6 @@
 
 /* Show */
 .uk-transition-toggle:hover [class*="uk-transition-slide"],
-.uk-transition-toggle:focus [class*="uk-transition-slide"],
 .uk-transition-toggle:focus-within [class*="uk-transition-slide"],
 .uk-transition-active.uk-active [class*="uk-transition-slide"] {
     --uk-translate-x: 0;
