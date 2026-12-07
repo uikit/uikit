@@ -247,7 +247,7 @@ function backgroundCoverFn(prop, el, stops, props) {
     for (const prop of bgProps) {
         const attr = prop === 'bgy' ? 'height' : 'width';
         const overflow = dim[attr] - dimEl[attr];
-        positions[prop] = `max(${getBackgroundPos(el, prop)},-${overflow}px) + ${positions[prop]}`;
+        positions[prop] = `max(${getBackgroundPos(el, prop)},${-overflow}px) + ${positions[prop]}`;
     }
 
     const fn = setBackgroundPosFn(bgProps, positions, props);

@@ -218,8 +218,8 @@ function cover(dimensions, maxDimensions) {
     );
 
     return {
-        width: Math.round(dimensions.width * scale),
-        height: Math.round(dimensions.height * scale),
+        width: Math.ceil(dimensions.width * scale),
+        height: Math.ceil(dimensions.height * scale),
     };
 }
 

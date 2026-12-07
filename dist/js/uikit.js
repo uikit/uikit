@@ -1,4 +1,4 @@
-/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.32 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -162,8 +162,8 @@
         dimensions.height ? maxDimensions.height / dimensions.height : 0
       );
       return {
-        width: Math.round(dimensions.width * scale),
-        height: Math.round(dimensions.height * scale)
+        width: Math.ceil(dimensions.width * scale),
+        height: Math.ceil(dimensions.height * scale)
       };
     }
     const Dimensions = { cover: cover$1 };
@@ -3421,7 +3421,7 @@
       return Math.atan2(Math.abs(pos2.y - pos1.y), Math.abs(pos2.x - pos1.x)) * 180 / Math.PI;
     }
 
-    var VERSION = '3.25.31';
+    var VERSION = '3.25.32';
 
     function initWatches(instance) {
       instance._watches = [];
@@ -5116,7 +5116,7 @@
       for (const prop2 of bgProps) {
         const attr = prop2 === "bgy" ? "height" : "width";
         const overflow = dim[attr] - dimEl[attr];
-        positions[prop2] = `max(${getBackgroundPos(el, prop2)},-${overflow}px) + ${positions[prop2]}`;
+        positions[prop2] = `max(${getBackgroundPos(el, prop2)},${-overflow}px) + ${positions[prop2]}`;
       }
       const fn = setBackgroundPosFn(bgProps, positions, props2);
       return (css2, percent) => {
