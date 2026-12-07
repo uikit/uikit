@@ -162,8 +162,8 @@
         dimensions.height ? maxDimensions.height / dimensions.height : 0
       );
       return {
-        width: Math.round(dimensions.width * scale),
-        height: Math.round(dimensions.height * scale)
+        width: Math.ceil(dimensions.width * scale),
+        height: Math.ceil(dimensions.height * scale)
       };
     }
     const Dimensions = { cover: cover$1 };
@@ -5116,7 +5116,7 @@
       for (const prop2 of bgProps) {
         const attr = prop2 === "bgy" ? "height" : "width";
         const overflow = dim[attr] - dimEl[attr];
-        positions[prop2] = `max(${getBackgroundPos(el, prop2)},-${overflow}px) + ${positions[prop2]}`;
+        positions[prop2] = `max(${getBackgroundPos(el, prop2)},${-overflow}px) + ${positions[prop2]}`;
       }
       const fn = setBackgroundPosFn(bgProps, positions, props2);
       return (css2, percent) => {

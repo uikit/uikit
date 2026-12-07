@@ -1,6 +1,19 @@
 # Changelog
 
-## WIP
+## 3.25.31 (November 10, 2026)
+
+### Fixed
+
+- Fix Drop ignoring the first hover when moved into its container
+
+## 3.25.30 (November 9, 2026)
+
+### Fixed
+
+- Fix preserving image alternative text when replacing an image with an SVG
+- Fix hiding Breadcrumb dividers from screen readers using empty alternative text
+
+## 3.25.29 (November 2, 2026)
 
 ### Fixed
 
