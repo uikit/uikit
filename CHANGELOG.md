@@ -1,6 +1,6 @@
 # Changelog
 
-## WIP
+## 3.25.32 (December 7, 2026)
 
 ### Fixed
 
