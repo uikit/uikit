@@ -84,7 +84,7 @@ jobs:
             git commit -m "chore(release): v$RELEASE_VERSION"
             git push origin "$branch"
           fi
-          pr=$(gh pr list --base main --head "$branch" --state all --json url --jq '.[0].url // empty')
+          pr=$(gh pr list --base main --head "$branch" --state open --json url --jq '.[0].url // empty')
           if [ -n "$pr" ]; then
             echo "$pr"
           else
