@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix swiping during a slide transition scrolling the page on iOS in Slider and Slideshow components
+
 ## 3.25.32 (December 7, 2026)
 
 ### Fixed
