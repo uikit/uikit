@@ -6,11 +6,13 @@ import {
     getIndex,
     hasClass,
     isRtl,
+    pointerDown,
     pointerEnter,
     pointerLeave,
 } from 'uikit-util';
 import { intersection, preloadMedia, resize } from '../api/observables';
 import Class from '../mixin/class';
+import { drag, touchAction, touchMoveEvent } from '../mixin/internal/drag';
 
 export default {
     mixins: [Class],
@@ -21,6 +23,7 @@ export default {
         reverse: Boolean,
         pause: Boolean,
         pauseVelocity: Number,
+        draggable: Boolean,
     },
 
     data: {
@@ -30,6 +33,9 @@ export default {
         pause: false,
         pauseVelocity: 10,
         selList: '.uk-marquee-items',
+        draggable: false,
+        threshold: 10,
+        inertia: 325,
     },
 
     computed: {
@@ -47,6 +53,7 @@ export default {
 
     disconnected() {
         this.inView = false;
+        this.resume();
     },
 
     observe: [
@@ -77,28 +84,92 @@ export default {
     ],
 
     methods: {
+        // Ends a drag or release in progress, its animations and timing may be outdated.
+        // Only plays them then, `play()` overrides the `animation-play-state` of CSS animations.
+        resume() {
+            if (this.cancelDrag) {
+                this.cancelDrag();
+                this.cancelDrag = null;
+                this.animations().forEach((animation) => animation.play());
+            }
+        },
+
         vertical() {
             return hasClass(this.$el, `${this.$options.id}-vertical`);
         },
-    },
 
-    events: {
-        name: [pointerEnter, pointerLeave],
-        el: ({ $el }) => $el,
-        self: true,
-        filter: ({ pause }) => pause,
-        handler(e) {
-            for (const el of this.items) {
-                for (const animation of el.getAnimations()) {
-                    animation.playbackRate =
-                        e.type === pointerEnter ? this.pauseVelocity / this.velocity : 1;
-                }
-            }
+        // Only the marquee animations, items may have animations or transitions of their own
+        animations() {
+            return this.items
+                .flatMap((el) => el.getAnimations())
+                .filter((animation) => animation.animationName === this.$options.id);
         },
     },
 
+    events: [
+        {
+            name: [pointerEnter, pointerLeave],
+            el: ({ $el }) => $el,
+            self: true,
+            filter: ({ pause }) => pause,
+            handler(e) {
+                for (const animation of this.animations()) {
+                    animation.playbackRate =
+                        e.type === pointerEnter ? this.pauseVelocity / this.velocity : 1;
+                }
+            },
+        },
+        touchMoveEvent(({ draggable }) => draggable),
+        {
+            name: pointerDown,
+            filter: ({ draggable }) => draggable,
+            handler(e) {
+                // Collect once, all marquee animations share the same duration
+                const animations = this.animations();
+                const duration = animations[0]?.effect.getComputedTiming().duration;
+
+                if (!duration) {
+                    return;
+                }
+
+                // Moves the paused animations by the passed time (ms)
+                const seek = (time) => {
+                    for (const animation of animations) {
+                        // Wrap around and stay past the delay, which is positive for a negative `start`
+                        animation.currentTime =
+                            ((animation.currentTime + time) % duration) + 2 * duration;
+                    }
+                };
+
+                const vertical = this.vertical();
+                // Animation time (ms) per pixel moved in the animation direction
+                const scale =
+                    ((this.reverse ? -1 : 1) * (!vertical && isRtl ? -1 : 1) * 1000) /
+                    this.velocity;
+
+                const cancel = drag(e, this.list, {
+                    threshold: this.threshold,
+                    axes: [vertical ? 'y' : 'x'],
+                    inertia: this.inertia,
+                    // Ease back to the velocity of the animations (px/ms)
+                    velocity: () => animations[0].playbackRate / scale,
+                    // Pause only once the drag started, taps and page scrolls should not affect them
+                    start: () => {
+                        // The release of a previous drag is aborted by `drag`
+                        this.cancelDrag = cancel;
+                        animations.forEach((animation) => animation.pause());
+                    },
+                    move: (delta) => seek(delta * scale),
+                    end: (started) => started && this.resume(),
+                });
+            },
+        },
+    ],
+
     update: {
         write() {
+            this.resume();
+
             const prefix = this.$options.id;
             const items = this.items;
             const vertical = this.vertical();
@@ -130,6 +201,9 @@ export default {
                 [`--${prefix}-start`]: this.start,
                 [`--${prefix}-direction`]: this.reverse ? 'reverse' : 'normal',
             });
+
+            // Allow dragging in the scroll direction, while the page scrolls in the other one
+            css(this.$el, 'touchAction', this.draggable ? touchAction(vertical ? 'y' : 'x') : '');
 
             css(items, 'offset', '');
         },

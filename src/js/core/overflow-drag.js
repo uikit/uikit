@@ -1,16 +1,5 @@
-import {
-    css,
-    getEventPos,
-    isInput,
-    isTouch,
-    on,
-    once,
-    pointerCancel,
-    pointerDown,
-    pointerMove,
-    pointerUp,
-    selInput,
-} from 'uikit-util';
+import { css, isTouch, pointerDown } from 'uikit-util';
+import { drag } from '../mixin/internal/drag';
 
 export default {
     data: {
@@ -20,65 +9,44 @@ export default {
     events: {
         name: pointerDown,
 
-        handler: handleMouseDrag,
+        handler(e) {
+            // Touch scrolls natively
+            if (isTouch(e)) {
+                return;
+            }
+
+            const { $el: el, threshold } = this;
+            const axes = ['x', 'y'].filter((axis) => {
+                const size = axis === 'x' ? 'Width' : 'Height';
+                return (
+                    el[`scroll${size}`] > el[`client${size}`] &&
+                    /auto|scroll/.test(css(el, `overflow-${axis}`))
+                );
+            });
+
+            if (!axes.length) {
+                return;
+            }
+
+            drag(e, el, {
+                threshold,
+                // Drag on text too, instead of selecting it
+                selectable: false,
+                axes,
+                move: (...delta) => {
+                    let moved = false;
+
+                    for (const [i, axis] of axes.entries()) {
+                        const prop = axis === 'x' ? 'scrollLeft' : 'scrollTop';
+                        const prev = el[prop];
+                        el[prop] -= delta[i];
+                        moved ||= el[prop] !== prev;
+                    }
+
+                    // End the release once the edges are reached
+                    return moved;
+                },
+            });
+        },
     },
 };
-
-function handleMouseDrag(e) {
-    const { target, button, defaultPrevented } = e;
-
-    if (
-        defaultPrevented ||
-        button > 0 ||
-        isTouch(e) ||
-        target.closest(selInput) ||
-        isInput(target)
-    ) {
-        return;
-    }
-
-    const { $el: el, threshold } = this;
-    const axes = ['x', 'y'].filter((axis) => {
-        const size = axis === 'x' ? 'Width' : 'Height';
-        return (
-            el[`scroll${size}`] > el[`client${size}`] &&
-            /auto|scroll/.test(css(el, `overflow-${axis}`))
-        );
-    });
-
-    if (!axes.length) {
-        return;
-    }
-
-    e.preventDefault();
-
-    const pointerOptions = { passive: false, capture: true };
-    let started;
-
-    const origin = getEventPos(e);
-    let pos = origin;
-
-    const off = on(document, pointerMove, move, pointerOptions);
-    once(document, [pointerUp, pointerCancel], end, true);
-
-    function move(e) {
-        const lastPos = pos;
-        pos = getEventPos(e);
-
-        started ||= axes.some((axis) => Math.abs(pos[axis] - origin[axis]) > threshold);
-
-        if (started) {
-            for (const axis of axes) {
-                el[axis === 'x' ? 'scrollLeft' : 'scrollTop'] += lastPos[axis] - pos[axis];
-            }
-        }
-    }
-
-    function end() {
-        off();
-
-        if (started) {
-            setTimeout(on(el, 'click', (e) => e.preventDefault(), pointerOptions));
-        }
-    }
-}
