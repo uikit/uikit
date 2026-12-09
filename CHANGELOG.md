@@ -48,6 +48,7 @@
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
 - Load only metadata for videos with `autoplay: hover` when they come into view in Video component
 - Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
+- Continue scrolling with momentum after releasing a mouse drag in Overflow Drag component
 
 ### Removed
 
