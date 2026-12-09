@@ -1,14 +1,4 @@
-import {
-    addClass,
-    attr,
-    css,
-    hasAttr,
-    includes,
-    isTag,
-    memoize,
-    once,
-    removeAttr,
-} from 'uikit-util';
+import { addClass, attr, css, hasAttr, isTag, memoize, once, removeAttr } from 'uikit-util';
 import { mutation } from '../api/observables';
 import Svg, { parseSVG } from '../mixin/svg';
 import { getMaxPathLength } from '../util/svg';
@@ -45,10 +35,6 @@ export default {
     ],
 
     async connected() {
-        if (includes(this.src, '#')) {
-            [this.src, this.icon] = this.src.split('#', 2);
-        }
-
         const svg = await this.svg;
         if (svg) {
             applyAttributes.call(this, svg);
@@ -68,7 +54,8 @@ export default {
                 );
             }
 
-            return parseSVG(await loadSVG(this.src), this.icon) || Promise.reject('SVG not found.');
+            const [src, icon = this.icon] = this.src?.split('#', 2) ?? [];
+            return parseSVG(await loadSVG(src), icon) || Promise.reject('SVG not found.');
         },
     },
 };
