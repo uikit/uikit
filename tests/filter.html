@@ -18,21 +18,6 @@
 
         </style>
 
-        <script>
-
-            const {$$, attr, on, ready} = UIkit.util;
-
-            ready(() => {
-                on(document.body, 'beforeFilter afterFilter', (e, filter, state) =>
-                    console.log(e.type, filter, state)
-                );
-                on('#js-animation-switcher', 'change', (e) =>
-                    attr($$('.js-filter-animation'), 'animation', e.target.value)
-                );
-            });
-
-        </script>
-
     </head>
 
     <body>
@@ -282,6 +267,19 @@
             </div>
 
         </div>
+
+        <script>
+
+            const {$$, attr, on} = UIkit.util;
+
+            on(document.body, 'beforeFilter afterFilter', (e, filter, state) =>
+                console.log(e.type, filter, state)
+            );
+            on('#js-animation-switcher', 'change', (e) =>
+                attr($$('.js-filter-animation'), 'animation', e.target.value)
+            );
+
+        </script>
 
     </body>
 </html>
