@@ -14,17 +14,6 @@
             }
 
         </style>
-        <script>
-
-            const {on, ready} = UIkit.util;
-
-            ready(() =>
-                on(document.body, 'start moved added removed stop', (e, sortable, el) =>
-                    console.log(e.type, sortable, el)
-                )
-            );
-
-        </script>
     </head>
 
     <body>
@@ -216,7 +205,7 @@
                             <td><code>group</code></td>
                             <td>String</td>
                             <td></td>
-                            <td>The group</td>
+                            <td>Group name used to connect sortable lists.</td>
                         </tr>
                         <tr>
                             <td><code>animation</code></td>
@@ -295,6 +284,16 @@
             </div>
 
         </div>
+
+        <script>
+
+            const {on} = UIkit.util;
+
+            on(document.body, 'start moved added removed stop', (e, sortable, el) =>
+                console.log(e.type, sortable, el)
+            );
+
+        </script>
 
     </body>
 </html>
