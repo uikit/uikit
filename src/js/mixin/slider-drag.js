@@ -1,20 +1,5 @@
-import {
-    css,
-    getEventPos,
-    isEqual,
-    isRtl,
-    isTouch,
-    noop,
-    off,
-    on,
-    selInput,
-    toArray,
-} from 'uikit-util';
-
-const pointerOptions = { passive: false, capture: true };
-const pointerDown = 'touchstart mousedown';
-const pointerMove = 'touchmove mousemove';
-const pointerUp = 'touchend touchcancel mouseup click input scroll';
+import { css, isRtl, pointerDown } from 'uikit-util';
+import { drag, touchAction, touchMoveEvent } from './internal/drag';
 
 export default {
     props: {
@@ -24,44 +9,16 @@ export default {
     data: {
         draggable: true,
         threshold: 10,
-        angleThreshold: 45,
-    },
-
-    created() {
-        for (const key of ['start', 'move', 'end']) {
-            const fn = this[key];
-            this[key] = (e) => {
-                const pos = getEventPos(e);
-
-                if (isRtl) {
-                    pos.x = -pos.x;
-                }
-
-                this.prevPos = isEqual(pos, this.pos) ? this.prevPos : this.pos;
-                this.pos = pos;
-
-                fn(e);
-            };
-        }
     },
 
     events: [
         {
             name: pointerDown,
 
-            passive: true,
-
             delegate: ({ selList }) => `${selList} > *`,
 
             handler(e) {
-                if (
-                    !this.draggable ||
-                    this.parallax ||
-                    (!isTouch(e) && hasSelectableText(e.target)) ||
-                    e.target.closest(selInput) ||
-                    e.button > 0 ||
-                    this.length < 2
-                ) {
+                if (!this.draggable || this.parallax || this.length < 2) {
                     return;
                 }
 
@@ -77,23 +34,38 @@ export default {
             },
         },
 
-        {
-            // iOS workaround for slider stopping if swiping fast
-            // https://bugs.webkit.org/show_bug.cgi?id=184251
-            // Registered on the root, iOS ignores it on the list while its `transform` transitions
-            name: pointerMove,
-            handler: noop,
-            ...pointerOptions,
-        },
+        touchMoveEvent(({ draggable, parallax }) => draggable && !parallax),
     ],
 
+    update: {
+        write() {
+            // Allow dragging horizontally, while the page scrolls vertically
+            css(this.list, 'touchAction', this.draggable && !this.parallax ? touchAction() : '');
+        },
+
+        events: ['resize'],
+    },
+
     methods: {
-        start() {
-            this.drag = this.pos;
+        start(e) {
+            const tracked = drag(e, this.list, {
+                // Continue a running transition right away
+                threshold: this._transitioner ? 0 : this.threshold,
+                inertia: 0,
+                move: (delta) => this.move(isRtl ? -delta : delta),
+                end: () => this.end(),
+            });
+
+            if (!tracked) {
+                return;
+            }
+
+            // Distance dragged, relative to the position of the current slides
+            this.distance = this.lastDelta = 0;
 
             if (this._transitioner) {
                 this.percent = this._transitioner.percent();
-                this.drag.x += this._transitioner.getDistance() * this.percent * this.dir;
+                this.distance -= this._transitioner.getDistance() * this.percent * this.dir;
 
                 this._transitioner.cancel();
                 this._transitioner.translate(this.percent);
@@ -104,27 +76,20 @@ export default {
             } else {
                 this.prevIndex = this.index;
             }
-
-            on(document, pointerMove, this.move, pointerOptions);
-
-            // 'input' event is triggered by video controls
-            on(document, pointerUp, this.end, { passive: true, capture: true, once: true });
-
-            css(this.list, 'userSelect', 'none');
         },
 
-        move(e) {
-            const distance = this.pos.x - this.drag.x;
-            if (
-                distance === 0 ||
-                (!this.dragging && getAngle(this.pos, this.drag) > this.angleThreshold) ||
-                this.prevPos.x === this.pos.x ||
-                (!this.dragging && Math.abs(distance) < this.threshold)
-            ) {
+        move(delta) {
+            if (!delta) {
                 return;
             }
 
-            e.cancelable && e.preventDefault();
+            this.lastDelta = delta;
+            this.distance += delta;
+
+            const { distance } = this;
+            if (distance === 0) {
+                return;
+            }
 
             this.dragging = true;
             this.dir = distance < 0 ? 1 : -1;
@@ -135,7 +100,7 @@ export default {
             let width = getDistance.call(this, prevIndex, nextIndex);
 
             while (nextIndex !== prevIndex && dis > width) {
-                this.drag.x -= width * this.dir;
+                this.distance += width * this.dir;
 
                 prevIndex = nextIndex;
                 dis -= width;
@@ -154,11 +119,7 @@ export default {
         },
 
         end() {
-            off(document, pointerMove, this.move, pointerOptions);
-
             if (this.dragging) {
-                setTimeout(on(this.list, 'click', (e) => e.preventDefault(), pointerOptions));
-
                 if (this.index === this.prevIndex) {
                     this.dragging = null;
                     this.percent = 1 - this.percent;
@@ -167,7 +128,7 @@ export default {
                     this._transitioner = null;
                 } else {
                     // Return to the previous slide if the drag direction was reversed
-                    const dirChange = this.dir < 0 === this.prevPos.x > this.pos.x;
+                    const dirChange = this.dir < 0 === this.lastDelta < 0;
                     const dir = dirChange ? -this.dir : this.dir;
                     const index = dirChange ? this.index : this.prevIndex;
 
@@ -185,9 +146,7 @@ export default {
                 }
             }
 
-            css(this.list, { userSelect: '' });
-
-            this.drag = this.percent = null;
+            this.percent = null;
         },
     },
 };
@@ -197,15 +156,4 @@ function getDistance(prev, next) {
         this._getTransitioner(prev, prev !== next && next).getDistance() ||
         this.slides[prev].offsetWidth
     );
-}
-
-function hasSelectableText(el) {
-    return (
-        css(el, 'userSelect') !== 'none' &&
-        toArray(el.childNodes).some((el) => el.nodeType === 3 && el.textContent.trim())
-    );
-}
-
-function getAngle(pos1, pos2) {
-    return (Math.atan2(Math.abs(pos2.y - pos1.y), Math.abs(pos2.x - pos1.x)) * 180) / Math.PI;
 }
