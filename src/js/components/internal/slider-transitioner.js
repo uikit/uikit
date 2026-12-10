@@ -1,16 +1,6 @@
-import {
-    children,
-    clamp,
-    css,
-    dimensions,
-    includes,
-    isRtl,
-    noop,
-    position,
-    sumBy,
-    Transition,
-} from 'uikit-util';
+import { children, clamp, css, dimensions, includes, isRtl, noop, Transition } from 'uikit-util';
 import { translate, triggerUpdate, withResolvers } from '../../mixin/internal/transition-utils';
+import { getElLeft, getItems, getLeft, getWidth } from './slider-geometry';
 
 export default function (prev, next, dir, { center, easing, list }) {
     const from = prev
@@ -21,7 +11,6 @@ export default function (prev, next, dir, { center, easing, list }) {
         : from + dimensions(prev).width * dir * (isRtl ? -1 : 1);
 
     const { promise, resolve } = withResolvers();
-    const getNextActives = () => inView(list, getLeft(next || prev, list, center));
 
     return {
         dir,
@@ -33,10 +22,11 @@ export default function (prev, next, dir, { center, easing, list }) {
             this.cancel();
             this.translate(percent);
 
+            const { itemIn, itemOut } = getItems(list, prev, next, center);
             percent = prev ? percent : clamp(percent, 0, 1);
-            triggerUpdate(this.getItemIn(), 'itemin', { percent, duration, timing, dir });
+            triggerUpdate(itemIn, 'itemin', { percent, duration, timing, dir });
             prev &&
-                triggerUpdate(this.getItemIn(true), 'itemout', {
+                triggerUpdate(itemOut, 'itemout', {
                     percent: 1 - percent,
                     duration,
                     timing,
@@ -90,10 +80,7 @@ export default function (prev, next, dir, { center, easing, list }) {
                 );
             }
 
-            const actives = this.getActives();
-            const nextActives = getNextActives();
-            const itemIn = firstNotIn(nextActives, actives);
-            const itemOut = firstNotIn(actives, nextActives);
+            const { actives, itemIn, itemOut } = getItems(list, prev, next, center);
 
             percent = prev ? clamp(percent, -1, 1) : 0;
 
@@ -124,60 +111,5 @@ export default function (prev, next, dir, { center, easing, list }) {
         getDistance() {
             return Math.abs(to - from);
         },
-
-        getItemIn(out = false) {
-            const actives = this.getActives();
-            const nextActives = getNextActives();
-
-            return out ? firstNotIn(actives, nextActives) : firstNotIn(nextActives, actives);
-        },
-
-        getActives() {
-            return inView(list, getLeft(prev || next, list, center));
-        },
     };
-}
-
-function firstNotIn(items, exclude) {
-    return items.find((el) => !includes(exclude, el));
-}
-
-function getLeft(el, list, center) {
-    const left = getElLeft(el, list);
-
-    return center ? left - centerEl(el, list) : Math.min(left, getMax(list));
-}
-
-export function getMax(list) {
-    return Math.max(0, getWidth(list) - dimensions(list).width);
-}
-
-export function getWidth(list, index) {
-    return sumBy(children(list).slice(0, index), (el) => dimensions(el).width);
-}
-
-function centerEl(el, list) {
-    return (dimensions(list).width - dimensions(el).width) / 2;
-}
-
-function getElLeft(el, list) {
-    return (
-        (el &&
-            (position(el).left + (isRtl ? dimensions(el).width - dimensions(list).width : 0)) *
-                (isRtl ? -1 : 1)) ||
-        0
-    );
-}
-
-function inView(list, listLeft) {
-    listLeft -= 1;
-    const listWidth = dimensions(list).width;
-    const listRight = listLeft + listWidth + 2;
-
-    return children(list).filter((slide) => {
-        const slideLeft = getElLeft(slide, list);
-        const slideRight = slideLeft + Math.min(dimensions(slide).width, listWidth);
-
-        return slideLeft >= listLeft && slideRight <= listRight;
-    });
 }
