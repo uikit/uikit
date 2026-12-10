@@ -19,7 +19,8 @@ import Slider, { speedUp } from '../mixin/slider';
 import SliderParallax from '../mixin/slider-parallax';
 import SliderReactive from '../mixin/slider-reactive';
 import SliderPreload from './internal/slider-preload';
-import Transitioner, { getMax, getWidth } from './internal/slider-transitioner';
+import { getActives, getItems, getMax, getWidth } from './internal/slider-geometry';
+import Transitioner from './internal/slider-transitioner';
 
 export default {
     mixins: [Class, Slider, SliderReactive, SliderParallax, SliderPreload],
@@ -207,7 +208,9 @@ export default {
 
         itemshow() {
             if (~this.prevIndex) {
-                addClass(this._getTransitioner().getItemIn(), this.clsActive);
+                const { list, slides, center, prevIndex, index } = this;
+                const { itemIn } = getItems(list, slides[prevIndex], slides[index], center);
+                addClass(itemIn, this.clsActive);
             }
             this.updateActiveClasses(this.prevIndex);
         },
@@ -257,10 +260,11 @@ export default {
         },
 
         updateActiveClasses(currentIndex = this.index) {
+            const { list, slides, center } = this;
             const actives =
                 this.active === 'all'
-                    ? this._getTransitioner(currentIndex).getActives()
-                    : [this.slides[this.getValidIndex(currentIndex)]];
+                    ? getActives(list, slides[currentIndex] || slides[this.index], center)
+                    : [slides[this.getValidIndex(currentIndex)]];
 
             const activeClasses = [
                 this.clsActive,
