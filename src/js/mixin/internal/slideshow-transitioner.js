@@ -14,6 +14,7 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
             const timing = linear ? 'linear' : easing;
             duration -= Math.round(duration * clamp(percent, -1, 1));
 
+            this.cancel();
             this.translate(percent);
 
             triggerUpdate(next, 'itemin', { percent, duration, timing, dir });
@@ -36,11 +37,6 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
 
         reset() {
             resetProps([next, prev], props[0]);
-        },
-
-        async forward(duration, percent = this.percent()) {
-            await this.cancel();
-            return this.show(duration, percent, true);
         },
 
         translate(percent) {

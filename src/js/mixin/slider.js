@@ -120,7 +120,7 @@ export default {
 
             if (!force && stack.length > 1) {
                 if (stack.length === 2) {
-                    this._transitioner?.forward(Math.min(this.duration, 200));
+                    this._transitioner && this._forward(Math.min(this.duration, 200));
                 }
 
                 return;
@@ -189,10 +189,13 @@ export default {
             }
 
             const { length } = this.stack;
-            return this._transitioner[length > 1 ? 'forward' : 'show'](
-                length > 1 ? Math.min(this.duration, 75 + 75 / (length - 1)) : this.duration,
-                this.percent,
-            );
+            return length > 1
+                ? this._forward(Math.min(this.duration, 75 + 75 / (length - 1)), this.percent)
+                : this._transitioner.show(this.duration, this.percent);
+        },
+
+        _forward(duration, percent = this._transitioner.percent()) {
+            return this._transitioner.show(duration, percent, true);
         },
 
         // Activates the slides without a transition, e.g. while dragging
