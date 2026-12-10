@@ -14,7 +14,7 @@ import {
     removeClass,
     toFloat,
 } from 'uikit-util';
-import { awaitFrame } from '../util/await';
+import { awaitAnimations, awaitFrame } from '../util/await';
 import { preventBackgroundScroll } from '../util/scroll';
 import Class from './class';
 import Container from './container';
@@ -22,8 +22,6 @@ import { maybeDefaultPreventClick, onEscape, onOutsidePointer } from './event';
 import Togglable from './togglable';
 
 const active = [];
-
-const pendingReject = new WeakMap();
 
 export default {
     mixins: [Class, Container, Togglable],
@@ -227,25 +225,13 @@ export default {
 };
 
 function animate(el, show, { transitionElement, _toggle }) {
-    let rejectAnimation;
-
-    return new Promise((resolve, reject) =>
+    // A superseded toggle settles right away, reversing its CSS transitions cancels them
+    return new Promise((resolve) =>
         once(el, 'show hide', () => {
-            pendingReject.get(el)?.();
-            rejectAnimation = reject;
-            pendingReject.set(el, reject);
-
             _toggle(el, show);
-
-            Promise.all(
-                (transitionElement?.getAnimations() ?? []).map(({ finished }) => finished),
-            ).then(resolve, reject);
+            resolve(awaitAnimations(transitionElement?.getAnimations() ?? []));
         }),
-    ).then(() => {
-        if (pendingReject.get(el) === rejectAnimation) {
-            pendingReject.delete(el);
-        }
-    });
+    );
 }
 
 function preventBackgroundFocus(modal) {

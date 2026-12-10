@@ -1,135 +1,139 @@
-import { addClass, hasClass, removeClass } from './class';
-import { once, trigger } from './event';
-import { toNodes } from './lang';
-import { css, propName, resetProps } from './style';
+import { awaitAnimations } from './await';
+import { addClass, removeClass } from './class';
+import { camelize, memoize, startsWith, toNodes } from './lang';
+import { css, propName } from './style';
+import { propValue } from './unit';
 
-const clsTransition = 'uk-transition';
-const transitionEnd = 'transitionend';
-const transitionCanceled = 'transitioncanceled';
-
-function transition(element, props, duration = 400, timing = 'linear', skipReflow) {
-    duration = Math.round(duration);
-    return Promise.all(
-        toNodes(element).map(
-            (element) =>
-                new Promise((resolve, reject) => {
-                    if (!skipReflow) {
-                        element.offsetHeight; // force reflow
-                    }
-
-                    const timer = setTimeout(() => trigger(element, transitionEnd), duration);
-
-                    once(
-                        element,
-                        [transitionEnd, transitionCanceled],
-                        ({ type }) => {
-                            clearTimeout(timer);
-                            removeClass(element, clsTransition);
-                            resetProps(element, transitionProps);
-                            type === transitionCanceled ? reject() : resolve(element);
-                        },
-                        { self: true },
-                    );
-
-                    addClass(element, clsTransition);
-                    const transitionProps = {
-                        transitionProperty: Object.keys(props).map(propName).join(','),
-                        transitionDuration: `${duration}ms`,
-                        transitionTimingFunction: timing,
-                    };
-                    css(element, { ...transitionProps, ...props });
-                }),
-        ),
-    );
+function all(runs) {
+    return runs.length === 1
+        ? runs[0]
+        : Promise.all(runs).then((results) => results.every(Boolean));
 }
 
-export const Transition = {
-    start: transition,
+function runAll(fn) {
+    return (elements, ...args) => all(toNodes(elements).map((el) => fn(el, ...args)));
+}
 
-    async stop(element) {
-        trigger(element, transitionEnd);
-        await Promise.resolve();
-    },
+const classOwners = new WeakMap();
 
-    async cancel(element) {
-        trigger(element, transitionCanceled);
-        await Promise.resolve();
-    },
+// Each instance runs one animation per element. Runs resolve to false on cancellation or replacement.
+export function createAnimation() {
+    const active = new WeakMap();
 
-    inProgress(element) {
-        return hasClass(element, clsTransition);
-    },
-};
+    function stop(el, completed = false) {
+        const run = active.get(el);
+        if (run) {
+            active.delete(el);
+            run.cleanup(completed);
+        }
+    }
 
-const clsAnimation = 'uk-animation';
-const activeAnimations = new WeakMap();
+    function cancel(elements) {
+        toNodes(elements).forEach((el) => stop(el));
+    }
 
-function animate(element, animation, duration = 200, origin, out) {
-    const animateFn = async (element) => {
-        cancel(element);
+    async function track(el, animations, cleanup, hold) {
+        const run = { cleanup, running: true };
+        active.set(el, run);
+        const completed = await awaitAnimations(animations);
+        if (active.get(el) !== run) {
+            return false;
+        }
+        run.running = false;
+        if (!completed || !hold) {
+            stop(el, completed);
+        }
+        return completed;
+    }
 
-        const existingAnimations = element.getAnimations();
+    function play(el, frames, { duration = 200, easing = 'linear', delay = 0 } = {}, hold) {
+        stop(el);
+        const effect = el.animate(frames.map(keyframe), {
+            duration: Math.max(0, Math.round(duration)) || 0,
+            easing: validEasing(easing),
+            delay,
+            fill: 'both',
+        });
+        return track(el, [effect], () => effect.cancel(), hold);
+    }
 
+    function animate(out, el, cls, { duration = 200, origin } = {}) {
+        stop(el);
+        classOwners.get(el)?.(el);
         const classes = [
-            animation,
-            clsAnimation,
-            `${clsAnimation}-${out ? 'leave' : 'enter'}`,
+            cls,
+            'uk-animation',
+            out ? 'uk-animation-leave uk-animation-reverse' : 'uk-animation-enter',
             origin && `uk-transform-origin-${origin}`,
-            out && `${clsAnimation}-reverse`,
         ];
-
-        css(element, 'animationDuration', `${duration}ms`);
-        addClass(element, classes);
-
-        const animations = element
-            .getAnimations()
-            .filter((animation) => !existingAnimations.includes(animation));
-        const data = { animations, classes };
-
-        activeAnimations.set(element, data);
-
-        try {
-            await Promise.all(animations.map(({ finished }) => finished));
-            return element;
-        } finally {
-            cleanup(element, data);
-        }
-    };
-
-    return Promise.all(toNodes(element).map(animateFn));
-}
-
-function cleanup(element, data) {
-    if (activeAnimations.get(element) === data) {
-        activeAnimations.delete(element);
-        css(element, 'animationDuration', '');
-        removeClass(element, data.classes);
-    }
-}
-
-function cancel(elements) {
-    for (const element of toNodes(elements)) {
-        const data = activeAnimations.get(element);
-
-        if (data) {
-            for (const animation of data.animations) {
-                animation.cancel();
+        const existing = el.getAnimations();
+        el.style.animationDuration = `${duration}ms`;
+        addClass(el, classes);
+        const animations = el.getAnimations().filter((effect) => !existing.includes(effect));
+        classOwners.set(el, cancel);
+        return track(el, animations, (completed) => {
+            classOwners.delete(el);
+            if (!completed) {
+                animations.forEach((animation) => animation.cancel());
             }
-            cleanup(element, data);
-        }
+            el.style.animationDuration = '';
+            removeClass(el, classes);
+        });
     }
+
+    return {
+        cancel,
+        // A held frame stays applied after the animation finishes.
+        running: (el) => active.get(el)?.running ?? false,
+
+        // Temporary classes and animation-duration are shared, so in/out replace each other across instances.
+        in: runAll(animate.bind(null, false)),
+        out: runAll(animate.bind(null, true)),
+
+        // Keyframes are temporary. With hold, the last frame stays until cancel or replacement.
+        play: runAll((el, frames, options) => play(el, frames, options, options?.hold)),
+
+        // Animate back to the underlying styles without changing them.
+        from: runAll((el, props, options) => play(el, [props, {}], options)),
+
+        // Set the destination inline and keep it even if the animation is canceled.
+        to(elements, props, options) {
+            const nodes = toNodes(elements);
+            const frames = nodes.map((el) => {
+                // Prefer the prepared inline start unless continuing a running or held frame.
+                const style = active.has(el) ? null : el.style;
+                const frame = {};
+                for (const name in props) {
+                    frame[name] = style?.getPropertyValue(propName(name)) || css(el, name);
+                }
+                return frame;
+            });
+            css(nodes, props);
+            return all(nodes.map((el, i) => play(el, [frames[i], props], options)));
+        },
+    };
 }
 
-export const Animation = {
-    in: animate,
+// Validate just the easing. CSS.supports also accepts lists and CSS-wide keywords.
+const validEasing = memoize((easing) => {
+    try {
+        return new KeyframeEffect(null, [], { easing }).getTiming().easing;
+    } catch (error) {
+        if (!(error instanceof TypeError)) {
+            throw error;
+        }
+        return 'linear';
+    }
+});
 
-    out(element, animation, duration, origin) {
-        return animate(element, animation, duration, origin, true);
-    },
-
-    inProgress(element) {
-        return activeAnimations.has(element);
-    },
-
-    cancel,
-};
+function keyframe({ offset, easing, composite, ...props }) {
+    const frame = { offset, easing, composite };
+    for (const name in props) {
+        const prop = propName(name);
+        const value = prop && propValue(prop, props[name]);
+        if (prop && value !== '') {
+            frame[startsWith(name, '--') ? name : camelize(name)] = value;
+        }
+    }
+    return frame;
+}

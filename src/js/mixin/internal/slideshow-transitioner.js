@@ -1,56 +1,64 @@
-import { clamp, css, noop, resetProps, Transition } from 'uikit-util';
-import { triggerUpdate, withResolvers } from './transition-utils';
+import { createAnimation, css, resetProps } from 'uikit-util';
+import { followLatest, notifyTransition, triggerUpdate } from './transition-utils';
+
+const transition = createAnimation();
 
 export default function Transitioner(prev, next, dir, { animation, easing }) {
     const { percent, translate } = animation;
-    const props = translate(1, dir);
+    const to = frames(1);
+    const follow = followLatest();
 
-    const { promise, resolve } = withResolvers();
+    // Empty transforms reset inline styles during dragging but are invalid in keyframes.
+    function frames(progress) {
+        return translate(progress, dir).map((frame) =>
+            frame.transform === '' ? { ...frame, transform: 'none' } : frame,
+        );
+    }
+
+    function triggerTranslate(percent) {
+        triggerUpdate(next, 'itemtranslatein', { percent, dir });
+        triggerUpdate(prev, 'itemtranslateout', { percent: 1 - percent, dir });
+    }
 
     return {
         dir,
 
         show(duration, percent = 0, linear) {
             const timing = linear ? 'linear' : easing;
-            duration -= Math.round(duration * clamp(percent, -1, 1));
 
-            this.cancel();
-            this.translate(percent);
+            // Keyframes start from percent, leaving no inline styles behind
+            this.reset();
+            triggerTranslate(percent);
+            const options = notifyTransition(prev, next, dir, percent, duration, timing);
 
-            triggerUpdate(next, 'itemin', { percent, duration, timing, dir });
-            triggerUpdate(prev, 'itemout', { percent: 1 - percent, duration, timing, dir });
-
-            Promise.all([
-                Transition.start(next, props[1], duration, timing),
-                Transition.start(prev, props[0], duration, timing),
-            ]).then(() => {
-                this.reset();
-                resolve();
-            }, noop);
-
-            return promise;
+            const from = frames(percent);
+            return follow(
+                Promise.all([
+                    transition.play(next, [from[1], to[1]], options),
+                    transition.play(prev, [from[0], to[0]], options),
+                ]).then((results) => results.every(Boolean)),
+            );
         },
 
         cancel() {
-            return Transition.cancel([next, prev]);
+            transition.cancel([next, prev]);
         },
 
         reset() {
-            resetProps([next, prev], props[0]);
+            resetProps([next, prev], to[0]);
         },
 
         translate(percent) {
             this.reset();
-
             const props = translate(percent, dir);
             css(next, props[1]);
             css(prev, props[0]);
-            triggerUpdate(next, 'itemtranslatein', { percent, dir });
-            triggerUpdate(prev, 'itemtranslateout', { percent: 1 - percent, dir });
+            triggerTranslate(percent);
         },
 
         percent() {
-            return percent(prev || next, next, dir);
+            // The first Lightbox slide only has an incoming animation.
+            return prev ? percent(prev, next, dir) : 1 - percent(next, next, dir);
         },
 
         getDistance() {

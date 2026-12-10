@@ -21,6 +21,8 @@
  * 1. Position
  * 2. Reset dropbar
  * 3. Width
+ * 4. Animate height changes, the duration is set in JS
+ *    Explicit height, so the first transition does not start from `auto`
  */
 
 .uk-dropnav-dropbar {
@@ -32,6 +34,9 @@
     /* 3 */
     left: 0;
     right: 0;
+    /* 4 */
+    height: 0;
+    transition: height 0s linear;
 }
 
 

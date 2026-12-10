@@ -1,7 +1,6 @@
 import {
     $,
     $$,
-    Transition,
     addClass,
     append,
     attr,
@@ -188,7 +187,7 @@ export default {
                 this.hideControls();
 
                 removeClass(this.slides, this.clsActive);
-                Transition.stop(this.slides);
+                this._stop();
             },
         },
 

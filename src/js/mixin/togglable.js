@@ -1,7 +1,6 @@
 import {
     $$,
-    addClass,
-    Animation,
+    createAnimation,
     css,
     dimensions,
     hasClass,
@@ -11,16 +10,17 @@ import {
     isVisible,
     pick,
     removeClass,
+    replaceClass,
     startsWith,
     toFloat,
     toggleClass,
     toNode,
     toNodes,
-    Transition,
     trigger,
-    unwrap,
     wrapInner,
 } from 'uikit-util';
+
+export const toggleMotion = createAnimation();
 
 export default {
     props: {
@@ -46,59 +46,58 @@ export default {
     computed: {
         hasAnimation: ({ animation }) => !!animation[0],
 
-        hasTransition: ({ animation }) =>
-            ['slide', 'reveal'].some((transition) => startsWith(animation[0], transition)),
+        hasTransition: ({ animation }) => isTransition(animation[0]),
     },
 
     methods: {
         async toggleElement(targets, toggle, animate) {
-            const CANCELLED = {};
+            const toggleFn = isFunction(animate)
+                ? animate
+                : animate === false || !this.hasAnimation
+                  ? toggleInstant
+                  : this.hasTransition
+                    ? toggleTransition
+                    : toggleAnimation;
 
-            return (
-                await Promise.all(
-                    toNodes(targets).map((el) => {
-                        const show = isBoolean(toggle) ? toggle : !this.isToggled(el);
+            const toggleOne = async (el) => {
+                const show = isBoolean(toggle) ? toggle : !this.isToggled(el);
+                if (!trigger(el, `before${show ? 'show' : 'hide'}`, [this])) {
+                    return false;
+                }
 
-                        if (!trigger(el, `before${show ? 'show' : 'hide'}`, [this])) {
-                            return CANCELLED;
-                        }
+                const call = {};
+                pending.set(el, call);
+                const isCurrent = () => pending.get(el) === call;
 
-                        const promise = (
-                            isFunction(animate)
-                                ? animate
-                                : animate === false || !this.hasAnimation
-                                  ? toggleInstant
-                                  : this.hasTransition
-                                    ? toggleTransition
-                                    : toggleAnimation
-                        )(el, show, this);
+                const promise = toggleFn(el, show, this);
+                if (!isCurrent()) {
+                    return false;
+                }
 
-                        const cls = show ? this.clsEnter : this.clsLeave;
+                const cls = show ? this.clsEnter : this.clsLeave;
+                replaceClass(el, show ? this.clsLeave : this.clsEnter, cls);
+                trigger(el, show ? 'show' : 'hide', [this]);
 
-                        addClass(el, cls);
+                const completed = !promise || (await promise) !== false;
+                // A newer toggle took over, it cleans up
+                if (!isCurrent()) {
+                    return false;
+                }
 
-                        trigger(el, show ? 'show' : 'hide', [this]);
+                pending.delete(el);
+                removeClass(el, cls);
+                if (!completed) {
+                    return false;
+                }
 
-                        const done = () => {
-                            removeClass(el, cls);
-                            trigger(el, show ? 'shown' : 'hidden', [this]);
+                trigger(el, show ? 'shown' : 'hidden', [this]);
+                if (show) {
+                    $$('[autofocus]', el).find(isVisible)?.focus({ preventScroll: true });
+                }
+                return true;
+            };
 
-                            if (show) {
-                                $$('[autofocus]', el)
-                                    .find(isVisible)
-                                    ?.focus({ preventScroll: true });
-                            }
-                        };
-
-                        return promise
-                            ? promise.then(done, () => {
-                                  removeClass(el, cls);
-                                  return CANCELLED;
-                              })
-                            : done();
-                    }),
-                )
-            ).every((r) => r !== CANCELLED);
+            return (await Promise.all(toNodes(targets).map(toggleOne))).every(Boolean);
         },
 
         isToggled(el = this.$el) {
@@ -135,33 +134,55 @@ export default {
     },
 };
 
+// Slide and reveal animations transition the element's dimensions
+export function isTransition(animation) {
+    return ['slide', 'reveal'].some((name) => startsWith(animation, name));
+}
+
+const pending = new WeakMap();
+const restores = new WeakMap();
+
 function toggleInstant(el, show, { _toggle }) {
-    Animation.cancel(el);
-    Transition.cancel(el);
+    cancelToggle(el);
     return _toggle(el, show);
 }
 
-async function toggleTransition(el, show, { animation, duration, velocity, transition, _toggle }) {
+// Unwrap right away, so a new toggle measures the element in its own state
+function cancelToggle(el) {
+    toggleMotion.cancel(el);
+    restores.get(el)?.();
+}
+
+// A synchronous toggled handler may start another toggle.
+function toggle(el, show, _toggle) {
+    const call = pending.get(el);
+    _toggle(el, show);
+    return pending.get(el) === call;
+}
+
+// Hide once the leave animation completes, unless a newer toggle took over
+async function hideAfter(el, animation, _toggle) {
+    const call = pending.get(el);
+    return (await animation) && pending.get(el) === call && toggle(el, false, _toggle);
+}
+
+function toggleTransition(el, show, { animation, duration, velocity, transition, _toggle }) {
     const [mode = 'reveal', startProp = 'top'] = animation[0]?.split('-') || [];
 
-    const dirs = [
-        ['left', 'right'],
-        ['top', 'bottom'],
-    ];
-    const dir = dirs[includes(dirs[0], startProp) ? 0 : 1];
-    const end = dir[1] === startProp;
-    const props = ['width', 'height'];
-    const dimProp = props[dirs.indexOf(dir)];
-    const marginProp = `margin-${dir[0]}`;
+    const horizontal = startProp === 'left' || startProp === 'right';
+    const end = startProp === 'right' || startProp === 'bottom';
+    const dimProp = horizontal ? 'width' : 'height';
+    const marginProp = horizontal ? 'margin-left' : 'margin-top';
     const marginStartProp = `margin-${startProp}`;
 
-    let currentDim = dimensions(el)[dimProp];
+    // Measure slides and closing alerts before cancellation, class animations after any scale is gone.
+    const wrapped = restores.has(el);
+    const current = hasClass(el, 'uk-animation') ? null : dimensions(el);
+    cancelToggle(el);
+    let currentDim = (current ?? dimensions(el))[dimProp];
 
-    const inProgress = Transition.inProgress(el);
-    await Transition.cancel(el);
-
-    if (show) {
-        _toggle(el, true);
+    if (show && !toggle(el, true, _toggle)) {
+        return false;
     }
 
     const prevProps = pick(el.style, [
@@ -182,7 +203,7 @@ async function toggleTransition(el, show, { animation, duration, velocity, trans
     const marginStart = toFloat(css(el, marginStartProp));
     const endDim = dim[dimProp] + marginStart;
 
-    if (!inProgress && !show) {
+    if (!wrapped && !show) {
         currentDim += marginStart;
     }
 
@@ -215,6 +236,16 @@ async function toggleTransition(el, show, { animation, duration, velocity, trans
         [dimProp]: currentDim,
     });
 
+    const restore = () => {
+        if (restores.get(el) === restore) {
+            restores.delete(el);
+            toggleMotion.cancel(wrapper);
+            css(el, prevProps);
+            wrapper.replaceWith(...wrapper.childNodes);
+        }
+    };
+    restores.set(el, restore);
+
     const percent = currentDim / endDim;
     duration = (velocity * endDim + duration) * (show ? 1 - percent : percent);
     const endProps = { [dimProp]: show ? endDim : 0 };
@@ -224,32 +255,26 @@ async function toggleTransition(el, show, { animation, duration, velocity, trans
         endProps[marginProp] = show ? currentMargin : endDim + currentMargin;
     }
 
-    if (!end ^ (mode === 'reveal')) {
+    const options = { duration, easing: transition };
+    if (end === (mode === 'reveal')) {
         css(wrapper, marginProp, -endDim + currentDim);
-        Transition.start(wrapper, { [marginProp]: show ? 0 : -endDim }, duration, transition);
+        toggleMotion.to(wrapper, { [marginProp]: show ? 0 : -endDim }, options);
     }
 
-    try {
-        await Transition.start(el, endProps, duration, transition);
-    } finally {
-        css(el, prevProps);
-        unwrap(wrapper.firstChild);
-
-        if (!show) {
-            _toggle(el, false);
-        }
-    }
+    const running = toggleMotion.to(el, endProps, options).finally(restore);
+    return show ? running : hideAfter(el, running, _toggle);
 }
 
-async function toggleAnimation(el, show, cmp) {
-    // Do not destructure origin: Tooltip sets it in _toggle's synchronous toggled handler.
+function toggleAnimation(el, show, cmp) {
     const { animation, duration, _toggle } = cmp;
-
-    if (show) {
-        _toggle(el, true);
-        return Animation.in(el, animation[0], duration, cmp.origin);
+    cancelToggle(el);
+    if (show && !toggle(el, true, _toggle)) {
+        return false;
     }
 
-    await Animation.out(el, animation[1] || animation[0], duration, cmp.origin);
-    _toggle(el, false);
+    // Tooltip sets the origin in its synchronous toggled handler.
+    const options = { duration, origin: cmp.origin };
+    return show
+        ? toggleMotion.in(el, animation[0], options)
+        : hideAfter(el, toggleMotion.out(el, animation[1] || animation[0], options), _toggle);
 }

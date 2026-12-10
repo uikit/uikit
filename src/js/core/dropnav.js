@@ -3,6 +3,7 @@ import {
     $$,
     addClass,
     after,
+    createAnimation,
     css,
     hasClass,
     height,
@@ -10,7 +11,6 @@ import {
     isRtl,
     isVisible,
     matches,
-    noop,
     observeResize,
     offset,
     on,
@@ -23,12 +23,14 @@ import {
     remove,
     selFocusable,
     toFloat,
-    Transition,
 } from 'uikit-util';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
+import { isTransition } from '../mixin/togglable';
 import { keyMap } from '../util/keys';
 import { active } from './drop';
+
+const clipTransition = createAnimation();
 
 export default {
     mixins: [Class, Container],
@@ -334,6 +336,7 @@ export default {
                 }
 
                 this._observer?.disconnect();
+                clipTransition.cancel(target);
 
                 const active = this.getActive();
 
@@ -349,32 +352,28 @@ export default {
             return includes(this.dropdowns, active?.$el) && active;
         },
 
-        async transitionTo(newHeight, el) {
-            const { dropbar } = this;
+        transitionTo(newHeight, el) {
+            const { dropbar, duration } = this;
             const oldHeight = height(dropbar);
 
-            el = oldHeight < newHeight && el;
+            // The height transition is defined in CSS, it continues from the current height
+            css(dropbar, 'transitionDuration', `${duration}ms`);
+            height(dropbar, newHeight);
 
-            await Transition.cancel([el, dropbar]);
-
-            if (el) {
-                const diff = offset(el).top - offset(dropbar).top - oldHeight;
-                if (diff > 0) {
-                    css(el, 'transitionDelay', `${(diff / newHeight) * this.duration}ms`);
-                }
+            if (oldHeight >= newHeight || !el) {
+                return;
             }
 
-            css(el, 'clipPath', `polygon(0 0,100% 0,100% ${oldHeight}px,0 ${oldHeight}px)`);
-            height(dropbar, oldHeight);
+            // Clip the dropdown at the edge of the dropbar, in the dropdown's coordinates
+            const top = offset(el).top - offset(dropbar).top;
+            const clipAt = (height) =>
+                `polygon(0 0,100% 0,100% ${height - top}px,0 ${height - top}px)`;
 
-            await Promise.all([
-                Transition.start(dropbar, { height: newHeight }, this.duration),
-                Transition.start(
-                    el,
-                    { clipPath: `polygon(0 0,100% 0,100% ${newHeight}px,0 ${newHeight}px)` },
-                    this.duration,
-                ).finally(() => css(el, { clipPath: '', transitionDelay: '' })),
-            ]).catch(noop);
+            return clipTransition.play(
+                el,
+                [{ clipPath: clipAt(oldHeight) }, { clipPath: clipAt(newHeight) }],
+                { duration },
+            );
         },
 
         getDropdown(el) {
@@ -392,12 +391,15 @@ export default {
         },
 
         initializeDropdowns() {
+            const { animation, dropbar } = this.$props;
             this.$create(
                 'drop',
                 this.dropdowns.filter((el) => !this.getDropdown(el)),
                 {
                     ...this.$props,
-                    flip: this.flip && !this.$props.dropbar,
+                    // The dropbar reveals its dropdowns, they must not slide or reveal themselves
+                    animation: dropbar && isTransition(animation) ? false : animation,
+                    flip: this.flip && !dropbar,
                     shift: true,
                     pos: `bottom-${this.align}`,
                     boundary: false,

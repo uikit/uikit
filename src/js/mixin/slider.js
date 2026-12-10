@@ -53,7 +53,17 @@ export default {
     },
 
     disconnected() {
-        removeClass(this.slides, this.clsActive);
+        this._stop();
+        this.dragging = false;
+        this.percent = 0;
+        removeClass(
+            children(this.list),
+            this.clsActive,
+            this.clsActivated,
+            this.clsSlideActive,
+            this.clsEnter,
+            this.clsLeave,
+        );
     },
 
     computed: {
@@ -101,17 +111,23 @@ export default {
     },
 
     methods: {
+        _stop() {
+            this.stack = [];
+            this._transitioner?.cancel();
+            this._transitioner?.reset();
+            this._transitioner = null;
+        },
+
         async show(index, force = false) {
             if (this.dragging || !this.length || this.parallax) {
                 return;
             }
 
             const { stack } = this;
-            const queueIndex = force ? 0 : stack.length;
             const reset = () => {
-                stack.splice(queueIndex, 1);
+                stack.shift();
 
-                if (stack.length) {
+                if (stack === this.stack && stack.length) {
                     this.show(stack.shift(), true);
                 }
             };
@@ -119,8 +135,11 @@ export default {
             stack[force ? 'unshift' : 'push'](index);
 
             if (!force && stack.length > 1) {
-                if (stack.length === 2) {
-                    this._transitioner && this._forward(Math.min(this.duration, 200));
+                // Speed up the running transition, its show() promise follows
+                const transitioner = this._transitioner;
+                if (stack.length === 2 && transitioner) {
+                    const duration = Math.min(this.duration, 200);
+                    transitioner.show(duration, transitioner.percent(), true);
                 }
 
                 return;
@@ -153,17 +172,17 @@ export default {
             trigger(next, 'itemshow', [this]);
 
             await this._show(prev, next, force);
-
+            // Dragging or disconnecting discards the old queue.
+            if (stack !== this.stack) {
+                return;
+            }
+            this._transitioner = null;
+            // The index has changed even if the animation was canceled.
             prev && trigger(prev, 'itemhidden', [this]);
             trigger(next, 'itemshown', [this]);
 
-            this._transitioner = null;
-
             await awaitFrame();
-            stack.shift();
-            if (stack.length) {
-                this.show(stack.shift(), true);
-            }
+            reset();
         },
 
         getIndex(index = this.index, prev = this.index) {
@@ -178,24 +197,23 @@ export default {
             return this.getIndex(index, prevIndex);
         },
 
-        async _show(prev, next, force) {
-            this._transitioner = this._getTransitioner(prev, next, this.dir, {
-                easing: force ? (next.offsetWidth < 600 ? easeOutQuad : easeOutQuart) : this.easing,
-            });
-
+        _show(prev, next, force) {
             if (!force && !prev) {
                 this._translate(1);
                 return;
             }
 
-            const { length } = this.stack;
-            return length > 1
-                ? this._forward(Math.min(this.duration, 75 + 75 / (length - 1)), this.percent)
-                : this._transitioner.show(this.duration, this.percent);
-        },
+            const transitioner = this._getTransitioner(prev, next, this.dir, {
+                easing: force ? (next.offsetWidth < 600 ? easeOutQuad : easeOutQuart) : this.easing,
+            });
 
-        _forward(duration, percent = this._transitioner.percent()) {
-            return this._transitioner.show(duration, percent, true);
+            const { length } = this.stack;
+            const duration =
+                length > 1 ? Math.min(this.duration, 75 + 75 / (length - 1)) : this.duration;
+
+            const running = transitioner.show(duration, this.percent, length > 1);
+            this._transitioner = transitioner;
+            return running;
         },
 
         // Activates the slides without a transition, e.g. while dragging
