@@ -1,4 +1,5 @@
-import { clamp, createEvent, css, noop, resetProps, Transition, trigger } from 'uikit-util';
+import { clamp, css, noop, resetProps, Transition } from 'uikit-util';
+import { triggerUpdate, withResolvers } from './transition-utils';
 
 export default function Transitioner(prev, next, dir, { animation, easing }) {
     const { percent, translate } = animation;
@@ -13,6 +14,7 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
             const timing = linear ? 'linear' : easing;
             duration -= Math.round(duration * clamp(percent, -1, 1));
 
+            this.cancel();
             this.translate(percent);
 
             triggerUpdate(next, 'itemin', { percent, duration, timing, dir });
@@ -37,11 +39,6 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
             resetProps([next, prev], props[0]);
         },
 
-        async forward(duration, percent = this.percent()) {
-            await this.cancel();
-            return this.show(duration, percent, true);
-        },
-
         translate(percent) {
             this.reset();
 
@@ -60,14 +57,4 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
             return prev?.offsetWidth;
         },
     };
-}
-
-export function triggerUpdate(el, type, data) {
-    trigger(el, createEvent(type, false, false, data));
-}
-
-// Use Promise.withResolvers() once it becomes baseline
-export function withResolvers() {
-    let resolve;
-    return { promise: new Promise((res) => (resolve = res)), resolve };
 }

@@ -44,8 +44,6 @@ export default {
         clsEnter: 'uk-slide-enter',
         clsLeave: 'uk-slide-leave',
         clsSlideActive: 'uk-slide-active',
-        Transitioner: false,
-        transitionOptions: {},
     }),
 
     connected() {
@@ -122,7 +120,7 @@ export default {
 
             if (!force && stack.length > 1) {
                 if (stack.length === 2) {
-                    this._transitioner?.forward(Math.min(this.duration, 200));
+                    this._transitioner && this._forward(Math.min(this.duration, 200));
                 }
 
                 return;
@@ -183,7 +181,6 @@ export default {
         async _show(prev, next, force) {
             this._transitioner = this._getTransitioner(prev, next, this.dir, {
                 easing: force ? (next.offsetWidth < 600 ? easeOutQuad : easeOutQuart) : this.easing,
-                ...this.transitionOptions,
             });
 
             if (!force && !prev) {
@@ -192,10 +189,13 @@ export default {
             }
 
             const { length } = this.stack;
-            return this._transitioner[length > 1 ? 'forward' : 'show'](
-                length > 1 ? Math.min(this.duration, 75 + 75 / (length - 1)) : this.duration,
-                this.percent,
-            );
+            return length > 1
+                ? this._forward(Math.min(this.duration, 75 + 75 / (length - 1)), this.percent)
+                : this._transitioner.show(this.duration, this.percent);
+        },
+
+        _forward(duration, percent = this._transitioner.percent()) {
+            return this._transitioner.show(duration, percent, true);
         },
 
         // Activates the slides without a transition, e.g. while dragging
@@ -238,9 +238,9 @@ export default {
             prev = this.prevIndex,
             next = this.index,
             dir = this.dir || 1,
-            options = this.transitionOptions,
+            options = {},
         ) {
-            return new this.Transitioner(
+            return this._createTransitioner(
                 isNumber(prev) ? this.slides[prev] : prev,
                 isNumber(next) ? this.slides[next] : next,
                 dir * (isRtl ? -1 : 1),
