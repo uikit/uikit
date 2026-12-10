@@ -10,8 +10,7 @@ import {
     sumBy,
     Transition,
 } from 'uikit-util';
-import { translate } from '../../mixin/internal/slideshow-animations';
-import { triggerUpdate, withResolvers } from '../../mixin/internal/slideshow-transitioner';
+import { translate, triggerUpdate, withResolvers } from '../../mixin/internal/transition-utils';
 
 export default function (prev, next, dir, { center, easing, list }) {
     const from = prev

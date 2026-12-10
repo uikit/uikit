@@ -1,4 +1,5 @@
 import { css } from 'uikit-util';
+import { translate } from './transition-utils';
 
 export default {
     slide: {
@@ -13,8 +14,4 @@ export default {
 
 export function translated(el) {
     return Math.abs(new DOMMatrix(css(el, 'transform')).m41 / el.offsetWidth);
-}
-
-export function translate(value = 0, unit = '%') {
-    return value ? `translate3d(${value + unit}, 0, 0)` : '';
 }

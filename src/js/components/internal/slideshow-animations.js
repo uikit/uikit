@@ -1,5 +1,6 @@
 import { css } from 'uikit-util';
-import Animations, { translate, translated } from '../../mixin/internal/slideshow-animations';
+import Animations, { translated } from '../../mixin/internal/slideshow-animations';
+import { translate } from '../../mixin/internal/transition-utils';
 
 export default {
     ...Animations,
