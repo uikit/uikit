@@ -1,4 +1,4 @@
-/*! UIkit 3.25.32 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.33 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -3309,8 +3309,8 @@
         {
           // iOS workaround for slider stopping if swiping fast
           // https://bugs.webkit.org/show_bug.cgi?id=184251
+          // Registered on the root, iOS ignores it on the list while its `transform` transitions
           name: pointerMove,
-          el: ({ list }) => list,
           handler: noop,
           ...pointerOptions
         }
@@ -3421,7 +3421,7 @@
       return Math.atan2(Math.abs(pos2.y - pos1.y), Math.abs(pos2.x - pos1.x)) * 180 / Math.PI;
     }
 
-    var VERSION = '3.25.32';
+    var VERSION = '3.25.33';
 
     function initWatches(instance) {
       instance._watches = [];
@@ -5458,9 +5458,8 @@
         show(duration, percent = 0, linear) {
           const timing = linear ? "linear" : easing;
           duration -= Math.round(duration * clamp(percent, -1, 1));
-          css(list, "transitionProperty", "none");
+          this.cancel();
           this.translate(percent);
-          css(list, "transitionProperty", "");
           percent = prev ? percent : clamp(percent, 0, 1);
           triggerUpdate(this.getItemIn(), "itemin", { percent, duration, timing, dir });
           prev && triggerUpdate(this.getItemIn(true), "itemout", {
@@ -5478,13 +5477,16 @@
           return promise;
         },
         cancel() {
-          return Transition.cancel(list);
+          const promise2 = Transition.cancel(list);
+          css(list, "transitionProperty", "none");
+          list.offsetHeight;
+          css(list, "transitionProperty", "");
+          return promise2;
         },
         reset() {
           css(list, "transform", "");
         },
-        async forward(duration, percent = this.percent()) {
-          await this.cancel();
+        forward(duration, percent = this.percent()) {
           return this.show(duration, percent, true);
         },
         translate(percent) {

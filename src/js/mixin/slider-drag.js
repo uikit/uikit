@@ -81,8 +81,8 @@ export default {
         {
             // iOS workaround for slider stopping if swiping fast
             // https://bugs.webkit.org/show_bug.cgi?id=184251
+            // Registered on the root, iOS ignores it on the list while its `transform` transitions
             name: pointerMove,
-            el: ({ list }) => list,
             handler: noop,
             ...pointerOptions,
         },
