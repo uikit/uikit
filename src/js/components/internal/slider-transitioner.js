@@ -58,10 +58,6 @@ export default function (prev, next, dir, { center, easing, list }) {
             css(list, 'transform', '');
         },
 
-        forward(duration, percent = this.percent()) {
-            return this.show(duration, percent, true);
-        },
-
         translate(percent) {
             if (percent !== this.percent()) {
                 const distance = this.getDistance() * dir * (isRtl ? -1 : 1);
