@@ -1,6 +1,7 @@
-import { noop } from 'uikit-util';
 import fade from './internal/animate-fade';
 import slide from './internal/animate-slide';
+
+export { animating } from './internal/animate-utils';
 
 export default {
     props: {
@@ -14,21 +15,17 @@ export default {
     },
 
     methods: {
-        animate(action, target = this.$el) {
-            const name = this.animation;
-            const animationFn =
-                name === 'fade'
-                    ? fade
-                    : name === 'delayed-fade'
-                      ? (...args) => fade(...args, 40)
-                      : name
-                        ? slide
-                        : () => {
-                              action();
-                              return Promise.resolve();
-                          };
-
-            return animationFn(action, target, this.duration).catch(noop);
+        animate(action, target = this.$el, placeholder) {
+            const { animation, duration } = this;
+            if (animation === 'fade' || animation === 'delayed-fade') {
+                const stagger = animation === 'fade' ? 0 : 40;
+                return fade(action, target, duration / 2, stagger, placeholder);
+            }
+            if (animation) {
+                return slide(action, target, duration);
+            }
+            action();
+            return Promise.resolve();
         },
     },
 };

@@ -1,8 +1,6 @@
 import {
     hyphenate,
     isArray,
-    isNumber,
-    isNumeric,
     isObject,
     isString,
     isUndefined,
@@ -10,11 +8,7 @@ import {
     startsWith,
     toNodes,
 } from './lang';
-
-// Properties that accept plain numbers (e.g. opacity, z-index, flex) don't get a px unit.
-// Cached manually, because memoize() does not cache false results.
-const unitless = Object.create(null);
-const isUnitless = (property) => (unitless[property] ??= CSS.supports(property, '1'));
+import { propValue } from './unit';
 
 export function css(element, property, value, priority) {
     const elements = toNodes(element);
@@ -25,15 +19,7 @@ export function css(element, property, value, priority) {
             if (isUndefined(value)) {
                 return getComputedStyle(element).getPropertyValue(property);
             }
-            element.style.setProperty(
-                property,
-                isNumeric(value) && !isUnitless(property)
-                    ? `${value}px`
-                    : value || isNumber(value)
-                      ? value
-                      : '',
-                priority,
-            );
+            element.style.setProperty(property, propValue(property, value), priority);
         } else if (isArray(property)) {
             const values = {};
             for (const prop of property) {

@@ -1,6 +1,6 @@
 import { $$, css, filter, data as getData, removeClass, toggleClass, trigger } from 'uikit-util';
 import { intersection } from '../api/observables';
-import { awaitTimeout } from '../util/await';
+import { awaitAnimations, awaitTimeout } from '../util/await';
 
 const clsInView = 'uk-scrollspy-inview';
 
@@ -119,8 +119,7 @@ export default {
                 let active = true;
                 state.off = () => (active = false);
 
-                const cleanup = () => active && removeClass(el, match);
-                Promise.all(animations.map(({ finished }) => finished)).then(cleanup, cleanup);
+                awaitAnimations(animations).then(() => active && removeClass(el, match));
             }
 
             trigger(el, inview ? 'inview' : 'outview');

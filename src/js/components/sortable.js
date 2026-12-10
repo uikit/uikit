@@ -29,10 +29,9 @@ import {
     resetProps,
     scrollParents,
     toggleClass,
-    Transition,
     trigger,
 } from 'uikit-util';
-import Animate from '../mixin/animate';
+import Animate, { animating } from '../mixin/animate';
 import Class from '../mixin/class';
 
 const pointerEnd = [pointerUp, pointerCancel];
@@ -122,7 +121,8 @@ export default {
 
                 const { items } = sortable;
 
-                if (items.some(Transition.inProgress)) {
+                // Wait for the slide or fade animation of a previous move
+                if (animating(sortable.target)) {
                     return;
                 }
 
@@ -275,15 +275,15 @@ export default {
             addClass(this.items, this.clsItem);
 
             if (target && target.previousElementSibling !== element) {
-                this.animate(() => before(target, element));
+                this.animate(() => before(target, element), this.target, element);
             } else if (!target && this.target.lastElementChild !== element) {
-                this.animate(() => append(this.target, element));
+                this.animate(() => append(this.target, element), this.target, element);
             }
         },
 
         remove(element) {
             if (this.target.contains(element)) {
-                this.animate(() => remove(element));
+                this.animate(() => remove(element), this.target, element);
             }
         },
 

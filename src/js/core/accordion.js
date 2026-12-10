@@ -2,6 +2,7 @@ import {
     $,
     $$,
     attr,
+    createAnimation,
     css,
     dimensions,
     filter,
@@ -14,7 +15,6 @@ import {
     sumBy,
     toFloat,
     toggleClass,
-    Transition,
     unwrap,
     wrapAll,
 } from 'uikit-util';
@@ -25,7 +25,8 @@ import Connect from '../mixin/connect';
 import { maybeDefaultPreventClick } from '../mixin/event';
 import { keyMap } from '../util/keys';
 
-const wrappers = new WeakMap();
+const transitions = new WeakMap();
+const heightTransition = createAnimation();
 const selControl = 'a,button,summary';
 
 export default {
@@ -71,9 +72,7 @@ export default {
         },
 
         contents({ content }) {
-            return this.items.map(
-                (item) => wrappers.get(item)?.firstElementChild || $(content, item),
-            );
+            return this.items.map((item) => transitions.get(item)?.content || $(content, item));
         },
     },
 
@@ -220,7 +219,7 @@ export default {
                     toggleClass(el, this.clsOpen, show);
 
                     if (!animate || !this.hasAnimation) {
-                        setHidden($(this.content, el), !show, el);
+                        finish(el, show, this.content);
                         return;
                     }
 
@@ -256,20 +255,30 @@ function setHidden(content, hidden, item) {
     }
 }
 
-async function transition(el, show, { content, duration, velocity, transition }) {
-    let wrapper = wrappers.get(el);
-    content = wrapper?.firstElementChild || $(content, el);
-
-    if (!wrapper) {
-        wrapper = wrapAll(content, '<div>');
-        wrappers.set(el, wrapper);
+function finish(el, show, selector) {
+    const current = transitions.get(el);
+    if (current) {
+        transitions.delete(el);
+        heightTransition.cancel(current.wrapper);
+        unwrap(current.content);
     }
+    setHidden(current?.content || $(selector, el), !show, el);
+}
+
+async function transition(el, show, { content: selector, duration, velocity, transition }) {
+    const previous = transitions.get(el);
+    const content = previous?.content || $(selector, el);
+    const wrapper = previous?.wrapper || wrapAll(content, '<div>');
+    const call = { wrapper, content };
+    transitions.set(el, call);
     css(wrapper, 'overflow', 'hidden');
     const currentHeight = toFloat(css(wrapper, 'height'));
 
-    // Let show/hide handlers run before measuring, then cancel and restart synchronously.
+    // Let show/hide handlers run before measuring
     await Promise.resolve();
-    Transition.cancel(wrapper);
+    if (transitions.get(el) !== call) {
+        return false;
+    }
     setHidden(content, false, el);
 
     const endHeight =
@@ -278,16 +287,16 @@ async function transition(el, show, { content, duration, velocity, transition })
 
     const percent = currentHeight / endHeight;
     duration = endHeight ? (velocity * endHeight + duration) * (show ? 1 - percent : percent) : 0;
-    css(wrapper, 'height', currentHeight);
 
-    await Transition.start(wrapper, { height: show ? endHeight : 0 }, duration, transition);
-
-    unwrap(content);
-    wrappers.delete(el);
-
-    if (!show) {
-        setHidden(content, true, el);
+    const frames = [{ height: currentHeight }, { height: show ? endHeight : 0 }];
+    const completed = await heightTransition.play(wrapper, frames, {
+        duration,
+        easing: transition,
+    });
+    if (transitions.get(el) === call) {
+        finish(el, show, selector);
     }
+    return completed;
 }
 
 function keepScrollPosition(el) {

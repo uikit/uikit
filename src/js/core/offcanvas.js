@@ -5,7 +5,6 @@ import {
     css,
     endsWith,
     hasClass,
-    height,
     isVisible,
     parent,
     removeClass,
@@ -111,7 +110,8 @@ export default {
                     this.mode === 'reveal' ? '' : this.clsMode,
                 );
 
-                height(body); // force reflow
+                // Commit the start values, reading `body` misses the overlay `::before` in Chrome
+                css(this.$el, 'transitionProperty');
                 addClass(body, this.clsContainerAnimation);
 
                 this.clsContainerAnimation && suppressUserScale();

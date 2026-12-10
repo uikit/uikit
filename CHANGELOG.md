@@ -24,6 +24,7 @@
 - Add preserve width start and end classes to limit scope in Utility component
 - Add `duration` option to control Notification transition duration
 - Add `bg-size` option to set the background image dimensions in Parallax component
+- Add `createAnimation()` for CSS classes and keyframes. `to()` keeps the destination inline, `from()` animates back to the underlying styles, and `play()` applies keyframes temporarily unless `hold` keeps the final frame until canceled or replaced. `running()` returns false once the animation finishes, even when the final frame is held
 
 ### Changed
 
@@ -34,6 +35,7 @@
 - IMPORTANT: Rename `uk-height-max-*` to `uk-max-height-*` in Height component
 - IMPORTANT: Use scroll-driven animations in Parallax component. Browsers without scroll timeline support show the content without parallax effect
 - IMPORTANT: Use scroll-driven animations for parallax options in Grid component. Browsers without scroll timeline support show the grid without parallax effect
+- Sticky `animation` option is a boolean that enables a built-in slide transition. Custom animation classes are no longer applied
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
 - Move logo, dropcap, floating shadow and overflow from utility to their own components
 - Move Search component LESS import to load after the Form component
@@ -43,18 +45,28 @@
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
 - Load only metadata for videos with `autoplay: hover` when they come into view in Video component
 - Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
+- Use `element.animate()` for transitions. A new `to()` continues from the current rendered state
 - Continue scrolling with momentum after releasing a mouse drag in Overflow Drag component
+- Fade the items instead of the whole container with the `fade` animation in Filter component, and only the moved items in Sortable component
 - Add `px` unit in `css()` util only to properties that do not accept plain numbers, determined with `CSS.supports()` instead of a fixed list (e.g. `flex: 1` no longer becomes `flex: 1px`)
 
 ### Removed
 
+- IMPORTANT: Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets`, `last` and `hasTouch` utility functions
+- IMPORTANT: Remove `Transition` and `Animation` utilities, including the `transitionend` and `transitioncanceled` events triggered by `Transition`. Use `createAnimation()` instead
+- IMPORTANT: Remove `fastdom` utility
+- IMPORTANT: Remove `Dimensions` utility. Use `coverDimensions` instead
 - Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
 - Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component
 
 ### Fixed
 
+- Fix items disappearing when dragging between Sortable lists with fade animations
 - Fix positioning and stretching edge cases in Drop and Tooltip components
+- Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly
+- Fix extra top margin on stacked notifications after the first notification closes
+- Fix Notification triggering the `close` event twice when closed during its open transition or while already closing
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component

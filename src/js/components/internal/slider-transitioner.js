@@ -1,57 +1,41 @@
-import { children, clamp, css, dimensions, includes, isRtl, noop, Transition } from 'uikit-util';
-import { translate, triggerUpdate, withResolvers } from '../../mixin/internal/transition-utils';
+import { children, clamp, createAnimation, css, dimensions, includes, isRtl } from 'uikit-util';
+import {
+    followLatest,
+    notifyTransition,
+    translate,
+    triggerUpdate,
+} from '../../mixin/internal/transition-utils';
 import { getElLeft, getItems, getLeft, getWidth } from './slider-geometry';
+
+const transition = createAnimation();
+const sign = isRtl ? -1 : 1;
 
 export default function (prev, next, dir, { center, easing, list }) {
     const from = prev
         ? getLeft(prev, list, center)
         : getLeft(next, list, center) + dimensions(next).width * dir;
-    const to = next
-        ? getLeft(next, list, center)
-        : from + dimensions(prev).width * dir * (isRtl ? -1 : 1);
-
-    const { promise, resolve } = withResolvers();
+    const to = next ? getLeft(next, list, center) : from + dimensions(prev).width * dir * sign;
+    const follow = followLatest();
 
     return {
         dir,
 
         show(duration, percent = 0, linear) {
             const timing = linear ? 'linear' : easing;
-            duration -= Math.round(duration * clamp(percent, -1, 1));
 
+            // The transition starts from the inline transform at percent
             this.cancel();
             this.translate(percent);
 
             const { itemIn, itemOut } = getItems(list, prev, next, center);
-            percent = prev ? percent : clamp(percent, 0, 1);
-            triggerUpdate(itemIn, 'itemin', { percent, duration, timing, dir });
-            prev &&
-                triggerUpdate(itemOut, 'itemout', {
-                    percent: 1 - percent,
-                    duration,
-                    timing,
-                    dir,
-                });
+            const options = notifyTransition(itemOut, itemIn, dir, percent, duration, timing);
 
-            Transition.start(
-                list,
-                { transform: translate(-to * (isRtl ? -1 : 1), 'px') },
-                duration,
-                timing,
-            ).then(resolve, noop);
-
-            return promise;
+            const transform = translate(-to * sign, 'px');
+            return follow(transition.to(list, { transform }, options));
         },
 
         cancel() {
-            const promise = Transition.cancel(list);
-
-            // Force the transition to be canceled in Safari
-            css(list, 'transitionProperty', 'none');
-            list.offsetHeight; // force reflow
-            css(list, 'transitionProperty', '');
-
-            return promise;
+            transition.cancel(list);
         },
 
         reset() {
@@ -60,20 +44,9 @@ export default function (prev, next, dir, { center, easing, list }) {
 
         translate(percent) {
             if (percent !== this.percent()) {
-                const distance = this.getDistance() * dir * (isRtl ? -1 : 1);
-
-                css(
-                    list,
-                    'transform',
-                    translate(
-                        clamp(
-                            -to + (distance - distance * percent),
-                            -getWidth(list),
-                            dimensions(list).width,
-                        ) * (isRtl ? -1 : 1),
-                        'px',
-                    ),
-                );
+                const remaining = this.getDistance() * dir * sign * (1 - percent);
+                const x = clamp(remaining - to, -getWidth(list), dimensions(list).width);
+                css(list, 'transform', translate(x * sign, 'px'));
             }
 
             const { actives, itemIn, itemOut } = getItems(list, prev, next, center);
@@ -88,8 +61,7 @@ export default function (prev, next, dir, { center, easing, list }) {
                 const translateIn =
                     isIn ||
                     (!isOut &&
-                        (isActive ||
-                            (dir * (isRtl ? -1 : 1) === -1) ^ (getElLeft(slide, list) > refLeft)));
+                        (isActive || (dir * sign === -1) ^ (getElLeft(slide, list) > refLeft)));
 
                 triggerUpdate(slide, `itemtranslate${translateIn ? 'in' : 'out'}`, {
                     dir,
@@ -99,9 +71,8 @@ export default function (prev, next, dir, { center, easing, list }) {
         },
 
         percent() {
-            return Math.abs(
-                (new DOMMatrix(css(list, 'transform')).m41 * (isRtl ? -1 : 1) + from) / (to - from),
-            );
+            const x = new DOMMatrix(css(list, 'transform')).m41 * sign;
+            return Math.abs((x + from) / (to - from));
         },
 
         getDistance() {

@@ -1,154 +1,86 @@
-import {
-    attr,
-    children,
-    css,
-    dimensions,
-    includes,
-    index,
-    isInView,
-    isVisible,
-    parent,
-    position,
-    resetProps,
-    Transition,
-    trigger,
-} from 'uikit-util';
-import { awaitFrame } from '../../util/await';
+import { children, css, dimensions, index, isVisible, position, trigger } from 'uikit-util';
+import { begin, updateComponents } from './animate-utils';
+
+const targetProps = ['height', 'padding'];
 
 export default async function (action, target, duration) {
-    await awaitFrame();
+    // Capture the current layout, including any interrupted animation.
+    const before = new Map();
+    for (const el of children(target)) {
+        const frame = isVisible(el) && getProps(el);
+        before.set(el, { frame, display: frame && css(el, 'display') });
+    }
+    const targetFrom = css(target, targetProps);
 
-    let nodes = children(target);
-
-    // Get current state
-    const currentProps = nodes.map((el) => getProps(el, true));
-    const targetProps = { ...css(target, ['height', 'padding']), display: 'block' };
-
-    const transitionNodes = nodes.filter((node) => isInView(node));
-    const targets = nodes.concat(target);
-
-    // Cancel previous animations
-    await Promise.all(targets.map(Transition.cancel));
-
-    // Force transition to be canceled in Safari
-    css(targets, 'transitionProperty', 'none');
+    const group = begin(target);
 
     // Adding, sorting, removing nodes
     await action();
 
-    // Find new nodes
+    // Update e.g. Grid before measuring
+    await updateComponents(target);
 
-    const newNodes = children(target).filter((el) => !includes(nodes, el));
+    if (!group.current()) {
+        return;
+    }
 
-    nodes = nodes.concat(newNodes);
+    // Get the new state, before any node is animated
+    const after = children(target).map((el) => [el, isVisible(el) && getProps(el)]);
+    const targetTo = css(target, targetProps);
 
-    // Wait for update to propagate
-    await Promise.resolve();
+    const options = { duration, easing: 'ease' };
 
-    // Reset the forced transition property
-    css(targets, 'transitionProperty', '');
+    for (const [el, to] of after) {
+        const previous = before.get(el);
+        const from = previous?.frame;
 
-    // Get new state
-    const targetStyle = attr(target, 'style');
-    const targetPropsTo = css(target, ['height', 'padding']);
-    const [propsTo, propsFrom] = getTransitionProps(target, nodes, currentProps);
-    const attrsTo = nodes.map((el) => ({ style: attr(el, 'style') }));
+        if (!to) {
+            if (from) {
+                // Keep a hidden node shown while it fades out at its previous position
+                const { display } = el.style;
+                css(el, 'display', previous.display);
+                group.restore.push(() => css(el, 'display', display));
+                group.play(el, [from, { ...from, opacity: 0 }], options);
+            }
+        } else if (from) {
+            group.play(el, [from, { ...to, zIndex: from.zIndex }], options);
+        } else {
+            // Previously hidden nodes fade in, new nodes appear right away.
+            group.play(el, [previous ? { ...to, opacity: 0 } : to, to], options);
+        }
+    }
 
-    transitionNodes.push(...nodes.filter((node) => isInView(node)));
-
-    // Reset to previous state
-    nodes.forEach((el, i) => propsFrom[i] && css(el, propsFrom[i]));
-    css(target, targetProps);
+    // All nodes are positioned absolutely, so the target height is animated too
+    group.play(target, [targetFrom, targetTo], options);
 
     // Trigger update in e.g. parallax component
     trigger(target, 'scroll');
 
-    // Start transitions on next frame
-    await awaitFrame();
-
-    const transitions = nodes
-        .map((el, i) => {
-            if (parent(el) === target && transitionNodes.includes(el)) {
-                return Transition.start(el, propsTo[i], duration, 'ease', !newNodes.includes(el));
-            }
-        })
-        .concat(Transition.start(target, targetPropsTo, duration, 'ease', true));
-
-    try {
-        await Promise.all(transitions);
-        nodes.forEach((el, i) => {
-            attr(el, attrsTo[i]);
-            if (parent(el) === target) {
-                css(el, 'display', propsTo[i].opacity === 0 ? 'none' : '');
-            }
-        });
-        attr(target, 'style', targetStyle);
-    } catch {
-        attr(nodes, 'style', '');
-        resetProps(target, targetProps);
+    // Canceling a slide releases its absolute positioning, so reset the whole layout.
+    for (const run of group.finished) {
+        run.then((completed) => !completed && group.end());
     }
+    await Promise.all(group.finished);
+    group.end();
 }
 
-function getProps(el, opacity) {
+// Keyframe of a node, positioned absolutely at its current place
+function getProps(el) {
+    const { height, width } = dimensions(el);
+    const { top, left } = position(el);
     const zIndex = css(el, 'zIndex');
 
-    return isVisible(el)
-        ? {
-              display: '',
-              opacity: opacity ? css(el, 'opacity') : '0',
-              pointerEvents: 'none',
-              position: 'absolute',
-              zIndex: zIndex === 'auto' ? index(el) : zIndex,
-              ...getPositionWithMargin(el),
-          }
-        : false;
-}
-
-function getTransitionProps(target, nodes, currentProps) {
-    const propsTo = nodes.map((el, i) =>
-        parent(el) && i in currentProps
-            ? currentProps[i]
-                ? isVisible(el)
-                    ? getPositionWithMargin(el)
-                    : { opacity: 0 }
-                : { opacity: isVisible(el) ? 1 : 0 }
-            : false,
-    );
-
-    const propsFrom = propsTo.map((props, i) => {
-        const from = parent(nodes[i]) === target && (currentProps[i] || getProps(nodes[i]));
-
-        if (!from) {
-            return false;
-        }
-
-        if (!props) {
-            delete from.opacity;
-        } else if (!('opacity' in props)) {
-            const { opacity } = from;
-
-            if (opacity % 1) {
-                props.opacity = 1;
-            } else {
-                delete from.opacity;
-            }
-        }
-
-        return from;
-    });
-
-    return [propsTo, propsFrom];
-}
-
-function getPositionWithMargin(el) {
-    const { height, width } = dimensions(el);
-
     return {
-        height,
-        width,
-        transform: '',
-        translate: '',
-        ...position(el),
+        opacity: css(el, 'opacity'),
+        pointerEvents: 'none',
+        position: 'absolute',
+        zIndex: zIndex === 'auto' ? index(el) : zIndex,
+        height: `${height}px`,
+        width: `${width}px`,
+        top: `${top}px`,
+        left: `${left}px`,
+        transform: 'none',
+        translate: 'none',
         ...css(el, ['marginTop', 'marginLeft']),
     };
 }

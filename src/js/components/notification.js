@@ -2,17 +2,18 @@ import {
     $,
     append,
     apply,
+    createAnimation,
     css,
     parent,
     pointerEnter,
     pointerLeave,
     remove,
-    toFloat,
-    Transition,
     trigger,
 } from 'uikit-util';
 import Container from '../mixin/container';
 import { maybeDefaultPreventClick } from '../mixin/event';
+
+const messageTransition = createAnimation();
 
 export default {
     mixins: [Container],
@@ -34,14 +35,6 @@ export default {
     },
 
     install,
-
-    computed: {
-        marginProp: ({ pos }) => `margin-${pos.match(/[a-z]+(?=-)/)[0]}`,
-
-        startProps() {
-            return { opacity: 0, [this.marginProp]: -this.$el.offsetHeight };
-        },
-    },
 
     created() {
         const posClass = `${this.clsContainer}-${this.pos}`;
@@ -67,14 +60,9 @@ export default {
     },
 
     async connected() {
-        const margin = toFloat(css(this.$el, this.marginProp));
-        await Transition.start(
-            css(this.$el, this.startProps),
-            { opacity: 1, [this.marginProp]: margin },
-            this.duration,
-        );
+        await transition(this, true);
 
-        if (this.timeout) {
+        if (this.timeout && !this.closing) {
             this.timer = setTimeout(this.close, this.timeout);
         }
     },
@@ -90,7 +78,7 @@ export default {
         },
 
         [pointerLeave]() {
-            if (this.timeout) {
+            if (this.timeout && !this.closing) {
                 this.timer = setTimeout(this.close, this.timeout);
             }
         },
@@ -100,9 +88,25 @@ export default {
         async close(immediate) {
             clearTimeout(this.timer);
 
-            if (!immediate) {
-                await Transition.start(this.$el, this.startProps, this.duration);
+            // Already closing, unless it needs to be removed immediately
+            if (this.closing && !immediate) {
+                return;
             }
+
+            this.closing = true;
+
+            if (!immediate) {
+                await transition(this, false);
+            } else {
+                messageTransition.cancel(this.$el);
+            }
+
+            // Already closed immediately in the meantime
+            if (this.closed) {
+                return;
+            }
+
+            this.closed = true;
 
             const container = parent(this.$el);
 
@@ -115,6 +119,17 @@ export default {
         },
     },
 };
+
+function transition({ $el, pos, duration }, show) {
+    const margin = pos.startsWith('top') ? 'marginTop' : 'marginBottom';
+    const hidden = { opacity: 0, [margin]: -$el.offsetHeight };
+    if (show) {
+        return messageTransition.from($el, hidden, { duration });
+    }
+    // With linear easing, opacity tells us how far the opening animation progressed.
+    const from = css($el, ['opacity', margin]);
+    return messageTransition.play($el, [from, hidden], { duration: duration * from.opacity });
+}
 
 function install(UIkit) {
     UIkit.notification.closeAll = function (group, immediate) {

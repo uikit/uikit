@@ -1,4 +1,4 @@
-export * from './animation';
+export { createAnimation } from './animation';
 export * from './attr';
 export * from './class';
 export * from './dimensions';

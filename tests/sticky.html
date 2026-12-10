@@ -157,19 +157,19 @@
                 <div class="uk-grid uk-grid-small uk-child-width-1-4">
                     <div>
 
-                        <div class="uk-card uk-card-primary uk-card-body uk-card-small" uk-sticky="start: !.container; end: !.container ~ h2; animation: uk-animation-slide-top">
+                        <div class="uk-card uk-card-primary uk-card-body uk-card-small" uk-sticky="start: !.container; end: !.container ~ h2; animation: true">
                             start: !.container<br>
                             end: !.container ~ h2<br>
-                            animation: uk-animation-slide-top
+                            animation: true
                         </div>
 
                     </div>
                     <div>
 
-                        <div class="uk-card uk-card-primary uk-card-body uk-card-small" uk-sticky="end: !.container ~ h2; show-on-up: true; animation: uk-animation-slide-top">
+                        <div class="uk-card uk-card-primary uk-card-body uk-card-small" uk-sticky="end: !.container ~ h2; show-on-up: true; animation: true">
                             end: !.container ~ h2<br>
                             show-on-up: true<br>
-                            animation: uk-animation-slide-top
+                            animation: true
                         </div>
 
                     </div>
@@ -365,9 +365,9 @@
                         </tr>
                         <tr>
                             <td><code>animation</code></td>
-                            <td>String</td>
+                            <td>Boolean</td>
                             <td>false</td>
-                            <td>The animation to use.</td>
+                            <td>Slide in from the pinned viewport edge when the element becomes sticky.</td>
                         </tr>
                         <tr>
                             <td><code>cls-active</code></td>

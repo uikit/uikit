@@ -1,143 +1,91 @@
-import {
-    addClass,
-    children,
-    css,
-    hasClass,
-    height,
-    isInView,
-    isVisible,
-    once,
-    removeClass,
-    resetProps,
-    toNumber,
-    Transition,
-} from 'uikit-util';
+import { children, createAnimation, css, isInView, offset, toFloat } from 'uikit-util';
 import { getRows } from '../../core/margin';
-import { awaitTimeout } from '../../util/await';
+import { begin, updateComponents } from './animate-utils';
 
-const clsLeave = 'uk-transition-leave';
-const clsEnter = 'uk-transition-enter';
+const animation = createAnimation();
+const hidden = { opacity: 0 };
 
-export default function fade(action, target, duration, stagger = 0) {
-    const index = transitionIndex(target, true);
-    const propsIn = { opacity: 1 };
-    const propsOut = { opacity: 0 };
-
-    const isCurrentIndex = () => index === transitionIndex(target);
-    const wrapIndexFn = (fn) => () => (isCurrentIndex() ? fn() : Promise.reject());
-
-    const leaveFn = wrapIndexFn(async () => {
-        addClass(target, clsLeave);
-
-        await (stagger
-            ? getTransitionNodes(target).reduce(async (promise, child, i, array) => {
-                  await promise;
-
-                  if (!isInView(child) || !isCurrentIndex()) {
-                      css(child, propsOut);
-                      return;
-                  }
-
-                  await awaitTimeout(stagger);
-
-                  const transition = Transition.start(child, propsOut, duration / 2, 'ease');
-                  if (array.length - 1 === i) {
-                      await transition;
-                  }
-              }, Promise.resolve())
-            : Transition.start(target, propsOut, duration / 2, 'ease'));
-
-        removeClass(target, clsLeave);
+export default async function fade(action, target, duration, stagger, placeholder) {
+    const items = () => children(target).filter((el) => el !== placeholder);
+    const timing = (i, opacity = 1) => ({
+        duration: duration * opacity,
+        delay: (i + 1) * stagger,
+        easing: 'ease',
     });
 
-    const enterFn = wrapIndexFn(async () => {
-        const oldHeight = height(target);
+    const leaving = placeholder ? [] : getRows(items()).flat();
+    const opacities = leaving.map((el) => (isInView(el) ? toFloat(css(el, 'opacity')) : 0));
+    const group = begin(target);
+    let positions;
+    if (placeholder) {
+        // Sortable must move the placeholder synchronously. Only its neighbors fade.
+        animation.cancel(placeholder);
+        positions = new Map(items().map((el) => [el, offset(el)]));
+    } else {
+        animation.cancel(leaving);
+        // Keep even skipped or canceled items hidden until the layout changes.
+        const inline = leaving.map((el) => el.style.opacity);
+        const setOpacity = (restore) => {
+            leaving.forEach((el, i) => (el.style.opacity = restore ? inline[i] : '0'));
+            for (const transition of leaving.flatMap((el) => el.getAnimations())) {
+                if (transition.transitionProperty === 'opacity') {
+                    transition.cancel();
+                }
+            }
+        };
+        setOpacity(false);
+        group.restore.push(() => setOpacity(true));
 
-        addClass(target, clsEnter);
-        action();
-
-        css(stagger ? children(target) : target, propsOut);
-
-        // Ensure UIkit updates have propagated (e.g. Grid needs to reset margin classes)
-        height(target, oldHeight);
-        await awaitTimeout();
-        height(target, '');
-
-        const newHeight = height(target);
-
-        // Ensure Grid cells do not stretch when height is applied
-        css(target, 'alignContent', 'flex-start');
-        height(target, oldHeight);
-
-        const transitions = [];
-        let targetDuration = duration / 2;
-        if (stagger) {
-            const nodes = getTransitionNodes(target);
-            css(children(target), propsOut);
-
-            transitions.push(
-                nodes.reduce(async (promise, child, i, array) => {
-                    await promise;
-
-                    if (!isInView(child) || !isCurrentIndex()) {
-                        resetProps(child, propsIn);
-                        return;
-                    }
-
-                    await awaitTimeout(stagger);
-
-                    const transition = Transition.start(child, propsIn, duration / 2, 'ease').then(
-                        () => isCurrentIndex() && resetProps(child, propsIn),
-                    );
-                    if (array.length - 1 === i) {
-                        await transition;
-                    }
-                }, Promise.resolve()),
-            );
-
-            targetDuration += nodes.length * stagger;
+        leaving.forEach((el, i) => {
+            const opacity = opacities[i];
+            if (opacity) {
+                group.play(el, [{ opacity }, hidden], timing(group.finished.length, opacity));
+            }
+        });
+        await Promise.all(group.finished);
+        if (!group.current()) {
+            return;
         }
-
-        if (!stagger || oldHeight !== newHeight) {
-            const targetProps = { height: newHeight, ...(stagger ? {} : propsIn) };
-            transitions.push(Transition.start(target, targetProps, targetDuration, 'ease'));
-        }
-
-        await Promise.all(transitions);
-
-        removeClass(target, clsEnter);
-        if (isCurrentIndex()) {
-            resetProps(target, { height: '', alignContent: '', ...propsIn });
-            delete target.dataset.transition;
-        }
-    });
-
-    return hasClass(target, clsLeave)
-        ? waitTransitionend(target).then(enterFn)
-        : hasClass(target, clsEnter)
-          ? waitTransitionend(target).then(leaveFn).then(enterFn)
-          : leaveFn().then(enterFn);
-}
-
-function transitionIndex(target, next) {
-    if (next) {
-        target.dataset.transition = 1 + transitionIndex(target);
+        group.reset();
     }
 
-    return toNumber(target.dataset.transition) || 0;
+    const oldHeight = css(target, 'height');
+    animation.cancel(target);
+    action();
+
+    // Let Grid update its margins and height before measuring the new layout.
+    await updateComponents(target);
+    if (!group.current()) {
+        return;
+    }
+
+    const newHeight = css(target, 'height');
+
+    const fading = items().filter((el) => !positions || moved(el, positions.get(el)));
+    const nodes = getRows(fading).flat();
+
+    // Keep an interrupted fade-in at its current opacity during the delay.
+    const visible = nodes.filter((el) => isInView(el));
+    const transitions = visible.map((el, i) => {
+        const from = animation.running(el) ? css(el, ['opacity']) : hidden;
+        return animation.from(el, from, timing(i));
+    });
+
+    if (oldHeight !== newHeight) {
+        const options = { duration: duration + nodes.length * stagger, easing: 'ease' };
+        // Keep Grid cells from stretching while the container changes height.
+        const frames = [oldHeight, newHeight].map((height) => ({
+            height,
+            alignContent: 'flex-start',
+        }));
+        transitions.push(animation.play(target, frames, options));
+    }
+
+    await Promise.all(transitions);
+    group.end();
 }
 
-function waitTransitionend(target) {
-    return Promise.all(
-        children(target)
-            .filter(Transition.inProgress)
-            .map(
-                (el) =>
-                    new Promise((resolve) => once(el, 'transitionend transitioncanceled', resolve)),
-            ),
-    );
-}
-
-function getTransitionNodes(target) {
-    return getRows(children(target)).flat().filter(isVisible);
+function moved(el, prev) {
+    const { top, left } = offset(el);
+    return !prev || prev.top !== top || prev.left !== left;
 }

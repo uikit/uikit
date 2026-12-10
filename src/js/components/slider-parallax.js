@@ -1,5 +1,7 @@
-import { css, endsWith, noop, Transition } from 'uikit-util';
+import { createAnimation, css, endsWith, startsWith } from 'uikit-util';
 import Parallax from '../mixin/parallax';
+
+const parallaxTransition = createAnimation();
 
 export default {
     mixins: [Parallax],
@@ -9,66 +11,42 @@ export default {
     },
 
     disconnected() {
+        parallaxTransition.cancel(this.$el);
         this.item = null;
     },
 
     events: [
         {
-            name: 'itemin itemout',
+            name: 'itemin itemout itemtranslatein itemtranslateout',
 
             self: true,
 
             el: ({ item }) => item,
 
             handler({ type, detail: { percent, duration, timing, dir } }) {
+                const translating = startsWith(type, 'itemtranslate');
+                if (translating) {
+                    parallaxTransition.cancel(this.$el);
+                }
                 if (!this.matchMedia) {
+                    if (translating) {
+                        this.reset();
+                    }
                     return;
                 }
 
-                const propsFrom = this.getCss(getCurrentPercent(type, dir, percent));
-                const propsTo = this.getCss(isIn(type) ? 0.5 : dir > 0 ? 1 : 0);
-                css(this.$el, propsFrom);
-                Transition.start(this.$el, propsTo, duration, timing).catch(noop);
-            },
-        },
-
-        {
-            name: 'transitioncanceled transitionend',
-
-            self: true,
-
-            el: ({ item }) => item,
-
-            handler() {
-                Transition.cancel(this.$el);
-            },
-        },
-
-        {
-            name: 'itemtranslatein itemtranslateout',
-
-            self: true,
-
-            el: ({ item }) => item,
-
-            handler({ type, detail: { percent, dir } }) {
-                if (!this.matchMedia) {
-                    this.reset();
+                const entering = endsWith(type, 'in');
+                const backwards = dir < 0;
+                const from = this.getCss(entering !== backwards ? percent / 2 : 1 - percent / 2);
+                if (translating) {
+                    css(this.$el, from);
                     return;
                 }
 
-                css(this.$el, this.getCss(getCurrentPercent(type, dir, percent)));
+                const to = this.getCss(entering ? 0.5 : dir > 0 ? 1 : 0);
+                css(this.$el, to);
+                parallaxTransition.play(this.$el, [from, to], { duration, easing: timing });
             },
         },
     ],
 };
-
-function isIn(type) {
-    return endsWith(type, 'in');
-}
-
-function getCurrentPercent(type, dir, percent) {
-    percent /= 2;
-
-    return isIn(type) ^ (dir < 0) ? percent : 1 - percent;
-}

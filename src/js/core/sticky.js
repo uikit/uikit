@@ -1,10 +1,10 @@
 import {
     $,
-    Animation,
     addClass,
     after,
     before,
     clamp,
+    createAnimation,
     css,
     dimensions,
     height as getHeight,
@@ -15,8 +15,6 @@ import {
     isNumeric,
     isString,
     isVisible,
-    noop,
-    offsetPosition,
     parent,
     query,
     remove,
@@ -44,7 +42,7 @@ export default {
         offset: String,
         offsetEnd: String,
         overflowFlip: Boolean,
-        animation: String,
+        animation: Boolean,
         clsActive: String,
         clsInactive: String,
         clsFixed: String,
@@ -63,7 +61,7 @@ export default {
         offset: 0,
         offsetEnd: 0,
         overflowFlip: false,
-        animation: '',
+        animation: false,
         clsActive: 'uk-active',
         clsInactive: '',
         clsFixed: 'uk-sticky-fixed',
@@ -89,6 +87,7 @@ export default {
     },
 
     beforeDisconnect() {
+        slideTransition.cancel(this.$el);
         if (this.isFixed) {
             this.hide();
             removeClass(this.target, this.clsInactive);
@@ -205,7 +204,12 @@ export default {
                     getOffset(referenceElement).top -
                     // Offset possible slide animations while hiding.
                     new DOMMatrix(css(referenceElement, 'transform')).m42 -
-                    toPx(css(referenceElement, 'translate').split(' ')[1], 'height', referenceElement, true);
+                    toPx(
+                        css(referenceElement, 'translate').split(' ')[1],
+                        'height',
+                        referenceElement,
+                        true,
+                    );
                 const elHeight = dimensions(this.$el).height;
 
                 const start =
@@ -242,10 +246,10 @@ export default {
                     elHeight,
                     width,
                     margin,
-                    top: offsetPosition(referenceElement)[0],
                     sticky,
                     viewport,
                     maxScrollHeight,
+                    position,
                 };
             },
 
@@ -322,7 +326,7 @@ export default {
                     prevDir,
                     scroll,
                     prevScroll = 0,
-                    top,
+                    position,
                     start,
                     below,
                 } = data;
@@ -359,28 +363,31 @@ export default {
                             (dir === 'up' && !this.isFixed && !below)))
                 ) {
                     if (!this.isFixed) {
-                        if (Animation.inProgress(this.$el) && top > scroll) {
-                            Animation.cancel(this.$el);
-                            this.hide();
-                        }
-
                         return;
                     }
 
                     if (this.animation && below) {
-                        if (hasClass(this.$el, 'uk-animation-leave')) {
+                        if (isLeaving(this)) {
                             return;
                         }
-                        Animation.out(this.$el, this.animation).then(() => this.hide(), noop);
+                        slide(this, false, position).then((completed) => completed && this.hide());
                     } else {
+                        slideTransition.cancel(this.$el);
                         this.hide();
                     }
                 } else if (this.isFixed) {
+                    // Back in range while leaving, reverse the leave animation
+                    // Ignore non-scroll updates, e.g. a resizing navbar
+                    if (isScrollUpdate && isLeaving(this)) {
+                        slide(this, true, position);
+                    }
+
                     this.update();
                 } else if (this.animation && below) {
                     this.show();
-                    Animation.in(this.$el, this.animation).catch(noop);
+                    slide(this, true, position);
                 } else {
+                    slideTransition.cancel(this.$el);
                     preventTransition(this.target);
                     this.show();
                 }
@@ -490,6 +497,28 @@ function coerce(value) {
 
 function reset(el) {
     css(el, { position: '', top: '', marginTop: '', width: '' });
+}
+
+const slideTransition = createAnimation();
+
+function slide(cmp, show, position) {
+    const el = cmp.$el;
+    const hidden = {
+        translate: `0 ${position === 'bottom' ? '' : '-'}100%`,
+        opacity: 0,
+    };
+    const visible = { translate: '0 0', opacity: 1 };
+    const [start, to] = show ? [hidden, visible] : [visible, hidden];
+    const from = slideTransition.running(el) ? css(el, ['translate', 'opacity']) : start;
+    cmp.leaving = !show;
+    return slideTransition.play(el, [from, to], {
+        duration: 200 * Math.abs(to.opacity - from.opacity),
+        easing: show ? 'ease-out' : 'ease-in',
+    });
+}
+
+function isLeaving(cmp) {
+    return cmp.leaving && slideTransition.running(cmp.$el);
 }
 
 const clsTransitionDisable = 'uk-transition-disable';
