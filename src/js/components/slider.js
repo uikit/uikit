@@ -39,7 +39,6 @@ export default {
         selNav: '.uk-slider-nav',
         clsContainer: 'uk-slider-container',
         active: 'all',
-        Transitioner,
     },
 
     computed: {
@@ -110,13 +109,6 @@ export default {
             if (sets.length) {
                 return sets;
             }
-        },
-
-        transitionOptions() {
-            return {
-                center: this.center,
-                list: this.list,
-            };
         },
 
         slides() {
@@ -221,6 +213,11 @@ export default {
     },
 
     methods: {
+        _createTransitioner(prev, next, dir, options) {
+            const { list, center } = this;
+            return Transitioner(prev, next, dir, { ...options, list, center });
+        },
+
         reorder() {
             if (this.finite) {
                 css(this.slides, 'order', '');

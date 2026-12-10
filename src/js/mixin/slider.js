@@ -44,8 +44,6 @@ export default {
         clsEnter: 'uk-slide-enter',
         clsLeave: 'uk-slide-leave',
         clsSlideActive: 'uk-slide-active',
-        Transitioner: false,
-        transitionOptions: {},
     }),
 
     connected() {
@@ -183,7 +181,6 @@ export default {
         async _show(prev, next, force) {
             this._transitioner = this._getTransitioner(prev, next, this.dir, {
                 easing: force ? (next.offsetWidth < 600 ? easeOutQuad : easeOutQuart) : this.easing,
-                ...this.transitionOptions,
             });
 
             if (!force && !prev) {
@@ -238,9 +235,9 @@ export default {
             prev = this.prevIndex,
             next = this.index,
             dir = this.dir || 1,
-            options = this.transitionOptions,
+            options = {},
         ) {
-            return new this.Transitioner(
+            return this._createTransitioner(
                 isNumber(prev) ? this.slides[prev] : prev,
                 isNumber(next) ? this.slides[next] : next,
                 dir * (isRtl ? -1 : 1),

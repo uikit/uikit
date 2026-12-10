@@ -15,20 +15,21 @@ export default {
         animation: 'slide',
         clsActivated: 'uk-transition-active',
         Animations,
-        Transitioner,
     },
 
     computed: {
         animation({ animation, Animations }) {
             return { ...(Animations[animation] || Animations.slide), name: animation };
         },
-
-        transitionOptions() {
-            return { animation: this.animation };
-        },
     },
 
     observe: resize(),
+
+    methods: {
+        _createTransitioner(prev, next, dir, options) {
+            return Transitioner(prev, next, dir, { ...options, animation: this.animation });
+        },
+    },
 
     events: {
         itemshow({ target }) {
