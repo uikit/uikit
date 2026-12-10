@@ -122,14 +122,14 @@ export default {
                     items,
                     translates,
                     scrollColumns,
-                    padding: parallax,
-                    height: translates ? height : '',
+                    // Reserve space for translated items
+                    height: translates ? height + parallax : '',
+                    padding: translates ? '' : parallax || '',
                 };
             },
 
             write({ height, padding }) {
-                css(this.$el, 'paddingBottom', padding || '');
-                height !== false && css(this.$el, 'height', height);
+                css(this.$el, { height, paddingBottom: padding });
             },
 
             events: ['resize'],
