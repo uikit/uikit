@@ -280,8 +280,9 @@ function preview($el) {
 
     // Most browsers render the first frame once it's loaded. Only play the video to its
     // first frame if loading suspends before any frame data is available (iOS Safari).
+    // A video that is already playing needs no preview, and pausing it would stop playback.
     const check = () => {
-        if ($el.readyState >= $el.HAVE_CURRENT_DATA) {
+        if ($el.readyState >= $el.HAVE_CURRENT_DATA || !$el.paused) {
             disconnect();
         } else if ($el.networkState === $el.NETWORK_IDLE && $el.preload !== 'none') {
             playPreview();
