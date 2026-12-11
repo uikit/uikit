@@ -179,6 +179,9 @@ export default {
                 target.preload = this.autoplay === 'hover' ? 'metadata' : '';
                 this.$reset();
             },
+            options: ({ autoplay, inviewMargin }) => ({
+                rootMargin: autoplay === 'inview' ? inviewMargin : '0px',
+            }),
         }),
 
         intersection({
