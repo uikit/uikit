@@ -47,15 +47,12 @@ export default {
     },
 
     beforeConnect() {
-        const isVideo = (this.isVideo = isTag(this.$el, 'video'));
+        const isVideo = isTag(this.$el, 'video');
 
-        this.interactionDriven = ['hover', 'parallax'].includes(this.autoplay);
-
-        if (this.interactionDriven && !isVideo) {
-            this.interactionDriven = this.autoplay = false;
+        if (!isVideo && isInteractionDriven(this)) {
+            this.autoplay = false;
         }
 
-        this.restart = isVideo && this.restart;
         this.parallax = this.autoplay === 'parallax';
         this.inviewQueued = isVideo && this.autoplay === 'inview' && this.inviewQueued;
 
@@ -94,7 +91,7 @@ export default {
         if (
             !this.$el.controls &&
             !this.$el.poster &&
-            (this.interactionDriven || this.inviewQueued)
+            (isInteractionDriven(this) || this.inviewQueued)
         ) {
             this.cancelPreview = preview(this.$el);
         }
@@ -185,7 +182,7 @@ export default {
         }),
 
         intersection({
-            filter: ({ $el, interactionDriven }) => !interactionDriven && $el.preload !== 'none',
+            filter: (instance) => !isInteractionDriven(instance) && instance.$el.preload !== 'none',
             handler([{ isIntersecting }]) {
                 if (!document.fullscreenElement) {
                     if (isIntersecting) {
@@ -225,10 +222,7 @@ export default {
         play() {
             if (this.matchMedia) {
                 this.pause();
-
-                if (this.isVideo) {
-                    setCurrentTime(this.$el, this.reducedMotionTime);
-                }
+                setCurrentTime(this.$el, this.reducedMotionTime);
             } else if (this.inviewQueued) {
                 queue.set(this.$el, this.inviewQueued);
                 playNextQueued();
@@ -250,8 +244,12 @@ export default {
     },
 };
 
+function isInteractionDriven({ autoplay }) {
+    return autoplay === 'hover' || autoplay === 'parallax';
+}
+
 function setCurrentTime(videoEl, time) {
-    if (videoEl.currentTime !== time) {
+    if (isTag(videoEl, 'video') && videoEl.currentTime !== time) {
         videoEl.currentTime = time;
     }
 }
