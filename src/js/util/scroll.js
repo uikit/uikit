@@ -1,6 +1,7 @@
-import { css, getEventPos, matches, on, once, resetProps, scrollParents, width } from 'uikit-util';
+import { css, getEventPos, matches, on, once, scrollParents, width } from 'uikit-util';
 
 let scrollLocks = 0;
+let prevStyle;
 export function preventBackgroundScroll(el) {
     // 'overscroll-behavior: contain' only works consistently if el overflows (Safari)
     const off = on(
@@ -52,6 +53,11 @@ export function preventBackgroundScroll(el) {
     };
 
     if (!scrollLocks++) {
+        // Keep the page's own inline styles to restore them on release
+        prevStyle = {};
+        for (const prop in props) {
+            prevStyle[prop] = scrollingElement.style[prop];
+        }
         css(scrollingElement, props);
     }
 
@@ -63,7 +69,7 @@ export function preventBackgroundScroll(el) {
         released = true;
         off();
         if (!--scrollLocks) {
-            resetProps(scrollingElement, props);
+            css(scrollingElement, prevStyle);
         }
     };
 }
