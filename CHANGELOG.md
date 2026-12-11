@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix Modal, Offcanvas and Drop components removing the page's inline `overflow-y`, `touch-action` and `scrollbar-gutter` styles on the root element when closing
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
