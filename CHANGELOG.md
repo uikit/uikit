@@ -2,6 +2,10 @@
 
 ## WIP
 
+### Added
+
+- Add support for pages enforcing Trusted Types (`require-trusted-types-for 'script'`) with a Trusted Types policy named `uikit`
+
 ### Fixed
 
 - Fix Sass `mixed-decls` deprecation warning and inverse rule order differing from LESS in SCSS sources
