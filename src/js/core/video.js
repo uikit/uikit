@@ -16,8 +16,6 @@ import Media from '../mixin/media';
 import ScrollProgress from '../mixin/scroll-progress';
 import { mute, pause, play } from './internal/player';
 
-const loopKey = Symbol();
-
 export default {
     mixins: [Media, ScrollProgress],
 
@@ -57,7 +55,7 @@ export default {
         this.inviewQueued = isVideo && this.autoplay === 'inview' && this.inviewQueued;
 
         if (this.inviewQueued) {
-            this.$el[loopKey] = this.$el.loop;
+            this._loop = this.$el.loop;
             this.$el.loop = false;
         }
 
@@ -103,7 +101,7 @@ export default {
         this.cancelPreview?.();
         this.cancelPreview = null;
 
-        if (this.$el[loopKey]) {
+        if (this._loop) {
             this.$el.loop = true;
         }
 
@@ -159,7 +157,7 @@ export default {
             name: 'error pause ended',
             filter: ({ inviewQueued }) => inviewQueued,
             handler(e) {
-                if (e.type === 'error' || (e.type === 'ended' && !this.$el[loopKey])) {
+                if (e.type === 'error' || (e.type === 'ended' && !this._loop)) {
                     queue.delete(this.$el);
                 }
 
