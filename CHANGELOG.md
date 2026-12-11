@@ -62,16 +62,14 @@
 ### Fixed
 
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
-- Fix `hover-target` not being focusable in Video component
+- Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, keep playing while focus moves within the hover target, and don't pause when hovered while scrolling into view
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
-- Fix parallax not updating on viewport height changes in Slider, Slideshow and Video components
+- Fix parallax not updating on viewport height changes in Slider and Slideshow components
 - Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
-- Fix videos with `autoplay: hover` starting when focused by tap or click instead of keyboard in Video component
-- Fix videos with `autoplay: hover` pausing when hovered while scrolling into view in Video component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
 
 ## WIP
