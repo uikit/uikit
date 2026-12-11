@@ -1,5 +1,12 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix Sass `mixed-decls` deprecation warning and inverse rule order differing from LESS in SCSS sources
+- Fix missing inverse styles of Table component in SCSS theme sources
+
 ## 3.25.33 (December 10, 2026)
 
 ### Fixed
