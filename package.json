@@ -42,7 +42,7 @@
         "eslint-config-prettier": "^10.1.9",
         "execa": "^10.2.1",
         "globals": "^17.15.0",
-        "inquirer": "^14.3.2",
+        "inquirer": "^15.0.0",
         "less": "^4.9.1",
         "minimist": "^1.2.8",
         "p-limit": "^7.3.3",
