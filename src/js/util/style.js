@@ -11,24 +11,10 @@ import {
     toNodes,
 } from './lang';
 
-const cssNumber = {
-    'animation-iteration-count': true,
-    'aspect-ratio': true,
-    'column-count': true,
-    'fill-opacity': true,
-    'flex-grow': true,
-    'flex-shrink': true,
-    'font-weight': true,
-    'line-height': true,
-    opacity: true,
-    order: true,
-    orphans: true,
-    'stroke-dasharray': true,
-    'stroke-dashoffset': true,
-    widows: true,
-    'z-index': true,
-    zoom: true,
-};
+// Properties that accept plain numbers (e.g. opacity, z-index, flex) don't get a px unit.
+// Cached manually, because memoize() does not cache false results.
+const unitless = Object.create(null);
+const isUnitless = (property) => (unitless[property] ??= CSS.supports(property, '1'));
 
 export function css(element, property, value, priority) {
     const elements = toNodes(element);
@@ -41,7 +27,7 @@ export function css(element, property, value, priority) {
             }
             element.style.setProperty(
                 property,
-                isNumeric(value) && !cssNumber[property] && !isCustomProperty(property)
+                isNumeric(value) && !isUnitless(property)
                     ? `${value}px`
                     : value || isNumber(value)
                       ? value
