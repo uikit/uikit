@@ -71,6 +71,7 @@
 - Fix parallax not updating on viewport height changes in Slider, Slideshow and Video components
 - Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
 - Fix videos with `autoplay: hover` starting when focused by tap or click instead of keyboard in Video component
+- Fix videos with `autoplay: hover` pausing when hovered while scrolling into view in Video component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
 
 ## WIP
