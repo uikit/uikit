@@ -37,7 +37,7 @@ const parseSelector = memoize((selector) => {
 
     const selectors = [];
 
-    for (let sel of selector.match(splitSelectorRe)) {
+    for (let sel of selector.match(splitSelectorRe) ?? []) {
         sel = sel.trim().replace(addStarRe, '$1 *');
         isContextSelector ||= ['!', '+', '~', '-', '>'].includes(sel[0]);
         selectors.push(sel);
@@ -72,18 +72,16 @@ function _query(selector, context = document, queryFn) {
         if (sel[0] === '!') {
             [positionSel, sel] = parsePositionSelector(sel);
             ctx = context.parentElement?.closest(positionSel);
-            if (!sel && isSingle) {
-                return ctx;
-            }
         }
 
         if (ctx && sel[0] === '-') {
             [positionSel, sel] = parsePositionSelector(sel);
             ctx = ctx.previousElementSibling;
             ctx = matches(ctx, positionSel) ? ctx : null;
-            if (!sel && isSingle) {
-                return ctx;
-            }
+        }
+
+        if (isSingle && !sel) {
+            return ctx;
         }
 
         if (!ctx) {
@@ -108,7 +106,7 @@ function _query(selector, context = document, queryFn) {
         context = context.ownerDocument;
     }
 
-    return _doQuery(context, queryFn, selector);
+    return selector ? _doQuery(context, queryFn, selector) : null;
 }
 
 function _doQuery(context, queryFn, selector) {
@@ -126,14 +124,14 @@ function domPath(element) {
         if (id) {
             names.unshift(`#${escape(id)}`);
             break;
-        } else {
-            let { tagName } = element;
-            if (tagName !== 'HTML') {
-                tagName += `:nth-child(${index(element) + 1})`;
-            }
-            names.unshift(tagName);
-            element = element.parentNode;
         }
+
+        let { tagName } = element;
+        if (tagName !== 'HTML') {
+            tagName += `:nth-child(${index(element) + 1})`;
+        }
+        names.unshift(tagName);
+        element = element.parentNode;
     }
     return names.join(' > ');
 }
