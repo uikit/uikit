@@ -103,7 +103,10 @@ function rewriteMixinsAndHooks(source) {
         .replace(/(\$[\w-]*)\s*:(.*);/g, '$1: $2 !default;')
         .replace(/@mixin ([\w-]*)\s*\((.*)\)\s*{\s*}/g, '// @mixin $1($2){}')
         .replace(/\.(hook[a-zA-Z\-\d]+)(\(\))?;/g, '@if(mixin-exists($1)) {@include $1();}')
-        .replace(/\$(import|supports|media|font-face|page|keyframes|-moz-document)/g, '@$1')
+        .replace(
+            /\$(import|supports|media|font-face|page|keyframes|-moz-document|starting-style|scope)(?![\w-])/g,
+            '@$1',
+        )
         .replace(/\.svg-fill/g, '@include svg-fill');
 }
 
