@@ -14,14 +14,9 @@ import {
 } from './lang';
 import { css } from './style';
 
-const dirs = {
-    width: ['left', 'right'],
-    height: ['top', 'bottom'],
-};
-
 export function dimensions(element) {
     const rect = isElement(element)
-        ? toNode(element).getBoundingClientRect()
+        ? element.getBoundingClientRect()
         : { height: height(element), width: width(element), top: 0, left: 0 };
 
     return {
@@ -43,13 +38,10 @@ export function offset(element, coordinates) {
 
     if (element) {
         const { scrollY, scrollX } = toWindow(element);
-        const offsetBy = { height: scrollY, width: scrollX };
-
-        for (const dir in dirs) {
-            for (const prop of dirs[dir]) {
-                currentOffset[prop] += offsetBy[dir];
-            }
-        }
+        currentOffset.top += scrollY;
+        currentOffset.bottom += scrollY;
+        currentOffset.left += scrollX;
+        currentOffset.right += scrollX;
     }
 
     if (!coordinates) {
@@ -103,7 +95,7 @@ export function offsetPosition(element) {
             const win = toWindow(element);
             offset[0] += win.scrollY;
             offset[1] += win.scrollX;
-            return offset;
+            break;
         }
     }
 
@@ -129,7 +121,7 @@ function dimension(prop) {
             element = toNode(element);
 
             value = css(element, prop);
-            value = value === 'auto' ? element[`offset${propName}`] : toFloat(value) || 0;
+            value = value === 'auto' ? element[`offset${propName}`] : toFloat(value);
 
             return value - boxModelAdjust(element, prop);
         } else {
@@ -142,10 +134,15 @@ function dimension(prop) {
     };
 }
 
+const sides = {
+    width: ['left', 'right'],
+    height: ['top', 'bottom'],
+};
+
 export function boxModelAdjust(element, prop, sizing = 'border-box') {
     return css(element, 'boxSizing') === sizing
         ? sumBy(
-              dirs[prop],
+              sides[prop],
               (prop) =>
                   toFloat(css(element, `padding-${prop}`)) +
                   toFloat(css(element, `border-${prop}-width`)),
@@ -153,15 +150,10 @@ export function boxModelAdjust(element, prop, sizing = 'border-box') {
         : 0;
 }
 
+const flipped = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+
 export function flipPosition(pos) {
-    for (const dir in dirs) {
-        for (const i in dirs[dir]) {
-            if (dirs[dir][i] === pos) {
-                return dirs[dir][1 - i];
-            }
-        }
-    }
-    return pos;
+    return flipped[pos] || pos;
 }
 
 export function toPx(value, property = 'width', element = window, offsetDim = false) {
@@ -169,32 +161,32 @@ export function toPx(value, property = 'width', element = window, offsetDim = fa
         return toFloat(value);
     }
 
-    return sumBy(parseCalc(value), (value) => {
-        const unit = parseUnit(value);
-
-        return unit
-            ? percent(
-                  unit === 'vh'
-                      ? getViewportHeight()
-                      : unit === 'vw'
-                        ? width(toWindow(element))
-                        : offsetDim
-                          ? element[`offset${ucfirst(property)}`]
-                          : dimensions(element)[property],
-                  value,
-              )
-            : value;
-    });
+    return sumBy(parseCalc(value), ([number, unit]) =>
+        unit ? (getBase(unit, property, element, offsetDim) * number) / 100 : number,
+    );
 }
 
-const calcRe = /-?\d+(?:\.\d+)?(?:v[wh]|%|px)?/g;
-const parseCalc = memoize((calc) => calc.toString().replace(/\s/g, '').match(calcRe) || []);
-const unitRe = /(?:v[hw]|%)$/;
-const parseUnit = memoize((str) => str.match(unitRe)?.[0]);
-
-function percent(base, value) {
-    return (base * toFloat(value)) / 100;
+function getBase(unit, property, element, offsetDim) {
+    switch (unit) {
+        case 'vh':
+            return getViewportHeight();
+        case 'vw':
+            return width(toWindow(element));
+        default:
+            return offsetDim
+                ? element[`offset${ucfirst(property)}`]
+                : dimensions(element)[property];
+    }
 }
+
+// Captures the number and a relative unit (`px` is matched but not captured)
+const calcRe = /(-?\d+(?:\.\d+)?)(?:px|(v[wh]|%))?/g;
+const parseCalc = memoize((calc) =>
+    Array.from(calc.replace(/\s/g, '').matchAll(calcRe), ([, number, unit]) => [
+        toFloat(number),
+        unit,
+    ]),
+);
 
 let vh;
 let vhKey;
