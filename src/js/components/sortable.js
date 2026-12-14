@@ -7,9 +7,9 @@ import {
     attr,
     before,
     children,
+    clamp,
     css,
     dimensions,
-    findIndex,
     getEventPos,
     height,
     index,
@@ -66,7 +66,6 @@ export default {
         clsEmpty: 'uk-sortable-empty',
         clsCustom: '',
         handle: false,
-        pos: {},
     },
 
     events: {
@@ -107,7 +106,7 @@ export default {
 
     update: [
         {
-            write(data) {
+            write() {
                 if (!this.drag || !parent(this.placeholder)) {
                     return;
                 }
@@ -139,7 +138,7 @@ export default {
                     target,
                     placeholder,
                     { x, y },
-                    sortable === previous && data.moved !== target,
+                    sortable === previous && this.moved !== target,
                 );
 
                 if (insertTarget === false || insertTarget === placeholder) {
@@ -148,9 +147,9 @@ export default {
 
                 if (sortable !== previous) {
                     previous.remove(placeholder);
-                    data.moved = target;
+                    this.moved = target;
                 } else {
-                    delete data.moved;
+                    this.moved = null;
                 }
 
                 sortable.insert(placeholder, insertTarget);
@@ -176,7 +175,7 @@ export default {
     methods: {
         init(e) {
             const { target, button, defaultPrevented } = e;
-            const [placeholder] = this.items.filter((el) => el.contains(target));
+            const placeholder = this.items.find((el) => el.contains(target));
 
             if (
                 !placeholder ||
@@ -221,7 +220,7 @@ export default {
             this.move(e);
         },
 
-        move: throttle(function (e) {
+        move(e) {
             assign(this.pos, getEventPos(e));
 
             if (
@@ -232,7 +231,7 @@ export default {
                 this.start(e);
             }
             this.$emit('move');
-        }),
+        },
 
         end() {
             off(document, pointerMove, this.move);
@@ -258,12 +257,15 @@ export default {
             trigger(this.$el, 'stop', [this, this.placeholder]);
 
             remove(this.drag);
-            this.drag = null;
+            this.drag = this.moved = null;
 
-            for (const { clsPlaceholder, clsItem } of this.touched) {
-                for (const sortable of this.touched) {
-                    removeClass(sortable.items, clsPlaceholder, clsItem);
-                }
+            // Items may carry the classes of any list they were dragged through
+            const classes = [...this.touched].flatMap(({ clsPlaceholder, clsItem }) => [
+                clsPlaceholder,
+                clsItem,
+            ]);
+            for (const { items } of this.touched) {
+                removeClass(items, ...classes);
             }
             this.touched = null;
             removeClass(document.documentElement, this.clsDragState);
@@ -302,38 +304,39 @@ export default {
 
 let trackFrame;
 function trackScroll(pos) {
-    let last = Date.now();
+    let last = performance.now();
     // Sub-pixel scroll distance dropped by browsers rounding `scrollTop`
     let rest = 0;
-    const step = () => {
+    const step = (now) => {
         trackFrame = requestAnimationFrame(step);
 
         let { x, y } = pos;
         y += document.scrollingElement.scrollTop;
 
-        const dist = (Date.now() - last) * 0.3;
-        last = Date.now();
+        const dist = (now - last) * 0.3;
+        last = now;
 
         scrollParents(document.elementFromPoint(x, pos.y))
             .reverse()
             .some((scrollEl) => {
-                let { scrollTop: scroll, scrollHeight } = scrollEl;
-
+                const { scrollTop, scrollHeight } = scrollEl;
                 const { top, bottom, height } = offsetViewport(scrollEl);
 
+                let scroll;
                 if (top < y && top + 35 > y) {
-                    scroll -= dist - rest;
+                    scroll = scrollTop - dist + rest;
                 } else if (bottom > y && bottom - 35 < y) {
-                    scroll += dist + rest;
+                    scroll = scrollTop + dist + rest;
                 } else {
                     return;
                 }
 
-                if (scroll > 0 && scroll < scrollHeight - height) {
-                    scrollEl.scrollTop = scroll;
-                    rest = scroll - scrollEl.scrollTop;
-                    return true;
-                }
+                const clamped = clamp(scroll, 0, scrollHeight - height);
+                scrollEl.scrollTop = clamped;
+                rest = clamped - scrollEl.scrollTop;
+
+                // Hand over to the outer scroll parent once the edge is reached
+                return clamped === scroll || scrollEl.scrollTop !== scrollTop;
             });
     };
     trackFrame = requestAnimationFrame(step);
@@ -371,7 +374,7 @@ function appendDrag(container, element) {
 }
 
 function findTarget(items, point) {
-    return items[findIndex(items, (item) => pointInRect(point, dimensions(item)))];
+    return items.find((item) => pointInRect(point, dimensions(item)));
 }
 
 function findInsertTarget(list, target, placeholder, point, sameList) {
@@ -381,11 +384,16 @@ function findInsertTarget(list, target, placeholder, point, sameList) {
 
     const rect = dimensions(target);
     if (!sameList) {
-        if (!isHorizontal(list, placeholder)) {
-            return point.y < rect.top + rect.height / 2 ? target : target.nextElementSibling;
-        }
+        const horizontal = isHorizontal(list);
+        const [pointerPos, startProp, lengthProp] = horizontal
+            ? [point.x, 'left', 'width']
+            : [point.y, 'top', 'height'];
 
-        return target;
+        // In RTL, the next sibling of a horizontal item is on its left
+        const before = pointerPos < rect[startProp] + rect[lengthProp] / 2;
+        return before !== (horizontal && css(list, 'direction') === 'rtl')
+            ? target
+            : target.nextElementSibling;
     }
 
     const placeholderRect = dimensions(placeholder);
@@ -418,38 +426,27 @@ function findInsertTarget(list, target, placeholder, point, sameList) {
     return target;
 }
 
-function isHorizontal(list, placeholder) {
-    const single = children(list).length === 1;
+function isHorizontal(list) {
+    const rects = children(list).map(dimensions);
 
-    if (single) {
-        append(list, placeholder);
+    if (rects.length === 1) {
+        // A second item of the same width would fit beside it in a flex row or grid
+        const { display, flexDirection } = css(list, ['display', 'flexDirection']);
+        return (
+            /flex|grid/.test(display) &&
+            !flexDirection.startsWith('column') &&
+            Math.round(rects[0].width * 2) <= Math.round(dimensions(list).width)
+        );
     }
 
-    const rects = children(list).map(dimensions);
-    const isHorizontal = rects.some((rectA, i) =>
+    return rects.some((rectA, i) =>
         rects
             .slice(i + 1)
             .some((rectB) => !linesIntersect([rectA.left, rectA.right], [rectB.left, rectB.right])),
     );
-
-    if (single) {
-        remove(placeholder);
-    }
-
-    return isHorizontal;
 }
 
+// Ignore subpixel overlaps from rounded layouts, e.g. thirds in Firefox
 function linesIntersect(lineA, lineB) {
-    return lineA[1] > lineB[0] && lineB[1] > lineA[0];
-}
-
-function throttle(fn) {
-    let throttled;
-    return function (...args) {
-        if (!throttled) {
-            throttled = true;
-            fn.call(this, ...args);
-            requestAnimationFrame(() => (throttled = false));
-        }
-    };
+    return lineA[1] - lineB[0] > 1 && lineB[1] - lineA[0] > 1;
 }
