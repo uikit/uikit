@@ -7,6 +7,7 @@
 - Fix Toggle component on same-page anchor links preventing navigation and `uk-scroll` on every other click
 - Fix Sass `mixed-decls` deprecation warning and inverse rule order differing from LESS in SCSS sources
 - Fix missing inverse styles of Table component in SCSS theme sources
+- Fix Modal, Offcanvas and Drop components removing the page's inline `overflow-y`, `touch-action` and `scrollbar-gutter` styles on the root element when closing
 
 ## 3.25.33 (December 10, 2026)
 
