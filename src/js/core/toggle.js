@@ -155,17 +155,23 @@ export default {
                 }
 
                 const link = e.target.closest('a[href]');
-                const isButtonLike =
-                    isSameSiteAnchor(link) && (!link.hash || matches(this.target, link.hash));
+                const sameSite = isSameSiteAnchor(link);
+                const isButtonLike = sameSite && (!link.hash || matches(this.target, link.hash));
+                // Only defer links leaving the page; in-page anchors toggle and navigate.
+                const leavesPage = link && !sameSite;
 
-                if (this._preventClick || isButtonLike || (link && !this.isToggled(this.target))) {
+                if (
+                    this._preventClick ||
+                    isButtonLike ||
+                    (leavesPage && !this.isToggled(this.target))
+                ) {
                     e.preventDefault();
                 }
 
                 if (
                     !this._preventClick &&
                     includes(this.mode, 'click') &&
-                    (!link || isButtonLike || e.defaultPrevented)
+                    (!leavesPage || e.defaultPrevented)
                 ) {
                     this.toggle();
                 }
