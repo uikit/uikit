@@ -47,18 +47,18 @@ export default {
 
     watch: {
         toggles(toggles) {
-            this.updateState();
-
-            const actives = $$(this.selActive, this.$el);
+            const actives = this.selActive !== false && $$(this.selActive, this.$el);
             for (const toggle of toggles) {
-                if (this.selActive !== false) {
+                if (actives) {
                     toggleClass(toggle, this.cls, includes(actives, toggle));
                 }
-                const button = findButton(toggle);
+                const button = $('a,button', toggle) || toggle;
                 if (isTag(button, 'a')) {
                     button.role = 'button';
                 }
             }
+
+            this.updateState();
         },
 
         children(list, prev) {
@@ -88,6 +88,7 @@ export default {
     methods: {
         apply(el) {
             const prevState = this.getState();
+            // mergeState mutates the passed state, so start from a fresh copy
             const newState = mergeState(el, this.attrItem, this.getState());
 
             if (!isEqualState(prevState, newState)) {
@@ -99,13 +100,13 @@ export default {
             return this.toggles
                 .filter((item) => hasClass(item, this.cls))
                 .reduce((state, el) => mergeState(el, this.attrItem, state), {
-                    filter: { '': '' },
+                    filter: {},
                     sort: [],
                 });
         },
 
         async setState(state, animate = true) {
-            state = { filter: { '': '' }, sort: [], ...state };
+            state = { filter: {}, sort: [], ...state };
 
             trigger(this.$el, 'beforeFilter', [this, state]);
 
@@ -138,14 +139,9 @@ function isEqualState(stateA, stateB) {
 }
 
 function applyState(state, target, children) {
+    const selectors = Object.values(state.filter).filter(Boolean);
     for (const el of children) {
-        css(
-            el,
-            'display',
-            Object.values(state.filter).every((selector) => !selector || matches(el, selector))
-                ? ''
-                : 'none',
-        );
+        css(el, 'display', selectors.every((selector) => matches(el, selector)) ? '' : 'none');
     }
 
     const [sort, order] = state.sort;
@@ -162,19 +158,14 @@ function mergeState(el, attr, state) {
     const { filter, group, sort, order = 'asc' } = getFilter(el, attr);
 
     if (filter || isUndefined(sort)) {
-        if (group) {
-            if (filter) {
-                delete state.filter[''];
-                state.filter[group] = filter;
-            } else {
-                delete state.filter[group];
-
-                if (isEmpty(state.filter) || '' in state.filter) {
-                    state.filter = { '': filter || '' };
-                }
-            }
+        if (!group) {
+            state.filter = filter ? { '': filter } : {};
+        } else if (filter) {
+            delete state.filter[''];
+            state.filter[group] = filter;
         } else {
-            state.filter = { '': filter || '' };
+            delete state.filter[group];
+            delete state.filter[''];
         }
     }
 
@@ -185,13 +176,10 @@ function mergeState(el, attr, state) {
     return state;
 }
 
-function matchFilter(
-    el,
-    attr,
-    { filter: stateFilter = { '': '' }, sort: [stateSort, stateOrder] },
-) {
+function matchFilter(el, attr, { filter: stateFilter, sort: [stateSort, stateOrder] }) {
     const { filter = '', group = '', sort, order = 'asc' } = getFilter(el, attr);
-    const defaultFilterMatches = !group && filter === stateFilter[''];
+    const defaultFilterMatches =
+        !group && (filter ? filter === stateFilter[''] : isEmpty(stateFilter));
     const groupFilterMatches = group in stateFilter && filter === stateFilter[group];
     const groupResetMatches = !filter && group && !(group in stateFilter) && !stateFilter[''];
     const filterMatches = defaultFilterMatches || groupFilterMatches || groupResetMatches;
@@ -214,10 +202,6 @@ function sortItems(nodes, sort, order) {
             isNumeric(valA) && isNumeric(valB)
                 ? valA - valB
                 : valA.localeCompare(valB, undefined, { numeric: true });
-        return cmp * (order === 'asc' || -1);
+        return order === 'asc' ? cmp : -cmp;
     });
-}
-
-function findButton(el) {
-    return $('a,button', el) || el;
 }
