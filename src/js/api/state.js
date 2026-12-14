@@ -34,10 +34,8 @@ function initData(instance) {
 function initMethods(instance) {
     const { methods } = instance.$options;
 
-    if (methods) {
-        for (const key in methods) {
-            instance[key] = methods[key].bind(instance);
-        }
+    for (const key in methods) {
+        instance[key] = methods[key].bind(instance);
     }
 }
 
@@ -50,6 +48,9 @@ function normalizeData({ data = {} }, { args = [], props = {} }) {
                     assign(data, isPlainObject(value) ? value : { [args[index]]: value }),
                 {},
             );
+    } else {
+        // Don't modify the passed options object
+        data = { ...data };
     }
 
     for (const key in data) {

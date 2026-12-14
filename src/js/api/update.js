@@ -7,10 +7,6 @@ export function initUpdates(instance) {
     instance._disconnect.push(() => (instance._updates = instance._data = null));
 }
 
-export function prependUpdate(instance, update) {
-    instance._updates.unshift(update);
-}
-
 // Updates of all instances queued in the same task are batched: all reads run before all writes
 const queue = new Map();
 let scheduled = false;

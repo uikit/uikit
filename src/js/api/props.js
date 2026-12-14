@@ -17,13 +17,9 @@ export function initProps(instance) {
     assign($props, props);
 
     const { computed, methods } = $options;
-    for (let key in $props) {
-        if (
-            key in props &&
-            (!computed || !hasOwn(computed, key)) &&
-            (!methods || !hasOwn(methods, key))
-        ) {
-            instance[key] = $props[key];
+    for (const key in props) {
+        if ((!computed || !hasOwn(computed, key)) && (!methods || !hasOwn(methods, key))) {
+            instance[key] = props[key];
         }
     }
 }
@@ -31,10 +27,6 @@ export function initProps(instance) {
 function getProps(opts) {
     const data = {};
     const { args = [], props = {}, el, id } = opts;
-
-    if (!props) {
-        return data;
-    }
 
     for (const key in props) {
         const prop = hyphenate(key);

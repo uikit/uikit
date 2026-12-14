@@ -15,11 +15,19 @@ function registerObservable(instance, observable, key) {
         return;
     }
 
-    if (isFunction(target) && !hasOwn(instance, key)) {
-        registerComputed(instance, key, () => {
-            const targets = target.call(instance, instance);
-            return isArray(targets) ? toNodes(targets) : targets;
-        });
+    const isDynamic = isFunction(target);
+
+    if (isDynamic) {
+        // Registered once per instance, it persists across reconnects
+        if (!hasOwn(instance, key)) {
+            const getTargets = target;
+            registerComputed(instance, key, () => {
+                const targets = getTargets.call(instance, instance);
+                return isArray(targets) ? toNodes(targets) : targets;
+            });
+        }
+
+        target = instance[key];
     }
 
     handler = isString(handler) ? instance[handler] : handler.bind(instance);
@@ -28,10 +36,9 @@ function registerObservable(instance, observable, key) {
         options = options.call(instance, instance);
     }
 
-    const targets = hasOwn(instance, key) ? instance[key] : target;
-    const observer = observe(targets, handler, options, args);
+    const observer = observe(target, handler, options, args);
 
-    if (isFunction(target) && isArray(instance[key])) {
+    if (isDynamic && isArray(target)) {
         registerWatch(
             instance,
             { handler: updateTargets(observer, options), immediate: false },
