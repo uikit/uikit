@@ -20,10 +20,7 @@ export default function (App) {
         const instance = this;
         const { el } = instance.$options;
 
-        if (el) {
-            callDisconnected(instance);
-        }
-
+        callDisconnected(instance);
         callHook(instance, 'destroy');
 
         if (el) {

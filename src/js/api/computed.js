@@ -1,5 +1,5 @@
 import { hasOwn, isUndefined, observeMutation } from 'uikit-util';
-import { callUpdate, prependUpdate } from './update.js';
+import { callUpdate } from './update.js';
 import { runWatches } from './watch.js';
 
 export function initComputed(instance) {
@@ -7,10 +7,8 @@ export function initComputed(instance) {
 
     instance._computed = {};
 
-    if (computed) {
-        for (const key in computed) {
-            registerComputed(instance, key, computed[key]);
-        }
+    for (const key in computed) {
+        registerComputed(instance, key, computed[key]);
     }
 }
 const mutationOptions = { subtree: true, childList: true };
@@ -55,7 +53,7 @@ export function initComputedUpdates(instance) {
         return;
     }
 
-    prependUpdate(instance, {
+    instance._updates.unshift({
         read: () => runWatches(instance, resetComputed(instance)),
         events: ['resize', 'computed'],
     });

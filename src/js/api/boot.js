@@ -20,9 +20,7 @@ export default function (App) {
 function init(App) {
     trigger(document, 'uikit:init', App);
 
-    if (document.body) {
-        apply(document.body, connect);
-    }
+    apply(document.body, connect);
 
     new MutationObserver(handleMutation).observe(document, {
         subtree: true,
