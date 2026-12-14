@@ -46,7 +46,7 @@ export function preventBackgroundScroll(el) {
 
     const { scrollingElement } = document;
     const props = {
-        overflowY: CSS.supports('overflow', 'clip') ? 'clip' : 'hidden',
+        overflowY: 'hidden',
         touchAction: 'none',
         scrollbarGutter: width(window) - scrollingElement.clientWidth ? 'stable' : '',
     };
