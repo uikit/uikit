@@ -1,4 +1,4 @@
-import { css, Dimensions, isTag, parent } from 'uikit-util';
+import { coverDimensions, css, isTag, parent } from 'uikit-util';
 import { resize } from '../api/observables';
 import Video from './video';
 
@@ -32,7 +32,7 @@ export default {
             const { $el, width = $el.clientWidth, height = $el.clientHeight } = this;
 
             const el = getPositionedParent($el) || parent($el);
-            const dim = Dimensions.cover(
+            const dim = coverDimensions(
                 { width, height },
                 { width: el.offsetWidth, height: el.offsetHeight },
             );

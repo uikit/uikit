@@ -58,6 +58,7 @@
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component
 - Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets` and `last` utility functions
 - Remove `fastdom` utility
+- Remove `Dimensions` utility. Use `coverDimensions` instead
 
 ### Fixed
 

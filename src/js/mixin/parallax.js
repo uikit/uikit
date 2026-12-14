@@ -1,8 +1,8 @@
 import {
     clamp,
+    coverDimensions,
     createEvent,
     css,
-    Dimensions,
     findIndex,
     isString,
     isUndefined,
@@ -266,7 +266,7 @@ function backgroundCoverFn(dimImage, el, props) {
         dimEl[prop === 'bgy' ? 'height' : 'width'] += diff;
     }
 
-    const dim = Dimensions.cover(dimImage, dimEl);
+    const dim = coverDimensions(dimImage, dimEl);
 
     for (const prop of bgProps) {
         const attr = prop === 'bgy' ? 'height' : 'width';

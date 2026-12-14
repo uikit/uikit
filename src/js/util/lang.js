@@ -199,7 +199,7 @@ export function pointInRect(point, rect) {
     );
 }
 
-function cover(dimensions, maxDimensions) {
+export function coverDimensions(dimensions, maxDimensions) {
     const scale = Math.max(
         dimensions.width ? maxDimensions.width / dimensions.width : 0,
         dimensions.height ? maxDimensions.height / dimensions.height : 0,
@@ -210,8 +210,6 @@ function cover(dimensions, maxDimensions) {
         height: Math.ceil(dimensions.height * scale),
     };
 }
-
-export const Dimensions = { cover };
 
 export function getIndex(i, elements, current = 0, finite = false) {
     elements = toNodes(elements);
