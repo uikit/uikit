@@ -37,6 +37,7 @@
 - Show switcher content item if no navigation is connected
 - Replace clean-css with cssnano for stylesheet minification
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
+- Add `px` unit in `css()` util only to properties that do not accept plain numbers, determined with `CSS.supports()` instead of a fixed list (e.g. `flex: 1` no longer becomes `flex: 1px`)
 
 ### Removed
 

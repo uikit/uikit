@@ -33,14 +33,14 @@ export function isInView(element, offsetTop = 0, offsetLeft = 0) {
 }
 
 export function scrollIntoView(element, { offset: offsetBy = 0 } = {}) {
-    const parents = isVisible(element) ? scrollParents(element, false, ['hidden']) : [];
-    return parents.reduce(
+    const scrollElements = isVisible(element) ? scrollParents(element, false, ['hidden']) : [];
+    return scrollElements.reduce(
         (fn, scrollElement, i) => {
             const { scrollTop, scrollHeight, offsetHeight } = scrollElement;
             const viewport = offsetViewport(scrollElement);
             const maxScroll = scrollHeight - viewport.height;
-            const { height: elHeight, top: elTop } = parents[i - 1]
-                ? offsetViewport(parents[i - 1])
+            const { height: elHeight, top: elTop } = scrollElements[i - 1]
+                ? offsetViewport(scrollElements[i - 1])
                 : offset(element);
 
             let top = Math.ceil(elTop - viewport.top - offsetBy + scrollTop);
@@ -64,35 +64,33 @@ export function scrollIntoView(element, { offset: offsetBy = 0 } = {}) {
         () => Promise.resolve(),
     )();
 
-    function scrollTo(element, top, targetEl, maxScroll) {
+    function scrollTo(scrollElement, top, targetEl, maxScroll) {
         return new Promise((resolve) => {
-            const scroll = element.scrollTop;
+            const scroll = scrollElement.scrollTop;
             const duration = getDuration(Math.abs(top));
             const start = Date.now();
-            const isScrollingElement = scrollingElement(element) === element;
-            const targetTop = offset(targetEl).top + (isScrollingElement ? 0 : scroll);
+            const isScrollingElement = scrollingElement(scrollElement) === scrollElement;
+            const getTargetTop = () =>
+                offset(targetEl).top + (isScrollingElement ? 0 : scrollElement.scrollTop);
+            const targetTop = getTargetTop();
+            const trackTarget = scrollElements[0] === scrollElement && scroll + top < maxScroll;
 
             let prev = 0;
             let frames = 15;
 
             (function step() {
                 const percent = ease(clamp((Date.now() - start) / duration));
-                let diff = 0;
-                if (parents[0] === element && scroll + top < maxScroll) {
-                    diff =
-                        offset(targetEl).top +
-                        (isScrollingElement ? 0 : element.scrollTop) -
-                        targetTop -
-                        dimensions(getCoveringElement(targetEl)).height;
+                const diff = trackTarget
+                    ? getTargetTop() - targetTop - dimensions(getCoveringElement(targetEl)).height
+                    : 0;
+
+                if (css(scrollElement, 'scrollBehavior') !== 'auto') {
+                    css(scrollElement, 'scrollBehavior', 'auto');
                 }
 
-                if (css(element, 'scrollBehavior') !== 'auto') {
-                    css(element, 'scrollBehavior', 'auto');
-                }
+                scrollElement.scrollTop = scroll + (top + diff) * percent;
 
-                element.scrollTop = scroll + (top + diff) * percent;
-
-                css(element, 'scrollBehavior', '');
+                css(scrollElement, 'scrollBehavior', '');
 
                 // scroll more if we have not reached our destination
                 // if element changes position during scroll try another step
@@ -105,14 +103,14 @@ export function scrollIntoView(element, { offset: offsetBy = 0 } = {}) {
             })();
         });
     }
+}
 
-    function getDuration(dist) {
-        return 40 * Math.pow(dist, 0.375);
-    }
+function getDuration(dist) {
+    return 40 * Math.pow(dist, 0.375);
+}
 
-    function ease(k) {
-        return 0.5 * (1 - Math.cos(Math.PI * k));
-    }
+function ease(k) {
+    return 0.5 * (1 - Math.cos(Math.PI * k));
 }
 
 export function scrolledOver(element, startOffset = 0, endOffset = 0) {
@@ -142,6 +140,7 @@ export function scrollRange(element, startOffset = 0, endOffset = 0) {
 
 export function scrollParents(element, scrollable = false, props = []) {
     const scrollEl = scrollingElement(element);
+    const overflowValues = ['auto', 'scroll', ...props];
 
     let ancestors = parents(element).reverse();
     ancestors = ancestors.slice(ancestors.indexOf(scrollEl) + 1);
@@ -157,7 +156,7 @@ export function scrollParents(element, scrollable = false, props = []) {
             (parent) =>
                 css(parent, 'overflow')
                     .split(' ')
-                    .some((prop) => includes(['auto', 'scroll', ...props], prop)) &&
+                    .some((prop) => includes(overflowValues, prop)) &&
                 (!scrollable || parent.scrollHeight > offsetViewport(parent).height),
         ),
     ].reverse();
@@ -188,7 +187,7 @@ export function offsetViewport(scrollElement) {
         return rect;
     }
 
-    for (let [prop, dir, start, end] of [
+    for (const [prop, dir, start, end] of [
         ['width', 'x', 'left', 'right'],
         ['height', 'y', 'top', 'bottom'],
     ]) {
@@ -196,8 +195,7 @@ export function offsetViewport(scrollElement) {
 
         rect[start] += toFloat(css(scrollElement, `border-${start}-width`));
         rect[prop] = rect[dir] =
-            scrollElement[`client${ucfirst(prop)}`] -
-            (subpixel ? (subpixel < 0.5 ? -subpixel : 1 - subpixel) : 0);
+            scrollElement[`client${ucfirst(prop)}`] - Math.round(subpixel) + subpixel;
         rect[end] = rect[prop] + rect[start];
     }
 
@@ -206,31 +204,36 @@ export function offsetViewport(scrollElement) {
 
 export function getCoveringElement(target) {
     const { document } = toWindow(target);
-    target ||= document.body;
-    const { left, width, top } = dimensions(target);
-    for (const position of top ? [0, top] : [0]) {
-        let coverEl;
-        for (const el of document.elementsFromPoint(left + width / 2, position)) {
-            if (
-                !el.contains(target) &&
-                // If e.g. Offcanvas is not yet closed
-                !hasClass(el, 'uk-togglable-leave') &&
-                ((hasPosition(el, 'fixed') &&
-                    zIndex(
-                        parents(target)
-                            .reverse()
-                            .find(
-                                (parent) => !parent.contains(el) && !hasPosition(parent, 'static'),
-                            ),
-                    ) < zIndex(el)) ||
-                    (hasPosition(el, 'sticky') && (!target || parent(el).contains(target)))) &&
-                (!coverEl || dimensions(coverEl).height < dimensions(el).height)
-            ) {
-                coverEl = el;
-            }
+    const reference = target || document.body;
+    const { left, width, top } = dimensions(reference);
+    const ancestors = parents(reference).reverse();
+
+    const isCovering = (el) => {
+        if (
+            el.contains(reference) ||
+            // If e.g. Offcanvas is not yet closed
+            hasClass(el, 'uk-togglable-leave')
+        ) {
+            return false;
         }
-        if (coverEl) {
-            return coverEl;
+
+        if (hasPosition(el, 'sticky')) {
+            return parent(el).contains(reference);
+        }
+
+        if (hasPosition(el, 'fixed')) {
+            const context = ancestors.find((p) => !p.contains(el) && !hasPosition(p, 'static'));
+            return zIndex(context) < zIndex(el);
+        }
+
+        return false;
+    };
+
+    for (const y of top > 0 ? [0, top] : [0]) {
+        const covering = document.elementsFromPoint(left + width / 2, y).filter(isCovering);
+
+        if (covering.length) {
+            return covering.reduce((a, b) => (dimensions(a).height < dimensions(b).height ? b : a));
         }
     }
 }
