@@ -48,7 +48,12 @@ export async function logFile(file) {
 
 export async function minify(file) {
     const styles = await limit(async () => {
-        const { css } = await postcss([cssnano({ preset: 'default' })]).process(await read(file), {
+        const minifier = cssnano({
+            browserslist: {
+                query: 'safari >= 15.4, ios_saf >= 15.4, last 2 chrome versions, last 2 firefox versions, last 2 edge versions',
+            },
+        });
+        const { css } = await postcss([minifier]).process(await read(file), {
             from: file,
             map: false,
         });
@@ -96,10 +101,10 @@ export async function compile(
             svgPlugin(),
 
             esbuild({
-                target: 'safari12',
+                target: 'safari15.4',
                 sourceMap: !!debug,
                 minify: false,
-                supported: { 'template-literal': true, destructuring: true },
+                supported: { destructuring: true },
             }),
 
             !debug && {
@@ -135,8 +140,8 @@ export async function compile(
                 debug
                     ? undefined
                     : esbuildMinify({
-                          target: 'safari12',
-                          supported: { 'template-literal': true, destructuring: true },
+                          target: 'safari15.4',
+                          supported: { destructuring: true },
                       }),
             ],
         });
