@@ -28,7 +28,7 @@ import { generateId } from '../api/instance';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
 import { maybeDefaultPreventClick, onEscape, onOutsidePointer } from '../mixin/event';
-import Position, { storeScrollPosition } from '../mixin/position';
+import Position, { dirs, storeScrollPosition } from '../mixin/position';
 import Togglable from '../mixin/togglable';
 import { preventBackgroundScroll } from '../util/scroll';
 import { MouseTracker } from './internal/mouse-tracker';
@@ -390,28 +390,25 @@ export default {
             // Ensure none positioned element does not generate scrollbars
             this.$el.hidden = true;
 
-            const viewports = this.target.map((target) => getViewport(this.$el, target));
-            const boundaryOffsets = this.boundary.map((el) => offset(el));
             const viewportOffset = this.getViewportOffset(this.$el);
+            const maxWidth = getScrollViewport(this.$el, this.target[0]).width - 2 * viewportOffset;
 
-            const dirs = [
-                [0, ['x', 'width', 'left', 'right']],
-                [1, ['y', 'height', 'top', 'bottom']],
-            ];
+            const main = this.axis === 'x' ? 0 : 1;
+            const cross = 1 - main;
+            const stretches = (i) => includes([dirs[i][1], true], this.stretch);
 
-            for (const [i, [axis, prop]] of dirs) {
-                if (this.axis !== axis && includes([axis, true], this.stretch)) {
-                    css(this.$el, {
-                        [prop]: Math.min(
-                            boundaryOffsets[i][prop],
-                            viewports[i][prop] - 2 * viewportOffset,
-                        ),
-                        [`overflow-${axis}`]: 'auto',
-                    });
-                }
+            // Measured while hidden
+            const getArea = (i) => this.getPositionArea(this.$el, this.target, this.boundary, i);
+            const area = stretches(main) && getArea(main);
+
+            if (stretches(cross)) {
+                const [prop, axis, start, end] = dirs[cross];
+                const crossArea = getArea(cross);
+                css(this.$el, {
+                    [prop]: Math.max(0, crossArea[end] - crossArea[start]),
+                    [`overflow-${axis}`]: 'auto',
+                });
             }
-
-            const maxWidth = viewports[0].width - 2 * viewportOffset;
 
             this.$el.hidden = false;
 
@@ -425,36 +422,30 @@ export default {
 
             this.positionAt(this.$el, this.target, this.boundary);
 
-            for (const [i, [axis, prop, start, end]] of dirs) {
-                if (this.axis === axis && includes([axis, true], this.stretch)) {
-                    const positionOffset = Math.abs(this.getPositionOffset());
-                    const targetOffset = offset(this.target[i]);
-                    const elOffset = offset(this.$el);
+            if (area) {
+                const [prop, axis, start, end] = dirs[main];
+                const targetOffset = offset(this.target[main]);
+                const elOffset = offset(this.$el);
 
-                    css(this.$el, {
-                        [prop]:
-                            (targetOffset[start] > elOffset[start]
-                                ? targetOffset[this.inset ? end : start] -
-                                  Math.max(
-                                      boundaryOffsets[i][start],
-                                      viewports[i][start] + viewportOffset,
-                                  )
-                                : Math.min(
-                                      boundaryOffsets[i][end],
-                                      viewports[i][end] - viewportOffset,
-                                  ) - targetOffset[this.inset ? start : end]) - positionOffset,
-                        [`overflow-${axis}`]: 'auto',
-                    });
+                // Fill the space between the target edge and the area on the side the drop landed
+                const size =
+                    targetOffset[start] > elOffset[start]
+                        ? targetOffset[this.inset ? end : start] - area[start]
+                        : area[end] - targetOffset[this.inset ? start : end];
 
-                    this.positionAt(this.$el, this.target, this.boundary);
-                }
+                css(this.$el, {
+                    [prop]: size - Math.abs(this.getPositionOffset()),
+                    [`overflow-${axis}`]: 'auto',
+                });
+
+                this.positionAt(this.$el, this.target, this.boundary);
             }
 
             restoreScrollPosition();
         },
     },
 };
-function getViewport(el, target) {
+function getScrollViewport(el, target) {
     return offsetViewport(overflowParents(target).find((parent) => parent.contains(el)));
 }
 

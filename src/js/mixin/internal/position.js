@@ -1,29 +1,29 @@
 import {
     clamp,
     css,
+    flipPosition,
     isArray,
-    isNumber,
     offset,
     offsetViewport,
     overflowParents,
     ucfirst,
 } from 'uikit-util';
 
-const dirs = [
+export const dirs = [
     ['width', 'x', 'left', 'right'],
     ['height', 'y', 'top', 'bottom'],
 ];
 
 export function positionAt(element, target, options) {
     options = {
+        offset: [0, 0],
+        placement: [],
+        ...options,
         attach: {
             element: ['left', 'top'],
             target: ['left', 'top'],
             ...options.attach,
         },
-        offset: [0, 0],
-        placement: [],
-        ...options,
     };
 
     if (!isArray(target)) {
@@ -81,13 +81,13 @@ function getPosition(element, target, options) {
 
             // Shift
         } else if (placement[i] === 'shift') {
-            const targetDim = offset(target[i]);
-            const { offset: elOffset } = options;
+            const targetOffset = offset(target[i]);
+            const axisOffset = options.offset[i];
             offsetBy =
                 clamp(
                     clamp(position[start], viewport[start], viewport[end] - position[prop]),
-                    targetDim[start] - position[prop] + elOffset[i],
-                    targetDim[end] - elOffset[i],
+                    targetOffset[start] - position[prop] + axisOffset,
+                    targetOffset[end] - axisOffset,
                 ) - position[start];
         }
 
@@ -97,17 +97,7 @@ function getPosition(element, target, options) {
     return offsetPosition;
 }
 
-function attachTo(element, target, options) {
-    let { attach, offset: offsetBy } = {
-        attach: {
-            element: ['left', 'top'],
-            target: ['left', 'top'],
-            ...options.attach,
-        },
-        offset: [0, 0],
-        ...options,
-    };
-
+function attachTo(element, target, { attach, offset: offsetBy }) {
     let elOffset = offset(element);
 
     for (const [i, [prop, , start, end]] of Object.entries(dirs)) {
@@ -130,7 +120,7 @@ function attachTo(element, target, options) {
 function applyOffset(position, offset, i) {
     const [, dir, start, end] = dirs[i];
     const newPos = { ...position };
-    newPos[start] = position[dir] = position[start] + offset;
+    newPos[start] = newPos[dir] = position[start] + offset;
     newPos[end] += offset;
     return newPos;
 }
@@ -139,7 +129,7 @@ function moveBy(attach, end, dim) {
     return attach === 'center' ? dim / 2 : attach === end ? dim : 0;
 }
 
-function getViewport(element, target, viewportOffset, boundary, i) {
+export function getViewport(element, target, viewportOffset, boundary, i) {
     let viewport = getIntersectionArea(...commonScrollParents(element, target).map(offsetViewport));
 
     if (viewportOffset) {
@@ -178,12 +168,10 @@ function commonScrollParents(element, target) {
 }
 
 function getIntersectionArea(...rects) {
-    let area = {};
-    for (const rect of rects) {
-        for (const [, , start, end] of dirs) {
-            area[start] = Math.max(area[start] || 0, rect[start]);
-            area[end] = Math.min(...[area[end], rect[end]].filter(isNumber));
-        }
+    const area = {};
+    for (const [, , start, end] of dirs) {
+        area[start] = Math.max(...rects.map((rect) => rect[start]));
+        area[end] = Math.min(...rects.map((rect) => rect[end]));
     }
     return area;
 }
@@ -218,20 +206,14 @@ function flipAxis(element, target, options) {
 
 function flipAttach(attach, i) {
     const newAttach = [...attach];
-    const index = dirs[i].indexOf(attach[i]);
-    if (~index) {
-        newAttach[i] = dirs[i][1 - (index % 2) + 2];
-    }
+    newAttach[i] = flipPosition(attach[i]);
     return newAttach;
 }
 
+const flippedAxis = { left: 'top', top: 'left', right: 'bottom', bottom: 'right' };
+
 function flipAttachAxis(prop) {
-    for (let i = 0; i < dirs.length; i++) {
-        const index = dirs[i].indexOf(prop);
-        if (~index) {
-            return dirs[1 - i][(index % 2) + 2];
-        }
-    }
+    return flippedAxis[prop] || prop;
 }
 
 function flipOffset(offset, i) {

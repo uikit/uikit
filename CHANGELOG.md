@@ -63,6 +63,7 @@
 
 ### Fixed
 
+- Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
 - Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, keep playing while focus moves within the hover target, and don't pause when hovered while scrolling into view
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
