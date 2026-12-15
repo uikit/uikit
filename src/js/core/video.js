@@ -4,7 +4,6 @@ import {
     isTag,
     isTouch,
     matches,
-    on,
     parent,
     pointerEnter,
     pointerLeave,
@@ -15,7 +14,10 @@ import {
 import { intersection } from '../api/observables';
 import Media from '../mixin/media';
 import ScrollProgress from '../mixin/scroll-progress';
-import { mute, pause, play } from './internal/player';
+import { isPlaying, mute, pause } from './internal/player';
+import { cancelPreview, playVideo, preview } from './internal/video-preview';
+import { dequeue, enqueue, playNextQueued } from './internal/video-queue';
+import { playReverse } from './internal/video-rewind';
 
 const hoverEvent = {
     el: ({ hoverTarget }) => hoverTarget,
@@ -186,7 +188,7 @@ export default {
                     (type === 'error' && target === this.$el) ||
                     (type === 'pause' && !this.$el.ended && !this._previewPaused)
                 ) {
-                    queue.delete(this.$el);
+                    dequeue(this.$el);
                 }
 
                 this._previewPaused = false;
@@ -263,8 +265,7 @@ export default {
                 this.pause(false);
                 setCurrentTime(this.$el, this.reducedMotionTime);
             } else if (this.inviewQueued) {
-                queue.set(this.$el, this.inviewQueued);
-                playNextQueued();
+                enqueue(this.$el, this.inviewQueued);
             } else {
                 playVideo(this.$el);
             }
@@ -290,144 +291,4 @@ function setCurrentTime(videoEl, time) {
     if (isTag(videoEl, 'video') && videoEl.currentTime !== time) {
         videoEl.currentTime = time;
     }
-}
-
-function isPlaying(videoEl) {
-    return !videoEl.paused && !videoEl.ended;
-}
-
-// Call once the video is in view
-function preview($el, onPause, checkNow) {
-    if (!$el.requestVideoFrameCallback) {
-        return;
-    }
-
-    let frame;
-    const off = on($el, 'loadedmetadata loadeddata suspend', check);
-    const cancel = () => {
-        off();
-        $el.cancelVideoFrameCallback(frame);
-        previews.delete($el);
-    };
-    previews.set($el, cancel);
-
-    // Most browsers render the first frame once it's loaded. Only play the video to its
-    // first frame if loading stops after the metadata, before any frame data is available
-    // (iOS Safari, which may not fire another `suspend` then). A `suspend` without metadata
-    // is left over from `preload="none"`, before it was lifted.
-    // A video that is already playing needs no preview, and pausing it would stop playback.
-    function check() {
-        if ($el.readyState >= $el.HAVE_CURRENT_DATA || !$el.paused) {
-            cancel();
-        } else if ($el.readyState === $el.HAVE_METADATA && $el.networkState === $el.NETWORK_IDLE) {
-            // Stay cancelable until the first frame is shown, so playing the video in the
-            // meantime prevents the pause
-            off();
-            frame = $el.requestVideoFrameCallback(() => {
-                previews.delete($el);
-                // Pausing an already paused video fires no `pause` event to reset the flag
-                if (!$el.paused) {
-                    onPause();
-                }
-                pause($el);
-            });
-            play($el);
-        }
-    }
-
-    if (checkNow) {
-        check();
-    }
-}
-
-const previews = new WeakMap();
-
-function cancelPreview($el) {
-    previews.get($el)?.();
-}
-
-function playVideo($el) {
-    // A pending preview would pause the video again once its first frame is shown
-    cancelPreview($el);
-    play($el);
-}
-
-const queue = new Map();
-const played = new WeakMap();
-
-// Removing a video frees its slot. Its `pause` event can't be relied on to play the next
-// video, as it fires after the listeners of a removed video are gone.
-function dequeue(el) {
-    if (queue.delete(el)) {
-        playNextQueued();
-    }
-}
-
-let frame;
-function playNextQueued() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-        // A video whose sources all failed waits for a new one, possibly without pausing
-        for (const el of queue.keys()) {
-            if (el.networkState === el.NETWORK_NO_SOURCE) {
-                queue.delete(el);
-            }
-        }
-
-        const getPlayed = (el) => played.get(el) ?? 0;
-        const videos = shuffle(queue.keys()).sort((a, b) => getPlayed(a) - getPlayed(b));
-        let active = videos.filter(isPlaying).length;
-
-        for (const el of videos) {
-            const maxQueued = queue.get(el);
-
-            if (isPlaying(el) || active / queue.size >= maxQueued) {
-                continue;
-            }
-
-            played.set(el, getPlayed(el) + 1);
-            playVideo(el);
-            active++;
-        }
-    });
-}
-
-function shuffle(array) {
-    array = [...array];
-    for (let i = array.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array;
-}
-
-function playReverse(el, playbackRate) {
-    if (!playbackRate) {
-        return;
-    }
-
-    const start = el.currentTime;
-
-    playbackRate *= Math.max(1, start / 10 + 0.5);
-
-    const controller = new AbortController();
-    const time = Date.now();
-    (function next() {
-        requestAnimationFrame(() => {
-            if (controller.signal.aborted) {
-                return;
-            }
-
-            if (!el.seeking) {
-                el.currentTime = Math.max(0, start - ((Date.now() - time) * playbackRate) / 1000);
-            }
-
-            // Stop at the earliest position the video can seek to (none if it isn't seekable)
-            if (el.currentTime > (el.seekable.length ? el.seekable.start(0) : Infinity)) {
-                next();
-            }
-        });
-    })();
-
-    return controller;
 }

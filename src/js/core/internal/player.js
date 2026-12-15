@@ -21,6 +21,11 @@ export function pause(el) {
     }
 }
 
+// Native videos only, iframes don't report their playback state
+export function isPlaying(el) {
+    return !el.paused && !el.ended;
+}
+
 export function mute(el) {
     if (isIFrame(el)) {
         call(el, { func: 'mute', method: 'setVolume', value: 0 });
