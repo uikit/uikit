@@ -38,6 +38,7 @@
 - IMPORTANT: Use scroll-driven animations for parallax options in Grid component. Browsers without scroll timeline support show the grid without parallax effect
 - Refactor selector specificity in Grid, Base and Form components to remove important keywords in Margin component
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
+- Use `translate` and `scale` instead of `transform` in Animation, Position, Cover, Modal and Navbar components
 - Respect `prefers-reduced-motion` preference for all autoplay modes in Video component
 - Move logo, dropcap, floating shadow and overflow from utility to their own components
 - Move Search component LESS import to load after the Form component
@@ -56,7 +57,7 @@
 - Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
 - Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component
-- Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets` and `last` utility functions
+- Remove `sortBy`, `ready`, `empty`, `MouseTracker`, `play`, `pause`, `mute`, `positionAt`, `isVoidElement`, `toEventTargets`, `last` and `hasTouch` utility functions
 - Remove `fastdom` utility
 - Remove `Dimensions` utility. Use `coverDimensions` instead
 
@@ -72,6 +73,7 @@
 - Fix parallax not updating on viewport height changes in Slider and Slideshow components
 - Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
+- Fix `uk-logo-inverse` with `uk-svg` in Logo component
 
 ## WIP
 
