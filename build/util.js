@@ -48,7 +48,12 @@ export async function logFile(file) {
 
 export async function minify(file) {
     const styles = await limit(async () => {
-        const { css } = await postcss([cssnano({ preset: 'default' })]).process(await read(file), {
+        const minifier = cssnano({
+            browserslist: {
+                query: 'safari >= 15.4, ios_saf >= 15.4, last 2 chrome versions, last 2 firefox versions, last 2 edge versions',
+            },
+        });
+        const { css } = await postcss([minifier]).process(await read(file), {
             from: file,
             map: false,
         });
