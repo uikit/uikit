@@ -53,6 +53,7 @@
 
 ### Fixed
 
+- Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component

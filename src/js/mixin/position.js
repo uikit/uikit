@@ -1,5 +1,7 @@
 import { css, dimensions, flipPosition, includes, isRtl, scrollParent, toPx } from 'uikit-util';
-import { positionAt } from './internal/position';
+import { getViewport, positionAt } from './internal/position';
+
+export { dirs } from './internal/position';
 
 export default {
     props: {
@@ -79,6 +81,11 @@ export default {
                       this.axis === 'y' ? 'width' : 'height',
                       element,
                   ) * (includes(['left', 'top'], this.align) ? 1 : -1);
+        },
+
+        // Area positionAt places the element in along axis `i` (0 = x, 1 = y)
+        getPositionArea(element, target, boundary, i) {
+            return getViewport(element, target[i], this.getViewportOffset(element), boundary, i);
         },
 
         getViewportOffset(element) {
