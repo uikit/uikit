@@ -10,7 +10,6 @@ import {
     getIndex,
     hasClass,
     includes,
-    index,
     isTag,
     scrollParent,
     sumBy,
@@ -28,6 +27,7 @@ import { maybeDefaultPreventClick } from '../mixin/event';
 import { keyMap } from '../util/keys';
 
 const wrappers = new WeakMap();
+const selControl = 'a,button,summary';
 
 export default {
     mixins: [Class, Connect],
@@ -62,7 +62,13 @@ export default {
         items: ({ targets }, $el) => $$(targets, $el),
 
         toggles({ toggle }) {
-            return this.items.map((item) => $(toggle, item));
+            return this.items.map((item) => {
+                const title = $(toggle, item);
+                const control = title?.closest(selControl);
+                return control && item.contains(control)
+                    ? control
+                    : title && ($(selControl, title) || title);
+            });
         },
 
         contents({ content }) {
@@ -74,16 +80,14 @@ export default {
 
     watch: {
         items(items, prev) {
-            if (prev) {
-                return;
-            }
-
             for (const item of filter(items, 'details')) {
-                item.open ||= hasClass(item, this.clsOpen);
-                toggleClass(item, this.clsOpen, item.open);
+                if (!prev?.includes(item)) {
+                    item.open ||= hasClass(item, this.clsOpen);
+                    toggleClass(item, this.clsOpen, item.open);
+                }
             }
 
-            if (hasClass(items, this.clsOpen)) {
+            if (prev?.length || hasClass(items, this.clsOpen)) {
                 return;
             }
 
@@ -126,24 +130,22 @@ export default {
         {
             name: 'click keydown',
 
-            delegate: ({ targets, $props }) => `${targets} ${$props.toggle}`,
+            delegate: ({ targets }) => targets,
 
             handler(e) {
-                if (
-                    !e.target.closest('a,button,summary') ||
-                    (e.type === 'keydown' && e.keyCode !== keyMap.SPACE)
-                ) {
+                if (e.type === 'keydown' && e.keyCode !== keyMap.SPACE) {
                     return;
                 }
 
-                const item = index(this.toggles, e.current);
+                const control = e.target.closest(selControl);
+                const item = control ? this.toggles.indexOf(control) : -1;
 
                 if (item === -1) {
                     return;
                 }
 
                 maybeDefaultPreventClick(e);
-                if (isTag(e.current, 'summary')) {
+                if (isTag(control, 'summary')) {
                     e.preventDefault();
                 }
 
@@ -176,6 +178,8 @@ export default {
             }
 
             const active = includes(activeItems, this.items[index]);
+
+            toggle.id = generateId(this, toggle);
 
             attr(content, {
                 id: generateId(this, content),
