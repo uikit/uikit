@@ -1,12 +1,12 @@
 import { includes, isTag, noop, once } from 'uikit-util';
 
-export function play(el) {
+export function play(el, onError = noop) {
     if (isIFrame(el)) {
         call(el, { func: 'playVideo', method: 'play' });
     }
 
     if (isHTML5(el)) {
-        el.play().catch(noop);
+        el.play().catch(onError);
     }
 }
 
@@ -19,6 +19,11 @@ export function pause(el) {
     if (isHTML5(el)) {
         el.pause();
     }
+}
+
+// Native videos only, iframes don't report their playback state
+export function isPlaying(el) {
+    return !el.paused && !el.ended;
 }
 
 export function mute(el) {
