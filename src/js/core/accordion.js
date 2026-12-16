@@ -206,16 +206,11 @@ export default {
             const next = getIndex(item, this.items);
 
             item = this.items[next];
-            let items = [item];
             const activeItems = filter(this.items, `.${this.clsOpen}`);
             const isActive = includes(activeItems, item);
 
             if (isActive && !this.collapsible && activeItems.length < 2) {
                 return;
-            }
-
-            if (!isActive && !this.multiple) {
-                items.push(...activeItems);
             }
 
             const toggle = (el) =>
@@ -230,8 +225,15 @@ export default {
                     return transition(el, show, this);
                 });
 
+            const toggled = toggle(item);
+            // The class changes synchronously unless beforeshow or beforehide was canceled.
+            if (hasClass(item, this.clsOpen) === isActive) {
+                return toggled;
+            }
+
             return Promise.all([
-                ...items.map(toggle),
+                toggled,
+                ...(!isActive && !this.multiple ? activeItems.map(toggle) : []),
                 this.showConnects(
                     isActive
                         ? findIndex(this.items, (i) => i !== item && includes(activeItems, i))
@@ -263,7 +265,9 @@ async function transition(el, show, { content, duration, velocity, transition })
     css(wrapper, 'overflow', 'hidden');
     const currentHeight = toFloat(css(wrapper, 'height'));
 
-    await Transition.cancel(wrapper);
+    // Let show/hide handlers run before measuring, then cancel and restart synchronously.
+    await Promise.resolve();
+    Transition.cancel(wrapper);
     setHidden(content, false, el);
 
     const endHeight =
