@@ -23,6 +23,7 @@
 - Add intrinsic min widths classes to Width component
 - Add min and max height utility classes to Height component
 - Add position cover support for images and videos in Position component
+- Add preserve width start and end classes to limit scope in Utility component
 - Add `duration` option to control Notification transition duration
 - Add `bg-size` option to set the background image dimensions in Parallax component
 
