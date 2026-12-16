@@ -9,7 +9,6 @@ import {
     getIndex,
     hasClass,
     includes,
-    index,
     isTag,
     scrollParent,
     sumBy,
@@ -27,6 +26,7 @@ import { maybeDefaultPreventClick } from '../mixin/event';
 import { keyMap } from '../util/keys';
 
 const wrappers = new WeakMap();
+const selControl = 'a,button,summary';
 
 export default {
     mixins: [Class, Connect],
@@ -61,7 +61,13 @@ export default {
         items: ({ targets }, $el) => $$(targets, $el),
 
         toggles({ toggle }) {
-            return this.items.map((item) => $(toggle, item));
+            return this.items.map((item) => {
+                const title = $(toggle, item);
+                const control = title?.closest(selControl);
+                return control && item.contains(control)
+                    ? control
+                    : title && ($(selControl, title) || title);
+            });
         },
 
         contents({ content }) {
@@ -73,16 +79,14 @@ export default {
 
     watch: {
         items(items, prev) {
-            if (prev) {
-                return;
-            }
-
             for (const item of filter(items, 'details')) {
-                item.open ||= hasClass(item, this.clsOpen);
-                toggleClass(item, this.clsOpen, item.open);
+                if (!prev?.includes(item)) {
+                    item.open ||= hasClass(item, this.clsOpen);
+                    toggleClass(item, this.clsOpen, item.open);
+                }
             }
 
-            if (hasClass(items, this.clsOpen)) {
+            if (prev?.length || hasClass(items, this.clsOpen)) {
                 return;
             }
 
@@ -125,24 +129,22 @@ export default {
         {
             name: 'click keydown',
 
-            delegate: ({ targets, $props }) => `${targets} ${$props.toggle}`,
+            delegate: ({ targets }) => targets,
 
             handler(e) {
-                if (
-                    !e.target.closest('a,button,summary') ||
-                    (e.type === 'keydown' && e.keyCode !== keyMap.SPACE)
-                ) {
+                if (e.type === 'keydown' && e.keyCode !== keyMap.SPACE) {
                     return;
                 }
 
-                const item = index(this.toggles, e.current);
+                const control = e.target.closest(selControl);
+                const item = control ? this.toggles.indexOf(control) : -1;
 
                 if (item === -1) {
                     return;
                 }
 
                 maybeDefaultPreventClick(e);
-                if (isTag(e.current, 'summary')) {
+                if (isTag(control, 'summary')) {
                     e.preventDefault();
                 }
 
@@ -176,6 +178,8 @@ export default {
 
             const active = includes(activeItems, this.items[index]);
 
+            toggle.id = generateId(this, toggle);
+
             attr(content, {
                 id: generateId(this, content),
                 'aria-labelledby': toggle.id,
@@ -204,16 +208,11 @@ export default {
             const next = getIndex(item, this.items);
 
             item = this.items[next];
-            let items = [item];
             const activeItems = filter(this.items, `.${this.clsOpen}`);
             const isActive = includes(activeItems, item);
 
             if (isActive && !this.collapsible && activeItems.length < 2) {
                 return;
-            }
-
-            if (!isActive && !this.multiple) {
-                items.push(...activeItems);
             }
 
             const toggle = (el) =>
@@ -228,8 +227,15 @@ export default {
                     return transition(el, show, this);
                 });
 
+            const toggled = toggle(item);
+            // The class changes synchronously unless beforeshow or beforehide was canceled.
+            if (hasClass(item, this.clsOpen) === isActive) {
+                return toggled;
+            }
+
             return Promise.all([
-                ...items.map(toggle),
+                toggled,
+                ...(!isActive && !this.multiple ? activeItems.map(toggle) : []),
                 this.showConnects(
                     isActive
                         ? findIndex(this.items, (i) => i !== item && includes(activeItems, i))
@@ -261,7 +267,9 @@ async function transition(el, show, { content, duration, velocity, transition })
     css(wrapper, 'overflow', 'hidden');
     const currentHeight = toFloat(css(wrapper, 'height'));
 
-    await Transition.cancel(wrapper);
+    // Let show/hide handlers run before measuring, then cancel and restart synchronously.
+    await Promise.resolve();
+    Transition.cancel(wrapper);
     setHidden(content, false, el);
 
     const endHeight =
