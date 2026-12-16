@@ -175,12 +175,25 @@
  */
 
 .uk-preserve-width,
-.uk-preserve-width canvas,
-.uk-preserve-width img,
-.uk-preserve-width svg,
-.uk-preserve-width video {
+.uk-preserve-width :is(canvas, img, svg, video) {
     max-width: none;
     object-fit: fill;
+}
+
+/*
+ * Limited scope
+ */
+
+@scope (.uk-preserve-width-start) to (.uk-preserve-width-end) {
+
+    canvas,
+    img,
+    svg,
+    video {
+        max-width: none;
+        object-fit: fill;
+    }
+
 }
 
 /*
