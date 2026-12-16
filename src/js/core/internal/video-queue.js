@@ -5,7 +5,7 @@ const queue = new Map();
 const played = new WeakMap();
 
 export function enqueue(el, maxQueued) {
-    queue.set(el, maxQueued);
+    queue.set(el, { maxQueued });
     playNextQueued();
 }
 
@@ -33,14 +33,20 @@ export function playNextQueued() {
         let active = videos.filter(isPlaying).length;
 
         for (const el of videos) {
-            const maxQueued = queue.get(el);
+            const entry = queue.get(el);
 
-            if (isPlaying(el) || active / queue.size >= maxQueued) {
+            if (isPlaying(el) || active / queue.size >= entry.maxQueued) {
                 continue;
             }
 
             played.set(el, getPlayed(el) + 1);
-            playVideo(el);
+            playVideo(el, () => {
+                // Blocked autoplay may fire no event. Only remove the original queue entry
+                // in case the video has left and re-entered the viewport since play().
+                if (queue.get(el) === entry) {
+                    dequeue(el);
+                }
+            });
             active++;
         }
     });

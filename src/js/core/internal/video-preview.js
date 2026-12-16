@@ -51,8 +51,8 @@ export function cancelPreview($el) {
     previews.get($el)?.();
 }
 
-export function playVideo($el) {
+export function playVideo($el, onError) {
     // A pending preview would pause the video again once its first frame is shown
     cancelPreview($el);
-    play($el);
+    play($el, onError);
 }

@@ -1,12 +1,12 @@
 import { includes, isTag, noop, once } from 'uikit-util';
 
-export function play(el) {
+export function play(el, onError = noop) {
     if (isIFrame(el)) {
         call(el, { func: 'playVideo', method: 'play' });
     }
 
     if (isHTML5(el)) {
-        el.play().catch(noop);
+        el.play().catch(onError);
     }
 }
 
