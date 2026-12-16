@@ -2708,13 +2708,14 @@
 
         <script>
 
-            const {$, $$, addClass, on, removeClass, MouseTracker } = UIkit.util;
-            const tracker = new MouseTracker();
+            const {$, $$, addClass, on, removeClass } = UIkit.util;
             const el = $('#js-mousetracker');
             const target = $('#js-mousetarget');
-            let interval;
+            let tracker, interval;
 
             on(el, 'mouseenter', () => {
+                // MouseTracker is internal, borrow its class from a Drop instance
+                tracker ??= new (UIkit.getComponent($('.uk-navbar-dropdown'), 'drop').tracker.constructor)();
                 tracker.init();
                 interval = setInterval(() => target.textContent = tracker.movesTo(target.parentNode) ? 'Moves to' : 'Does not move to');
             });
