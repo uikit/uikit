@@ -15,9 +15,6 @@
 
 @sticky-z-index:                                @global-z-index - 20;
 
-@sticky-animation-duration:                     0.2s;
-@sticky-reverse-animation-duration:             0.2s;
-
 
 /* ========================================================================
    Component: Sticky
@@ -40,14 +37,6 @@
 }
 
 .uk-sticky-fixed { margin: 0 !important; }
-
-/*
- * Faster animations
- */
-
-.uk-sticky[class*="uk-animation-"] { animation-duration: @sticky-animation-duration; }
-
-.uk-sticky.uk-animation-reverse { animation-duration: @sticky-reverse-animation-duration; }
 
 /*
  * Placeholder
