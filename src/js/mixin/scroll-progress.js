@@ -1,5 +1,6 @@
 import { query, scrolledOver } from 'uikit-util';
-import { scroll, scrollRangeResize } from '../api/observables';
+import { scroll } from '../api/events';
+import { scrollRangeResize } from '../api/observables';
 import { ease } from './parallax';
 
 // Scroll progress for effects which cannot run on a scroll timeline
@@ -20,8 +21,9 @@ export default {
             target: ({ parallaxTarget }) => parallaxTarget,
             filter: ({ parallax }) => parallax,
         }),
-        scroll({ filter: ({ parallax }) => parallax }),
     ],
+
+    events: [scroll({ filter: ({ parallax }) => parallax })],
 
     computed: {
         parallaxTargetFallback: ($props, $el) => $el,

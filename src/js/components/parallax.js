@@ -1,5 +1,6 @@
 import { isVisible, parent, query, scrollRange } from 'uikit-util';
-import { resize, scrollRangeResize, viewport } from '../api/observables';
+import { viewport } from '../api/events';
+import { resize, scrollRangeResize } from '../api/observables';
 import Parallax, { ease, toEasing } from '../mixin/parallax';
 import ScrollTimeline, { hasScrollTimeline } from '../mixin/scroll-timeline';
 
@@ -21,7 +22,9 @@ export default {
             end || ((viewport = (1 - viewport) * 100) && `${viewport}vh+${viewport}%`),
     },
 
-    observe: [viewport(), resize(), scrollRangeResize({ target: ({ target }) => target })],
+    observe: [resize(), scrollRangeResize({ target: ({ target }) => target })],
+
+    events: [viewport()],
 
     update: {
         read() {

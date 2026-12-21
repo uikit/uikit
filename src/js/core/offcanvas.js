@@ -11,8 +11,7 @@ import {
     unwrap,
     wrapAll,
 } from 'uikit-util';
-import { defineEvents, selfEvent } from '../api/events';
-import { swipe } from '../api/observables';
+import { defineEvents, selfEvent, swipe } from '../api/events';
 import Modal from '../mixin/modal';
 
 export default {
@@ -58,8 +57,6 @@ export default {
         },
     },
 
-    observe: swipe({ filter: ({ swiping }) => swiping }),
-
     update: {
         read() {
             if (this.isToggled() && !isVisible(this.$el)) {
@@ -71,6 +68,8 @@ export default {
     },
 
     events: [
+        swipe({ filter: ({ swiping }) => swiping }),
+
         {
             name: 'touchmove',
 

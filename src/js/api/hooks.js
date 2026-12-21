@@ -25,13 +25,14 @@ export function callConnected(instance) {
 
     instance._scope = createScope();
 
+    // Before events and observers, which may register watches
+    initWatches(instance);
     initEvents(instance);
     initUpdates(instance);
-    initWatches(instance);
     initObservers(instance);
 
     initPropsObserver(instance);
-    // After `initObservers()`, which may register computed targets
+    // After events and observers, which may register computed targets
     initComputedUpdates(instance);
 
     callHook(instance, 'connected');

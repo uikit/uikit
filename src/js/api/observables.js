@@ -1,25 +1,14 @@
 import {
     $$,
-    getEventPos,
     isFunction,
     isTag,
-    isTouch,
-    noop,
     observeIntersection,
     observeMutation,
     observeResize,
     observeViewportResize,
-    on,
-    once,
-    parent,
-    pointerCancel,
-    pointerDown,
-    pointerUp,
     removeAttr,
-    scrollParent,
     scrollParents,
     toNodes,
-    trigger,
 } from 'uikit-util';
 import { createScope } from '../mixin/internal/scope';
 import { callUpdate } from './update';
@@ -64,10 +53,6 @@ export function preloadMedia(el, preload = 4, videos = true) {
     }
 }
 
-export function viewport(options) {
-    return observe((target, handler) => observeViewportResize(handler), options, 'resize');
-}
-
 // Observes what affects the scroll range: the element, its scroll containers and the viewport
 export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}) {
     return observe(
@@ -98,51 +83,6 @@ export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}
     );
 }
 
-export function scroll(options) {
-    return observe(
-        (target, handler) => ({
-            disconnect: on(toScrollTargets(target), 'scroll', handler, { passive: true }),
-        }),
-        options,
-        'scroll',
-    );
-}
-
-export function swipe(options) {
-    return {
-        observe(target, handler) {
-            return {
-                observe: noop,
-                unobserve: noop,
-                disconnect: on(target, pointerDown, handler, { passive: true }),
-            };
-        },
-        handler(e) {
-            if (!isTouch(e)) {
-                return;
-            }
-
-            const pos = getEventPos(e);
-            const target = 'tagName' in e.target ? e.target : parent(e.target);
-            once(document, `${pointerUp} ${pointerCancel} scroll`, (e) => {
-                if (e.type !== pointerUp || !target) {
-                    return;
-                }
-
-                const { x, y } = getEventPos(e);
-
-                if ((x && Math.abs(pos.x - x) > 100) || (y && Math.abs(pos.y - y) > 100)) {
-                    setTimeout(() => {
-                        trigger(target, 'swipe');
-                        trigger(target, `swipe${swipeDirection(pos.x, pos.y, x, y)}`);
-                    });
-                }
-            });
-        },
-        ...options,
-    };
-}
-
 function observe(observe, options, emit) {
     return {
         observe,
@@ -151,22 +91,4 @@ function observe(observe, options, emit) {
         },
         ...options,
     };
-}
-
-function swipeDirection(x1, y1, x2, y2) {
-    return Math.abs(x1 - x2) >= Math.abs(y1 - y2)
-        ? x1 - x2 > 0
-            ? 'Left'
-            : 'Right'
-        : y1 - y2 > 0
-          ? 'Up'
-          : 'Down';
-}
-
-function toScrollTargets(elements) {
-    return toNodes(elements).map((node) => {
-        const { ownerDocument } = node;
-        const parent = scrollParent(node, true);
-        return parent === ownerDocument.scrollingElement ? ownerDocument : parent;
-    });
 }

@@ -13,7 +13,7 @@ import {
     queryAll,
     toggleClass,
 } from 'uikit-util';
-import { swipe } from '../api/observables';
+import { swipe } from '../api/events';
 import Connect from '../mixin/connect';
 import { maybeDefaultPreventClick } from '../mixin/event';
 import { getNavigationIndex, keyMap } from '../util/keys';
@@ -76,9 +76,9 @@ export default {
         this.$el.role = 'tablist';
     },
 
-    observe: swipe({ target: ({ connects }) => connects, filter: ({ swiping }) => swiping }),
-
     events: [
+        swipe({ el: ({ connects }) => connects, filter: ({ swiping }) => swiping }),
+
         {
             name: 'click keydown',
 

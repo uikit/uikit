@@ -13,7 +13,8 @@ import {
     scrollParents,
     toFloat,
 } from 'uikit-util';
-import { resize, viewport } from '../api/observables';
+import { viewport } from '../api/events';
+import { resize } from '../api/observables';
 import Media from '../mixin/media';
 
 export default {
@@ -28,10 +29,9 @@ export default {
     },
 
     // Detect offsetTop changes
-    observe: [
-        viewport({ filter: ({ expand }) => expand }),
-        resize({ target: ({ $el }) => scrollParents($el) }),
-    ],
+    observe: resize({ target: ({ $el }) => scrollParents($el) }),
+
+    events: [viewport({ filter: ({ expand }) => expand })],
 
     update: {
         read() {

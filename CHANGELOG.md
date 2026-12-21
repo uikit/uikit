@@ -63,6 +63,7 @@
 
 ### Fixed
 
+- Fix Switcher swipe and click handling on connect elements that were replaced or added after initialization
 - Fix items disappearing when dragging between Sortable lists with fade animations
 - Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly

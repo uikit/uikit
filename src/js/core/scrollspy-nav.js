@@ -11,7 +11,8 @@ import {
     toggleClass,
     trigger,
 } from 'uikit-util';
-import { intersection, scroll } from '../api/observables';
+import { scroll } from '../api/events';
+import { intersection } from '../api/observables';
 
 export default {
     props: {
@@ -47,7 +48,9 @@ export default {
         },
     },
 
-    observe: [intersection(), scroll()],
+    observe: intersection(),
+
+    events: [scroll()],
 
     update: [
         {

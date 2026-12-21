@@ -1,6 +1,5 @@
-import { hasOwn, includes, isArray, isFunction, isString, toNodes } from 'uikit-util';
-import { registerComputed } from './computed';
-import { registerWatch } from './watch';
+import { includes, isFunction, isString } from 'uikit-util';
+import { registerTargets } from './targets';
 
 export function initObservers(instance) {
     for (const [index, observer] of (instance.$options.observe || []).entries()) {
@@ -15,47 +14,19 @@ function registerObservable(instance, observable, key) {
         return;
     }
 
-    const isDynamic = isFunction(target);
-
-    if (isDynamic) {
-        // Persists across reconnects
-        if (!hasOwn(instance, key)) {
-            const getTargets = target;
-            registerComputed(instance, key, () => {
-                const targets = getTargets.call(instance, instance);
-                return isArray(targets) ? toNodes(targets) : targets;
-            });
-        }
-
-        target = instance[key];
-    }
-
     handler = isString(handler) ? instance[handler] : handler.bind(instance);
 
     if (isFunction(options)) {
         options = options.call(instance, instance);
     }
 
-    const observer = observe(target, handler, options, args);
-
-    if (isDynamic && isArray(target)) {
-        registerWatch(
-            instance,
-            { handler: updateTargets(observer, options), immediate: false },
-            key,
-        );
-    }
-
-    instance._scope.add(observer);
-}
-
-function updateTargets(observer, options) {
-    return (targets, prev) => {
+    let observer;
+    target = registerTargets(instance, target, key, (targets, prev) => {
         for (const target of prev) {
             if (!includes(targets, target)) {
                 if (observer.unobserve) {
                     observer.unobserve(target);
-                } else if (observer.observe) {
+                } else {
                     observer.disconnect();
                 }
             }
@@ -66,5 +37,9 @@ function updateTargets(observer, options) {
                 observer.observe(target, options);
             }
         }
-    };
+    });
+
+    observer = observe(target, handler, options, args);
+
+    instance._scope.add(observer);
 }

@@ -25,7 +25,8 @@ import {
     toggleClass,
     trigger,
 } from 'uikit-util';
-import { resize, scroll, viewport } from '../api/observables';
+import { scroll, viewport } from '../api/events';
+import { resize } from '../api/observables';
 import Class from '../mixin/class';
 import Media from '../mixin/media';
 import { awaitFrame, awaitTimeout } from '../util/await';
@@ -80,8 +81,6 @@ export default {
     },
 
     observe: [
-        viewport(),
-        scroll({ target: () => document.scrollingElement }),
         resize({
             target: ({ $el }) => [$el, getVisibleParent($el), document.scrollingElement],
             handler(entries) {
@@ -97,6 +96,9 @@ export default {
     ],
 
     events: [
+        viewport(),
+        scroll({ el: () => document.scrollingElement }),
+
         {
             name: 'load hashchange popstate',
 
