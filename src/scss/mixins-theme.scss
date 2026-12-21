@@ -2120,8 +2120,42 @@
 }
 @mixin hook-inverse-table-hover(){}
 @mixin hook-inverse-component-table(){
-    .uk-table-striped > tr:nth-of-type(even):last-child,
-    .uk-table-striped tbody tr:nth-of-type(even):last-child { border-bottom-color: $inverse-global-border; }
+
+    .uk-table th {
+        color: $inverse-table-header-cell-color;
+        @if(meta.mixin-exists(hook-inverse-table-header-cell)) {@include hook-inverse-table-header-cell();}
+    }
+
+    .uk-table caption {
+        color: $inverse-table-caption-color;
+        @if(meta.mixin-exists(hook-inverse-table-caption)) {@include hook-inverse-table-caption();}
+    }
+
+    .uk-table > tr.uk-active,
+    .uk-table tbody tr.uk-active {
+        background: $inverse-table-row-active-background;
+        @if(meta.mixin-exists(hook-inverse-table-row-active)) {@include hook-inverse-table-row-active();}
+    }
+
+    .uk-table-divider > tr:not(:first-child),
+    .uk-table-divider > :not(:first-child) > tr,
+    .uk-table-divider > :first-child > tr:not(:first-child) {
+        border-top-color: $inverse-table-divider-border;
+        @if(meta.mixin-exists(hook-inverse-table-divider)) {@include hook-inverse-table-divider();}
+    }
+
+    .uk-table-striped > tr:nth-of-type(odd),
+    .uk-table-striped tbody tr:nth-of-type(odd) {
+        background: $inverse-table-striped-row-background;
+        @if(meta.mixin-exists(hook-inverse-table-striped)) {@include hook-inverse-table-striped();}
+    }
+
+    .uk-table-hover > tr:hover,
+    .uk-table-hover tbody tr:hover {
+        background: $inverse-table-hover-row-background;
+        @if(meta.mixin-exists(hook-inverse-table-hover)) {@include hook-inverse-table-hover();}
+    }
+
 }
 @mixin hook-text-lead(){}
 @mixin hook-text-meta(){
@@ -2275,40 +2309,45 @@
 }
 @mixin hook-visibility-misc(){}
 @mixin hook-width-misc(){}
+@mixin hook-inverse-component-theme-table(){
+    .uk-table-striped > tr:nth-of-type(even):last-child,
+    .uk-table-striped tbody tr:nth-of-type(even):last-child { border-bottom-color: $inverse-global-border; }
+}
 @mixin hook-inverse() {
-    @include hook-inverse-component-accordion();
-    @include hook-inverse-component-article();
-    @include hook-inverse-component-badge();
     @include hook-inverse-component-base();
-    @include hook-inverse-component-breadcrumb();
+    @include hook-inverse-component-link();
+    @include hook-inverse-component-heading();
+    @include hook-inverse-component-divider();
+    @include hook-inverse-component-list();
+    @include hook-inverse-component-table();
+    @include hook-inverse-component-icon();
+    @include hook-inverse-component-form-range();
+    @include hook-inverse-component-form();
     @include hook-inverse-component-button();
     @include hook-inverse-component-card();
     @include hook-inverse-component-close();
-    @include hook-inverse-component-column();
-    @include hook-inverse-component-countdown();
-    @include hook-inverse-component-divider();
-    @include hook-inverse-component-dotnav();
-    @include hook-inverse-component-form-range();
-    @include hook-inverse-component-form();
-    @include hook-inverse-component-grid();
-    @include hook-inverse-component-heading();
-    @include hook-inverse-component-icon();
-    @include hook-inverse-component-iconnav();
-    @include hook-inverse-component-label();
-    @include hook-inverse-component-leader();
-    @include hook-inverse-component-link();
-    @include hook-inverse-component-list();
+    @include hook-inverse-component-totop();
     @include hook-inverse-component-marker();
+    @include hook-inverse-component-badge();
+    @include hook-inverse-component-label();
+    @include hook-inverse-component-article();
+    @include hook-inverse-component-search();
+    @include hook-inverse-component-accordion();
+    @include hook-inverse-component-leader();
+    @include hook-inverse-component-countdown();
+    @include hook-inverse-component-thumbnav();
+    @include hook-inverse-component-iconnav();
+    @include hook-inverse-component-grid();
     @include hook-inverse-component-nav();
     @include hook-inverse-component-navbar();
-    @include hook-inverse-component-pagination();
-    @include hook-inverse-component-search();
-    @include hook-inverse-component-slidenav();
     @include hook-inverse-component-subnav();
+    @include hook-inverse-component-breadcrumb();
+    @include hook-inverse-component-pagination();
     @include hook-inverse-component-tab();
-    @include hook-inverse-component-table();
+    @include hook-inverse-component-slidenav();
+    @include hook-inverse-component-dotnav();
     @include hook-inverse-component-text();
-    @include hook-inverse-component-thumbnav();
-    @include hook-inverse-component-totop();
+    @include hook-inverse-component-column();
     @include hook-inverse-component-utility();
+    @include hook-inverse-component-theme-table();
 }
