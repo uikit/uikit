@@ -6,7 +6,20 @@ const coreMixins = {};
 const themeMixins = {};
 const coreVariables = {};
 const themeVariables = {};
-const inverseComponentMixins = [];
+const inverseComponentMixins = new Set();
+
+/*
+ * LESS merges all `hook-inverse()` definitions in import order: core components first, then theme.
+ * Keep that order for the separate mixins the `hook-inverse()` mixin includes in SCSS.
+ */
+const componentOrder = [];
+for (const dir of ['components', 'theme']) {
+    for (const [, name] of (await read(`src/less/${dir}/_import.less`)).matchAll(
+        /@import "([\w-]+)\.less";/g,
+    )) {
+        componentOrder.push(inverseMixinName(dir, name));
+    }
+}
 
 await emptyDir('src/scss');
 
@@ -21,15 +34,16 @@ for (const file of (await glob('src/less/**/*.less'))
     if (filename === 'inverse') {
         source = source.replace(
             /\*\//,
-            `*/\n@mixin hook-inverse() {\n${inverseComponentMixins
+            `*/\n@mixin hook-inverse() {\n${componentOrder
+                .filter((mixin) => inverseComponentMixins.has(mixin))
                 .map((mixin) => `    @include ${mixin}();\n`)
                 .join('')}}`,
         );
     } else if (source.match(/hook-inverse(?!-)/)) {
-        source = source.replace(/hook-inverse(?!-)/, `hook-inverse-component-${filename}`);
-        if (!inverseComponentMixins.includes(`hook-inverse-component-${filename}`)) {
-            inverseComponentMixins.push(`hook-inverse-component-${filename}`);
-        }
+        /* theme files get their own mixin, so they don't overwrite the core one */
+        const mixin = inverseMixinName(file.includes('theme/') ? 'theme' : 'components', filename);
+        source = source.replace(/hook-inverse(?!-)/, mixin);
+        inverseComponentMixins.add(mixin);
     }
 
     /* get all the mixins and remove them from the file */
@@ -272,6 +286,10 @@ async function getVariablesFromFile(file, source) {
 
     // Remove variables from source
     return source.replace(/(\$[\w-]*)\s*:(.*);\r?\n/g, '');
+}
+
+function inverseMixinName(dir, name) {
+    return `hook-inverse-component-${dir === 'theme' ? 'theme-' : ''}${name}`;
 }
 
 async function emptyDir(dir) {

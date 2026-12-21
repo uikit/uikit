@@ -2,7 +2,7 @@
     "name": "uikit",
     "title": "UIkit",
     "description": "UIkit is a lightweight and modular front-end framework for developing fast and powerful web interfaces.",
-    "version": "3.25.33",
+    "version": "3.25.34",
     "main": "dist/js/uikit.js",
     "style": "dist/css/uikit.css",
     "sideEffects": [
@@ -42,7 +42,7 @@
         "eslint-config-prettier": "^10.1.9",
         "execa": "^10.2.1",
         "globals": "^17.15.0",
-        "inquirer": "^14.3.2",
+        "inquirer": "^16.0.0",
         "less": "^4.9.1",
         "minimist": "^1.2.8",
         "p-limit": "^7.3.3",

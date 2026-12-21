@@ -2,7 +2,6 @@ import {
     $,
     $$,
     attr,
-    children,
     css,
     dimensions,
     filter,
@@ -160,10 +159,14 @@ export default {
                 'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
             });
 
-            attr(content, { role: 'region', 'aria-labelledby': toggle.id });
             if (isTag(content, 'ul')) {
-                attr(children(content), 'role', 'presentation');
+                if (!content.hasAttribute('role')) {
+                    attr(content, 'role', 'list');
+                }
+            } else {
+                attr(content, 'role', 'region');
             }
+            attr(content, 'aria-labelledby', toggle.id);
         }
     },
 

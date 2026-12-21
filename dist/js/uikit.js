@@ -1,4 +1,4 @@
-/*! UIkit 3.25.33 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.34 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -3421,7 +3421,7 @@
       return Math.atan2(Math.abs(pos2.y - pos1.y), Math.abs(pos2.x - pos1.x)) * 180 / Math.PI;
     }
 
-    var VERSION = '3.25.33';
+    var VERSION = '3.25.34';
 
     function initWatches(instance) {
       instance._watches = [];
@@ -6836,10 +6836,14 @@
             "aria-expanded": active,
             "aria-disabled": !this.collapsible && activeItems.length < 2 && active
           });
-          attr(content, { role: "region", "aria-labelledby": toggle.id });
           if (isTag(content, "ul")) {
-            attr(children(content), "role", "presentation");
+            if (!content.hasAttribute("role")) {
+              attr(content, "role", "list");
+            }
+          } else {
+            attr(content, "role", "region");
           }
+          attr(content, "aria-labelledby", toggle.id);
         }
       },
       methods: {
@@ -10056,11 +10060,13 @@
               return;
             }
             const link = e.target.closest("a[href]");
-            const isButtonLike = isSameSiteAnchor(link) && (!link.hash || matches(this.target, link.hash));
-            if (this._preventClick || isButtonLike || link && !this.isToggled(this.target)) {
+            const sameSite = isSameSiteAnchor(link);
+            const isButtonLike = sameSite && (!link.hash || matches(this.target, link.hash));
+            const leavesPage = link && !sameSite;
+            if (this._preventClick || isButtonLike || leavesPage && !this.isToggled(this.target)) {
               e.preventDefault();
             }
-            if (!this._preventClick && includes(this.mode, "click") && (!link || isButtonLike || e.defaultPrevented)) {
+            if (!this._preventClick && includes(this.mode, "click") && (!leavesPage || e.defaultPrevented)) {
               this.toggle();
             }
           }

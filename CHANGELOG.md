@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.25.34 (December 21, 2026)
+
+### Fixed
+
+- Fix Nav sublists losing their list semantics
+- Fix Toggle component on same-page anchor links preventing navigation and `uk-scroll` on every other click
+- Fix Sass `mixed-decls` deprecation warning and inverse rule order differing from LESS in SCSS sources
+- Fix missing inverse styles of Table component in SCSS theme sources
+
 ## 3.25.33 (December 10, 2026)
 
 ### Fixed
