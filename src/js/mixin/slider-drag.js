@@ -1,5 +1,5 @@
 import { css, isRtl, pointerDown } from 'uikit-util';
-import { drag, touchAction, touchMoveEvent } from './internal/drag';
+import { drag, preventClick, touchAction, touchMoveEvent } from './internal/drag';
 
 export default {
     props: {
@@ -51,7 +51,13 @@ export default {
                 threshold: this._transitioner ? 0 : this.threshold,
                 inertia: 0,
                 move: (delta) => this.move(isRtl ? -delta : delta),
-                end: () => this.end(),
+                end: (started) => {
+                    // Tap interrupted a transition, `drag` only prevents clicks after a drag
+                    if (!started && this.dragging) {
+                        preventClick(this.list);
+                    }
+                    this.end();
+                },
             });
 
             if (!tracked) {

@@ -162,8 +162,7 @@ export function drag(
         off();
 
         if (started) {
-            // Prevent only the click following the drag
-            setTimeout(on(el, 'click', (e) => e.preventDefault(), pointerOptions));
+            preventClick(el);
         }
 
         if (started && inertia) {
@@ -203,4 +202,9 @@ function hasSelectableText(el) {
         css(el, 'userSelect') !== 'none' &&
         toArray(el.childNodes).some((el) => el.nodeType === 3 && el.textContent.trim())
     );
+}
+
+// Prevents only the click following a pointer release
+export function preventClick(el) {
+    setTimeout(on(el, 'click', (e) => e.preventDefault(), pointerOptions));
 }
