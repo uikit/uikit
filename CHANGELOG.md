@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Fix Nav sublists and list-based accordion panels losing their list semantics
+- Fix Nav sublists losing their list semantics
 - Fix Toggle component on same-page anchor links preventing navigation and `uk-scroll` on every other click
 - Fix Sass `mixed-decls` deprecation warning and inverse rule order differing from LESS in SCSS sources
 - Fix missing inverse styles of Table component in SCSS theme sources

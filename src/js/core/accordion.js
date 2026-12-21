@@ -159,7 +159,7 @@ export default {
                 'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
             });
 
-            if (isTag(content, 'ul', 'ol')) {
+            if (isTag(content, 'ul')) {
                 if (!content.hasAttribute('role')) {
                     attr(content, 'role', 'list');
                 }
