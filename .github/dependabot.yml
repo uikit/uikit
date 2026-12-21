@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Rollup 5 is adopted on feature/3.26
+      - dependency-name: rollup
+        update-types: ['version-update:semver-major']
     groups:
       dev-dependencies:
         patterns:
