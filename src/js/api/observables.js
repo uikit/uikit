@@ -21,6 +21,7 @@ import {
     toNodes,
     trigger,
 } from 'uikit-util';
+import { createScope } from '../mixin/internal/scope';
 import { callUpdate } from './update';
 
 export function resize(options) {
@@ -77,10 +78,7 @@ export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}
                 // Targets are updated with the computed values, e.g. if the element is moved
                 observe: (target, options) => observer.observe(target, options),
                 unobserve: (target) => observer.unobserve(target),
-                disconnect() {
-                    observer.disconnect();
-                    viewportObserver.disconnect();
-                },
+                disconnect: createScope().add(observer, viewportObserver).dispose,
             };
         },
         {

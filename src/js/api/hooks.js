@@ -6,6 +6,7 @@ import { initObservers } from './observer';
 import { initProps, initPropsObserver } from './props';
 import { callUpdate, initUpdates } from './update';
 import { initWatches } from './watch';
+import { createScope } from '../mixin/internal/scope';
 
 export function callHook(instance, hook) {
     LOG && log(instance, hook);
@@ -22,7 +23,7 @@ export function callConnected(instance) {
     callHook(instance, 'beforeConnect');
     instance._connected = true;
 
-    instance._disconnect = [];
+    instance._scope = createScope();
 
     initEvents(instance);
     initUpdates(instance);
@@ -44,8 +45,8 @@ export function callDisconnected(instance) {
 
     callHook(instance, 'beforeDisconnect');
 
-    instance._disconnect.forEach((off) => off());
-    instance._disconnect = null;
+    instance._scope.dispose();
+    instance._scope = null;
 
     callHook(instance, 'disconnected');
 

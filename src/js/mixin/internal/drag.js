@@ -10,6 +10,7 @@ import {
     selInput,
     toArray,
 } from 'uikit-util';
+import { createScope } from './scope';
 
 const pointerOptions = { passive: false, capture: true };
 
@@ -81,7 +82,7 @@ export function drag(
         });
     };
 
-    const offs = [
+    const scope = createScope().add(
         on(document, [pointerMove, pointerUp, pointerCancel], handlePointer, pointerOptions),
         // iOS ignores the `touch-action` of an element whose `transform` transitions,
         // e.g. the slider list, and would scroll the page instead
@@ -105,10 +106,10 @@ export function drag(
             },
             { passive: true, capture: true },
         ),
-    ];
+    );
 
     function off() {
-        offs.forEach((off) => off());
+        scope.dispose();
         css(el, 'userSelect', '');
     }
 

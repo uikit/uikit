@@ -46,7 +46,7 @@ function registerObservable(instance, observable, key) {
         );
     }
 
-    instance._disconnect.push(() => observer.disconnect());
+    instance._scope.add(observer);
 }
 
 function updateTargets(observer, options) {

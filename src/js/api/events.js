@@ -17,7 +17,7 @@ function registerEvent(instance, { name, el, handler, capture, passive, delegate
         return;
     }
 
-    instance._disconnect.push(
+    instance._scope.add(
         on(
             el ? el.call(instance, instance) : instance.$el,
             name,

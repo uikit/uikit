@@ -14,6 +14,7 @@ import {
     removeClass,
     toFloat,
 } from 'uikit-util';
+import { createScope } from './internal/scope';
 import { awaitAnimations, awaitFrame } from '../util/await';
 import { preventBackgroundScroll } from '../util/scroll';
 import Class from './class';
@@ -138,19 +139,14 @@ export default {
                     css(this.$el, 'zIndex', toFloat(css(this.$el, 'zIndex')) + active.length);
                 }
 
-                const handlers = [
+                const scope = createScope().add(
                     this.overlay && preventBackgroundFocus(this),
                     this.overlay && preventBackgroundScroll(this.$el),
                     this.bgClose && listenForBackgroundClose(this),
                     this.escClose && listenForEscClose(this),
-                ];
-
-                once(
-                    this.$el,
-                    'hidden',
-                    () => handlers.forEach((handler) => handler && handler()),
-                    { self: true },
                 );
+
+                once(this.$el, 'hidden', scope.dispose, { self: true });
 
                 addClass(document.documentElement, this.clsPage);
 

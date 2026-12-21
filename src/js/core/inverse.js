@@ -11,6 +11,7 @@ import {
     replaceClass,
     toNodes,
 } from 'uikit-util';
+import { createScope } from '../mixin/internal/scope';
 import { intersection, mutation } from '../api/observables';
 
 export default {
@@ -66,7 +67,9 @@ export default {
                     handler,
                 );
                 const transitionObserver = observeResize([], handler);
-                const listener = [
+                const scope = createScope().add(
+                    observer,
+                    transitionObserver,
                     on(document, 'scroll itemshown itemhidden', handler, {
                         passive: true,
                         capture: true,
@@ -79,16 +82,12 @@ export default {
                         handler();
                         return transitionObserver.unobserve(e.target);
                     }),
-                ];
+                );
 
                 return {
                     observe: observer.observe.bind(observer),
                     unobserve: observer.unobserve.bind(observer),
-                    disconnect() {
-                        observer.disconnect();
-                        transitionObserver.disconnect();
-                        listener.forEach((off) => off());
-                    },
+                    disconnect: scope.dispose,
                 };
             },
             handler() {

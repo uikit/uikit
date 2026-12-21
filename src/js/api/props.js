@@ -92,5 +92,5 @@ export function initPropsObserver(instance) {
         attributeFilter: filter,
     });
 
-    instance._disconnect.push(() => observer.disconnect());
+    instance._scope.add(observer);
 }

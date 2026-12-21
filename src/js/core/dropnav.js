@@ -24,6 +24,7 @@ import {
     selFocusable,
     toFloat,
 } from 'uikit-util';
+import { createScope } from '../mixin/internal/scope';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
 import { isTransition } from '../mixin/togglable';
@@ -428,10 +429,9 @@ function getFocusableElements(el) {
 
 // Prevents initial pointer events from opening dropdowns on page load (Safari/Firefox)
 function preventInitialPointerEnter(el) {
-    const off = () => handlers.forEach((handler) => handler());
-    const handlers = [
-        once(el.ownerDocument, pointerMove, (e) => el.contains(e.target) || off()),
+    const scope = createScope().add(
+        once(el.ownerDocument, pointerMove, (e) => el.contains(e.target) || scope.dispose()),
         on(el, `mouseenter ${pointerEnter}`, (e) => e.stopPropagation(), true),
-        on(el, `mouseleave ${pointerLeave}`, off, true),
-    ];
+        on(el, `mouseleave ${pointerLeave}`, () => scope.dispose(), true),
+    );
 }

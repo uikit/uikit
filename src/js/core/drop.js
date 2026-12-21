@@ -24,6 +24,7 @@ import {
     query,
     removeClass,
 } from 'uikit-util';
+import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
@@ -248,18 +249,16 @@ export default {
                 attr(this.targetEl, 'aria-expanded', true);
                 setAriaOwns(this);
 
-                const handlers = [
-                    listenForResize(this),
+                const scope = createScope().add(
+                    ...listenForResize(this),
                     listenForEscClose(this),
                     listenForFocusClose(this),
                     listenForBackgroundClose(this),
                     this.autoUpdate && listenForScroll(this),
                     this.closeOnScroll && listenForScrollClose(this),
-                ];
+                );
 
-                once(this.$el, 'hide', () => handlers.forEach((handler) => handler && handler()), {
-                    self: true,
-                });
+                once(this.$el, 'hide', scope.dispose, { self: true });
 
                 if (!this.bgScroll) {
                     once(this.$el, 'hidden', preventBackgroundScroll(this.$el), { self: true });
@@ -472,11 +471,10 @@ function setAriaOwns({ targetEl, $el }) {
 
 function listenForResize(drop) {
     const update = () => drop.$emit();
-    const off = [
+    return [
         observeViewportResize(update),
         observeResize(overflowParents(drop.$el).concat(drop.target), update),
     ];
-    return () => off.forEach((observer) => observer.disconnect());
 }
 
 function listenForScroll(drop, fn = () => drop.$emit()) {

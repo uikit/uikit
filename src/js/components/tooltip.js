@@ -16,6 +16,7 @@ import {
     pointerLeave,
     remove,
 } from 'uikit-util';
+import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import { parseOptions } from '../api/options';
 import Container from '../mixin/container';
@@ -107,7 +108,7 @@ export default {
                         ? `${flipPosition(dir)}-${align}`
                         : `${align}-${flipPosition(dir)}`;
 
-                const handlers = [
+                const scope = createScope().add(
                     onEscape(this.hide),
                     on(document, pointerDown, ({ target }) => {
                         if (!this.$el.contains(target)) {
@@ -117,10 +118,8 @@ export default {
                     on([document, ...overflowParents(this.$el)], 'scroll', update, {
                         passive: true,
                     }),
-                ];
-                once(this.tooltip, 'hide', () => handlers.forEach((handler) => handler()), {
-                    self: true,
-                });
+                );
+                once(this.tooltip, 'hide', scope.dispose, { self: true });
             });
 
             if (!(await this.toggleElement(this.tooltip, true))) {
