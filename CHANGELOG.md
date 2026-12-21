@@ -66,6 +66,7 @@
 - Fix Switcher swipe and click handling on connect elements that were replaced or added after initialization
 - Fix single swipe being handled multiple times by nested Switcher and Offcanvas components
 - Fix Offcanvas closing on swipes in a nested Switcher when `swiping` is disabled
+- Fix Height Placeholder resizing after replacing its target element
 - Fix items disappearing when dragging between Sortable lists with fade animations
 - Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly

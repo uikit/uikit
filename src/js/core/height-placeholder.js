@@ -15,7 +15,7 @@ export default {
         },
     },
 
-    observe: resize({ target: ({ target }) => target }),
+    observe: resize({ target: ({ target }) => [target] }),
 
     update: {
         read() {
