@@ -2,11 +2,7 @@ import { $ } from 'uikit-util';
 
 export default {
     props: {
-        container: Boolean,
-    },
-
-    data: {
-        container: true,
+        container: [Boolean, true],
     },
 
     computed: {

@@ -9,7 +9,7 @@ export default {
     extends: Dropnav,
 
     props: {
-        dropbarTransparentMode: Boolean,
+        dropbarTransparentMode: [Boolean, false],
     },
 
     data: {
@@ -19,7 +19,6 @@ export default {
         clsDrop: 'uk-navbar-dropdown',
         selNavItem:
             '.uk-navbar-nav > li > a,:where(a,button).uk-navbar-item,.uk-navbar-item :where(a,button),.uk-navbar-toggle',
-        dropbarTransparentMode: false,
     },
 
     computed: {

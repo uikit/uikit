@@ -15,19 +15,11 @@ import { intersection, scroll } from '../api/observables';
 
 export default {
     props: {
-        cls: String,
-        closest: Boolean,
-        scroll: Boolean,
-        target: String,
-        offset: Number,
-    },
-
-    data: {
-        cls: 'uk-active',
-        closest: false,
-        scroll: false,
-        target: 'a[href]:not([role="button"])',
-        offset: 0,
+        cls: [String, 'uk-active'],
+        closest: [Boolean, false],
+        scroll: [Boolean, false],
+        target: [String, 'a[href]:not([role="button"])'],
+        offset: [Number, 0],
     },
 
     computed: {

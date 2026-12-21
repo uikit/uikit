@@ -5,18 +5,14 @@ import { ease } from './parallax';
 // Scroll progress computed on scroll, for effects which cannot run on a scroll timeline
 export default {
     props: {
-        parallaxTarget: Boolean,
-        parallaxStart: String,
-        parallaxEnd: String,
-        parallaxEasing: Number,
+        parallaxTarget: [Boolean, false],
+        parallaxStart: [String, 0],
+        parallaxEnd: [String, 0],
+        parallaxEasing: [Number, 0],
     },
 
     data: {
         parallax: false,
-        parallaxTarget: false,
-        parallaxStart: 0,
-        parallaxEnd: 0,
-        parallaxEasing: 0,
     },
 
     observe: [

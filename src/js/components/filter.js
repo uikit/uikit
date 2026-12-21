@@ -27,13 +27,11 @@ export default {
     args: 'target',
 
     props: {
-        target: String,
-        selActive: Boolean,
+        target: [String, ''],
+        selActive: [Boolean, false],
     },
 
     data: {
-        target: '',
-        selActive: false,
         attrItem: 'uk-filter-control',
         cls: 'uk-active',
         duration: 250,

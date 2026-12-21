@@ -36,37 +36,15 @@ export default {
     functional: true,
 
     props: {
-        counter: Boolean,
-        preload: Number,
-        nav: Boolean,
-        slidenav: Boolean,
-        delayControls: Number,
-        videoAutoplay: Boolean,
-        template: String,
-    },
-
-    data: () => ({
-        counter: false,
-        preload: 1,
-        nav: false,
-        slidenav: true,
-        delayControls: 3000,
-        videoAutoplay: false,
-        items: [],
-        cls: 'uk-open',
-        clsPage: 'uk-lightbox-page',
-        clsFit: 'uk-lightbox-items-fit',
-        clsZoom: 'uk-lightbox-zoom',
-        attrItem: 'uk-lightbox-item',
-        selList: '.uk-lightbox-items',
-        selClose: '.uk-close-large',
-        selNav: '.uk-lightbox-thumbnav, .uk-lightbox-dotnav',
-        selCaption: '.uk-lightbox-caption',
-        selCounter: '.uk-lightbox-counter',
-        pauseOnHover: false,
-        velocity: 2,
-        Animations,
-        template: `<div class="uk-lightbox uk-overflow-hidden">
+        counter: [Boolean, false],
+        preload: [Number, 1],
+        nav: [Boolean, false],
+        slidenav: [Boolean, true],
+        delayControls: [Number, 3000],
+        videoAutoplay: [Boolean, false],
+        template: [
+            String,
+            `<div class="uk-lightbox uk-overflow-hidden">
                         <div class="uk-lightbox-items"></div>
                         <div class="uk-position-top-right uk-position-small uk-transition-fade" uk-inverse>
                             <button class="uk-lightbox-close uk-close-large" type="button" uk-close></button>
@@ -84,6 +62,24 @@ export default {
                         <div class="uk-lightbox-counter uk-text-large uk-position-top-left uk-position-small uk-transition-fade" uk-inverse></div>
                         <div class="uk-lightbox-caption uk-position-bottom uk-text-center uk-transition-slide-bottom uk-transition-opaque"></div>
                     </div>`,
+        ],
+    },
+
+    data: () => ({
+        items: [],
+        cls: 'uk-open',
+        clsPage: 'uk-lightbox-page',
+        clsFit: 'uk-lightbox-items-fit',
+        clsZoom: 'uk-lightbox-zoom',
+        attrItem: 'uk-lightbox-item',
+        selList: '.uk-lightbox-items',
+        selClose: '.uk-close-large',
+        selNav: '.uk-lightbox-thumbnav, .uk-lightbox-dotnav',
+        selCaption: '.uk-lightbox-caption',
+        selCounter: '.uk-lightbox-counter',
+        pauseOnHover: false,
+        velocity: 2,
+        Animations,
     }),
 
     created() {

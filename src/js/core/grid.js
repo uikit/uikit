@@ -22,22 +22,17 @@ export default {
     name: 'grid',
 
     props: {
-        masonry: Boolean,
-        parallax: String,
-        parallaxStart: String,
-        parallaxEnd: String,
-        parallaxJustify: Boolean,
+        masonry: [Boolean, false],
+        parallax: [String, 0],
+        parallaxStart: [String, 0],
+        parallaxEnd: [String, 0],
+        parallaxJustify: [Boolean, false],
     },
 
     data: {
         margin: '',
         firstRow: 'uk-first-row',
         clsStack: 'uk-grid-stack',
-        masonry: false,
-        parallax: 0,
-        parallaxStart: 0,
-        parallaxEnd: 0,
-        parallaxJustify: false,
     },
 
     connected() {

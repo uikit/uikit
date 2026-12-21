@@ -7,19 +7,11 @@ export default {
     mixins: [Parallax, ScrollTimeline],
 
     props: {
-        target: String,
-        viewport: Number, // Deprecated
-        easing: Number,
-        start: String,
-        end: String,
-    },
-
-    data: {
-        target: false,
-        viewport: 1,
-        easing: 1,
-        start: 0,
-        end: 0,
+        target: [String, false],
+        viewport: [Number, 1], // Deprecated
+        easing: [Number, 1],
+        start: [String, 0],
+        end: [String, 0],
     },
 
     computed: {

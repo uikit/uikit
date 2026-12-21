@@ -8,11 +8,10 @@ export default {
     mixins: [Slider],
 
     props: {
-        animation: String,
+        animation: [String, 'slide'],
     },
 
     data: {
-        animation: 'slide',
         clsActivated: 'uk-transition-active',
         Animations,
     },

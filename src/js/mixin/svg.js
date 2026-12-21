@@ -19,11 +19,7 @@ export default {
     props: {
         width: Number,
         height: Number,
-        ratio: Number,
-    },
-
-    data: {
-        ratio: 1,
+        ratio: [Number, 1],
     },
 
     connected() {

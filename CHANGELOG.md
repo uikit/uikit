@@ -25,6 +25,7 @@
 - Add `duration` option to control Notification transition duration
 - Add `bg-size` option to set the background image dimensions in Parallax component
 - Add `createAnimation()` for CSS classes and keyframes. `to()` keeps the destination inline, `from()` animates back to the underlying styles, and `play()` applies keyframes temporarily unless `hold` keeps the final frame until canceled or replaced. `running()` returns false once the animation finishes, even when the final frame is held
+- Add `[type, default]` pairs to declare a default together with its type in component `props`, e.g. `offset: [String, 0]`. Defaults in `data` still work and take precedence
 
 ### Changed
 

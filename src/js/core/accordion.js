@@ -33,27 +33,19 @@ export default {
     mixins: [Class, Connect],
 
     props: {
-        targets: String,
-        active: null,
-        collapsible: Boolean,
-        multiple: Boolean,
-        toggle: String,
-        content: String,
-        offset: Number,
-        switcherConnect: String,
+        targets: [String, '> *'],
+        active: [null, false],
+        collapsible: [Boolean, true],
+        multiple: [Boolean, false],
+        toggle: [String, '.uk-accordion-title'],
+        content: [String, '.uk-accordion-content'],
+        offset: [Number, 0],
+        switcherConnect: [String, ''],
     },
 
     data: {
-        targets: '> *',
-        active: false,
         animation: [true],
-        collapsible: true,
-        multiple: false,
         clsOpen: 'uk-open',
-        toggle: '.uk-accordion-title',
-        content: '.uk-accordion-content',
-        offset: 0,
-        switcherConnect: '',
     },
 
     computed: {

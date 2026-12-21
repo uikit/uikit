@@ -20,16 +20,13 @@ export default {
     args: 'mode',
 
     props: {
-        mode: String,
-        flip: Boolean,
-        overlay: Boolean,
-        swiping: Boolean,
+        mode: [String, 'slide'],
+        flip: [Boolean, false],
+        overlay: [Boolean, false],
+        swiping: [Boolean, true],
     },
 
     data: {
-        mode: 'slide',
-        flip: false,
-        overlay: false,
         clsPage: 'uk-offcanvas-page',
         clsContainer: 'uk-offcanvas-container',
         selPanel: '.uk-offcanvas-bar',
@@ -40,7 +37,6 @@ export default {
         clsOverlay: 'uk-offcanvas-overlay',
         selClose: '.uk-offcanvas-close',
         container: false,
-        swiping: true,
     },
 
     computed: {

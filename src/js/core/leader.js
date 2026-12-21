@@ -7,11 +7,10 @@ export default {
     mixins: [Class, Media],
 
     props: {
-        fill: String,
+        fill: [String, ''],
     },
 
     data: {
-        fill: '',
         clsWrapper: 'uk-leader-fill',
         clsHide: 'uk-leader-hide',
         attrFill: 'data-fill',

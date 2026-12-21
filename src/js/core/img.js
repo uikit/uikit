@@ -23,19 +23,11 @@ export default {
     args: 'dataSrc',
 
     props: {
-        dataSrc: String,
-        sources: String,
-        margin: String,
-        target: String,
-        loading: String,
-    },
-
-    data: {
-        dataSrc: '',
-        sources: false,
-        margin: '50%',
-        target: false,
-        loading: 'lazy',
+        dataSrc: [String, ''],
+        sources: [String, false],
+        margin: [String, '50%'],
+        target: [String, false],
+        loading: [String, 'lazy'],
     },
 
     connected() {

@@ -3,15 +3,9 @@ import { mutation, resize } from '../api/observables';
 
 export default {
     props: {
-        margin: String,
-        firstRow: Boolean,
-        firstColumn: Boolean,
-    },
-
-    data: {
-        margin: 'uk-margin-small-top',
-        firstRow: false,
-        firstColumn: 'uk-first-column',
+        margin: [String, 'uk-margin-small-top'],
+        firstRow: [Boolean, false],
+        firstColumn: [Boolean, 'uk-first-column'],
     },
 
     observe: [

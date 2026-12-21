@@ -26,19 +26,16 @@ export default {
     mixins: [Class, Slider, SliderReactive, SliderParallax, SliderPreload],
 
     props: {
-        center: Boolean,
-        sets: Boolean,
-        active: String,
+        center: [Boolean, false],
+        sets: [Boolean, false],
+        active: [String, 'all'],
     },
 
     data: {
-        center: false,
-        sets: false,
         attrItem: 'uk-slider-item',
         selList: '.uk-slider-items',
         selNav: '.uk-slider-nav',
         clsContainer: 'uk-slider-container',
-        active: 'all',
     },
 
     computed: {

@@ -26,22 +26,17 @@ export default {
     args: 'connect',
 
     props: {
-        toggle: String,
-        itemNav: String,
-        active: Number,
-        followFocus: Boolean,
-        swiping: Boolean,
+        toggle: [String, '> * > :first-child'],
+        itemNav: [String, false],
+        active: [Number, 0],
+        followFocus: [Boolean, false],
+        swiping: [Boolean, true],
     },
 
     data: {
         connect: '~.uk-switcher',
-        toggle: '> * > :first-child',
-        itemNav: false,
-        active: 0,
         attrItem: 'uk-switcher-item',
         selVertical: '.uk-nav',
-        followFocus: false,
-        swiping: true,
     },
 
     computed: {

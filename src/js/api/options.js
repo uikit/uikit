@@ -2,6 +2,7 @@ import {
     hasOwn,
     includes,
     isArray,
+    isEmpty,
     isFunction,
     isNumeric,
     isString,
@@ -34,23 +35,13 @@ strats.update = function (parentVal, childVal) {
     return concatStrat(parentVal, isFunction(childVal) ? { read: childVal } : childVal);
 };
 
-// property strategy
-strats.props = function (parentVal, childVal) {
-    if (isArray(childVal)) {
-        const value = {};
-        for (const key of childVal) {
-            value[key] = String;
-        }
-        childVal = value;
-    }
-
-    return strats.methods(parentVal, childVal);
-};
-
 // extend strategy
-strats.computed = strats.methods = function (parentVal, childVal) {
-    return childVal ? (parentVal ? { ...parentVal, ...childVal } : childVal) : parentVal;
-};
+strats.computed =
+    strats.methods =
+    strats.props =
+        function (parentVal, childVal) {
+            return childVal ? (parentVal ? { ...parentVal, ...childVal } : childVal) : parentVal;
+        };
 
 // data strategy
 strats.i18n = strats.data = function (parentVal, childVal, vm) {
@@ -99,9 +90,7 @@ function defaultStrat(parentVal, childVal) {
 export function mergeOptions(parent, child, vm) {
     const options = {};
 
-    if (isFunction(child)) {
-        child = child.options;
-    }
+    child = isFunction(child) ? child.options : normalizeProps(child);
 
     if (child.extends) {
         parent = mergeOptions(parent, child.extends, vm);
@@ -128,6 +117,35 @@ export function mergeOptions(parent, child, vm) {
     }
 
     return options;
+}
+
+/**
+ * Normalizes `props` to types: `['width']` declares `String` props, a `[type, default]` pair
+ * declares a default, which is shared by all instances. The definition's own `data` takes precedence.
+ */
+function normalizeProps(definition) {
+    const { props, data } = definition;
+
+    if (!props) {
+        return definition;
+    }
+
+    const types = {};
+    const defaults = {};
+    const entries = isArray(props) ? props.map((key) => [key, String]) : Object.entries(props);
+    for (const [key, prop] of entries) {
+        const [type, ...value] = isArray(prop) ? prop : [prop];
+        types[key] = type;
+        if (value.length) {
+            defaults[key] = value[0];
+        }
+    }
+
+    return {
+        ...definition,
+        props: types,
+        data: isEmpty(defaults) ? data : strats.data(defaults, data),
+    };
 }
 
 export function parseOptions(options, args = []) {

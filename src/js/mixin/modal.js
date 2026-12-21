@@ -30,19 +30,15 @@ export default {
     props: {
         selPanel: String,
         selClose: String,
-        escClose: Boolean,
-        bgClose: Boolean,
-        stack: Boolean,
-        role: String,
+        escClose: [Boolean, true],
+        bgClose: [Boolean, true],
+        stack: [Boolean, false],
+        role: [String, 'dialog'],
     },
 
     data: {
         cls: 'uk-open',
-        escClose: true,
-        bgClose: true,
         overlay: true,
-        stack: false,
-        role: 'dialog',
     },
 
     computed: {

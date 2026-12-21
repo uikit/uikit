@@ -18,9 +18,7 @@ const selDisabled = '.uk-disabled *, .uk-disabled, [disabled]';
 export default {
     install,
 
-    props: { toggle: String },
-
-    data: { toggle: 'a' },
+    props: { toggle: [String, 'a'] },
 
     computed: {
         toggles: ({ toggle }, $el) => $$(toggle, $el),

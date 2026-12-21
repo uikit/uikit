@@ -7,17 +7,10 @@ export default {
     mixins: [Class],
 
     props: {
-        date: String,
-        clsWrapper: String,
-        role: String,
-        reload: Boolean,
-    },
-
-    data: {
-        date: '',
-        clsWrapper: '.uk-countdown-%unit%',
-        role: 'timer',
-        reload: false,
+        date: [String, ''],
+        clsWrapper: [String, '.uk-countdown-%unit%'],
+        role: [String, 'timer'],
+        reload: [Boolean, false],
     },
 
     connected() {

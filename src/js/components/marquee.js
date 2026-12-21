@@ -18,22 +18,16 @@ export default {
     mixins: [Class],
 
     props: {
-        velocity: Number,
-        start: Number,
-        reverse: Boolean,
-        pause: Boolean,
-        pauseVelocity: Number,
-        draggable: Boolean,
+        velocity: [Number, 25],
+        start: [Number, 0],
+        reverse: [Boolean, false],
+        pause: [Boolean, false],
+        pauseVelocity: [Number, 10],
+        draggable: [Boolean, false],
     },
 
     data: {
-        velocity: 25,
-        start: 0,
-        reverse: false,
-        pause: false,
-        pauseVelocity: 10,
         selList: '.uk-marquee-items',
-        draggable: false,
         threshold: 10,
         inertia: 325,
     },

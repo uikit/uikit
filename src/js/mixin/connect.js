@@ -10,11 +10,10 @@ export default {
     mixins: [Togglable],
 
     props: {
-        connect: String,
+        connect: [String, ''],
     },
 
     data: {
-        connect: '',
         cls: 'uk-active',
     },
 

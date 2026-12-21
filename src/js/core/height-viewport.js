@@ -20,19 +20,11 @@ export default {
     mixins: [Media],
 
     props: {
-        expand: Boolean,
-        offsetTop: Boolean,
-        offsetBottom: Boolean,
-        min: Number,
-        property: String,
-    },
-
-    data: {
-        expand: false,
-        offsetTop: false,
-        offsetBottom: false,
-        min: 0,
-        property: 'min-height',
+        expand: [Boolean, false],
+        offsetTop: [Boolean, false],
+        offsetBottom: [Boolean, false],
+        min: [Number, 0],
+        property: [String, 'min-height'],
     },
 
     // check for offsetTop change

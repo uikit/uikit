@@ -8,11 +8,10 @@ export default {
     extends: Switcher,
 
     props: {
-        media: Boolean,
+        media: [Boolean, 960],
     },
 
     data: {
-        media: 960,
         attrItem: 'uk-tab-item',
         selVertical: '.uk-tab-left,.uk-tab-right',
     },

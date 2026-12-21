@@ -5,13 +5,8 @@ export { animating } from './internal/animate-utils';
 
 export default {
     props: {
-        duration: Number,
-        animation: Boolean,
-    },
-
-    data: {
-        duration: 150,
-        animation: 'slide',
+        duration: [Number, 150],
+        animation: [Boolean, 'slide'],
     },
 
     methods: {

@@ -3,11 +3,10 @@ import { drag, touchAction, touchMoveEvent } from './internal/drag';
 
 export default {
     props: {
-        draggable: Boolean,
+        draggable: [Boolean, true],
     },
 
     data: {
-        draggable: true,
         threshold: 10,
     },
 

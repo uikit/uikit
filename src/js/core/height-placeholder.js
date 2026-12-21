@@ -5,11 +5,7 @@ export default {
     args: 'target',
 
     props: {
-        target: String,
-    },
-
-    data: {
-        target: '',
+        target: [String, ''],
     },
 
     computed: {

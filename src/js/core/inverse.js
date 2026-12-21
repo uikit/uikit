@@ -16,13 +16,8 @@ import { intersection, mutation } from '../api/observables';
 
 export default {
     props: {
-        target: String,
-        selActive: String,
-    },
-
-    data: {
-        target: false,
-        selActive: false,
+        target: [String, false],
+        selActive: [String, false],
     },
 
     connected() {

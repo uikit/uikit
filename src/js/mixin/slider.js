@@ -24,23 +24,18 @@ export default {
     mixins: [SliderAutoplay, SliderDrag, SliderNav, I18n],
 
     props: {
-        clsActivated: String,
-        easing: String,
-        index: Number,
-        finite: Boolean,
-        velocity: Number,
+        clsActivated: [String, ''],
+        easing: [String, 'ease'],
+        index: [Number, 0],
+        finite: [Boolean, false],
+        velocity: [Number, 1],
     },
 
     data: () => ({
-        easing: 'ease',
-        finite: false,
-        velocity: 1,
-        index: 0,
         prevIndex: -1,
         stack: [],
         percent: 0,
         clsActive: 'uk-active',
-        clsActivated: '',
         clsEnter: 'uk-slide-enter',
         clsLeave: 'uk-slide-leave',
         clsSlideActive: 'uk-slide-active',

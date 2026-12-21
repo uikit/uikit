@@ -7,11 +7,7 @@ export default {
     args: 'target',
 
     props: {
-        target: Boolean,
-    },
-
-    data: {
-        target: false,
+        target: [Boolean, false],
     },
 
     computed: {
@@ -39,8 +35,7 @@ export default {
 
         const prop = isInput(target) ? 'value' : 'textContent';
         const prev = target[prop];
-        const value =
-            input.files?.[0]?.name ?? input.selectedOptions?.[0]?.label ?? input.value;
+        const value = input.files?.[0]?.name ?? input.selectedOptions?.[0]?.label ?? input.value;
 
         if (prev !== value) {
             target[prop] = value;

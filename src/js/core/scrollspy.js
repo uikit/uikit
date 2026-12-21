@@ -8,22 +8,13 @@ export default {
     args: 'cls',
 
     props: {
-        cls: String,
-        target: String,
-        hidden: Boolean,
-        margin: String,
-        repeat: Boolean,
-        delay: Number,
+        cls: [String, ''],
+        target: [String, false],
+        hidden: [Boolean, true],
+        margin: [String, '-1px'],
+        repeat: [Boolean, false],
+        delay: [Number, 0],
     },
-
-    data: () => ({
-        cls: '',
-        target: false,
-        hidden: true,
-        margin: '-1px',
-        repeat: false,
-        delay: 0,
-    }),
 
     computed: {
         elements: ({ target }, $el) => (target ? $$(target, $el) : [$el]),

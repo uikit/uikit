@@ -30,25 +30,17 @@ export default {
     args: 'autoplay',
 
     props: {
-        automute: Boolean,
-        autoplay: Boolean,
-        restart: Boolean,
-        inviewMargin: String,
-        inviewQueued: Number,
-        hoverTarget: Boolean,
-        hoverRewind: Number,
-        reducedMotionTime: Number,
+        automute: [Boolean, false],
+        autoplay: [Boolean, true],
+        restart: [Boolean, false],
+        inviewMargin: [String, '0px'],
+        inviewQueued: [Number, 0],
+        hoverTarget: [Boolean, false],
+        hoverRewind: [Number, 0],
+        reducedMotionTime: [Number, 0],
     },
 
     data: {
-        automute: false,
-        autoplay: true,
-        restart: false,
-        inviewMargin: '0px',
-        inviewQueued: 0,
-        hoverTarget: false,
-        hoverRewind: 0,
-        reducedMotionTime: 0,
         media: '(prefers-reduced-motion: reduce)',
     },
 

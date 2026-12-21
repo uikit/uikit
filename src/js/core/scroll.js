@@ -13,11 +13,7 @@ import {
 
 export default {
     props: {
-        offset: Number,
-    },
-
-    data: {
-        offset: 0,
+        offset: [Number, 0],
     },
 
     connected() {

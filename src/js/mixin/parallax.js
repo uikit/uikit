@@ -45,9 +45,7 @@ const { keys } = Object;
 export default {
     mixins: [Media],
 
-    props: { ...fillObject(keys(props), 'list'), bgSize: 'list' },
-
-    data: fillObject(keys(props), undefined),
+    props: { ...fillObject(keys(props), ['list', undefined]), bgSize: 'list' },
 
     computed: {
         props(properties, $el) {

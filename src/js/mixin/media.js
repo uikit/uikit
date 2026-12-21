@@ -11,11 +11,7 @@ import {
 
 export default {
     props: {
-        media: Boolean,
-    },
-
-    data: {
-        media: false,
+        media: [Boolean, false],
     },
 
     connected() {

@@ -12,11 +12,7 @@ export default {
         src: String,
         icon: String,
         attributes: 'list',
-        strokeAnimation: Boolean,
-    },
-
-    data: {
-        strokeAnimation: false,
+        strokeAnimation: [Boolean, false],
     },
 
     observe: [

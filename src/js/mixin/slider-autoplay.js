@@ -2,15 +2,9 @@ import { attr, isVisible, matches } from 'uikit-util';
 
 export default {
     props: {
-        autoplay: Boolean,
-        autoplayInterval: Number,
-        pauseOnHover: Boolean,
-    },
-
-    data: {
-        autoplay: false,
-        autoplayInterval: 7000,
-        pauseOnHover: true,
+        autoplay: [Boolean, false],
+        autoplayInterval: [Number, 7000],
+        pauseOnHover: [Boolean, true],
     },
 
     connected() {
@@ -49,16 +43,14 @@ export default {
             this.stopAutoplay();
 
             this.interval = setInterval(() => {
-                if (
-                    !(
-                        this.stack.length ||
-                        !isVisible(this.$el) ||
-                        (this.draggable &&
-                            matches(this.$el, ':focus-within') &&
-                            !matches(this.$el, ':focus')) ||
-                        (this.pauseOnHover && matches(this.$el, ':hover'))
-                    )
-                ) {
+                if (!(
+                    this.stack.length ||
+                    !isVisible(this.$el) ||
+                    (this.draggable &&
+                        matches(this.$el, ':focus-within') &&
+                        !matches(this.$el, ':focus')) ||
+                    (this.pauseOnHover && matches(this.$el, ':hover'))
+                )) {
                     this.show('next');
                 }
             }, this.autoplayInterval);

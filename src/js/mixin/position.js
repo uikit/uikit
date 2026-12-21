@@ -5,19 +5,11 @@ export { dirs } from './internal/position';
 
 export default {
     props: {
-        pos: String,
-        offset: Boolean,
-        flip: Boolean,
-        shift: Boolean,
-        inset: Boolean,
-    },
-
-    data: {
-        pos: `bottom-${isRtl ? 'right' : 'left'}`,
-        offset: false,
-        flip: true,
-        shift: true,
-        inset: false,
+        pos: [String, `bottom-${isRtl ? 'right' : 'left'}`],
+        offset: [Boolean, false],
+        flip: [Boolean, true],
+        shift: [Boolean, true],
+        inset: [Boolean, false],
     },
 
     connected() {

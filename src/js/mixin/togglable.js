@@ -24,21 +24,15 @@ export const toggleMotion = createAnimation();
 
 export default {
     props: {
-        cls: Boolean,
-        animation: 'list',
-        duration: Number,
-        velocity: Number,
-        origin: String,
-        transition: String,
+        cls: [Boolean, false],
+        animation: ['list', [false]],
+        duration: [Number, 200],
+        velocity: [Number, 0.2],
+        origin: [String, false],
+        transition: [String, 'ease'],
     },
 
     data: {
-        cls: false,
-        animation: [false],
-        duration: 200,
-        velocity: 0.2,
-        origin: false,
-        transition: 'ease',
         clsEnter: 'uk-togglable-enter',
         clsLeave: 'uk-togglable-leave',
     },

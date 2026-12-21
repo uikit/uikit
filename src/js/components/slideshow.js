@@ -10,15 +10,12 @@ export default {
     mixins: [Class, Slideshow, SliderReactive, SliderParallax, SliderPreload],
 
     props: {
-        ratio: String,
-        minHeight: String,
-        maxHeight: String,
+        ratio: [String, '16:9'],
+        minHeight: [String, undefined],
+        maxHeight: [String, undefined],
     },
 
     data: {
-        ratio: '16:9',
-        minHeight: undefined,
-        maxHeight: undefined,
         selList: '.uk-slideshow-items',
         attrItem: 'uk-slideshow-item',
         selNav: '.uk-slideshow-nav',
@@ -28,12 +25,12 @@ export default {
     watch: {
         list(list) {
             css(list, {
-                aspectRatio: this.ratio && this.ratio !== 'false' ? this.ratio.replace(':', '/') : '',
+                aspectRatio:
+                    this.ratio && this.ratio !== 'false' ? this.ratio.replace(':', '/') : '',
                 minHeight: this.minHeight,
                 maxHeight: this.maxHeight,
                 width: '100%',
             });
         },
     },
-
 };

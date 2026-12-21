@@ -1,10 +1,6 @@
 export default {
     props: {
-        i18n: Object,
-    },
-
-    data: {
-        i18n: null,
+        i18n: [Object, null],
     },
 
     methods: {

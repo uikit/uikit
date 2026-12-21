@@ -6,13 +6,8 @@ export default {
     args: 'target',
 
     props: {
-        target: String,
-        row: Boolean,
-    },
-
-    data: {
-        target: '> *',
-        row: true,
+        target: [String, '> *'],
+        row: [Boolean, true],
     },
 
     computed: {

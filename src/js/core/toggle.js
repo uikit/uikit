@@ -27,17 +27,10 @@ export default {
     args: 'target',
 
     props: {
-        href: String,
-        target: null,
-        mode: 'list',
-        queued: Boolean,
-    },
-
-    data: {
-        href: false,
-        target: false,
-        mode: 'click',
-        queued: true,
+        href: [String, false],
+        target: [null, false],
+        mode: ['list', 'click'],
+        queued: [Boolean, true],
     },
 
     computed: {
