@@ -1,15 +1,4 @@
-import {
-    $,
-    $$,
-    assign,
-    findIndex,
-    isElement,
-    isTag,
-    matches,
-    on,
-    parents,
-    uniqueBy,
-} from 'uikit-util';
+import { $, $$, findIndex, isElement, isTag, matches, on, parents, uniqueBy } from 'uikit-util';
 import { parseOptions } from '../api/options';
 import LightboxPanel from './lightbox-panel';
 
@@ -88,7 +77,7 @@ function install(UIkit, Lightbox) {
         UIkit.component('lightboxPanel', LightboxPanel);
     }
 
-    assign(Lightbox.props, UIkit.component('lightboxPanel').options.props);
+    Lightbox.props = { ...Lightbox.props, ...UIkit.component('lightboxPanel').options.props };
 }
 
 function ensureThumb(toggles, items) {
