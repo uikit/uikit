@@ -2,13 +2,13 @@ import alias from '@rollup/plugin-alias';
 import cssnano from 'cssnano';
 import less from 'less';
 import minimist from 'minimist';
+import { minify as oxcMinify } from 'oxc-minify';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { styleText } from 'node:util';
 import pLimit from 'p-limit';
 import postcss from 'postcss';
 import { rollup, watch as rollupWatch } from 'rollup';
-import { default as esbuild, minify as esbuildMinify } from 'rollup-plugin-esbuild';
 import { optimize } from 'svgo';
 
 const limit = pLimit(Number(process.env.cpus || 2));
@@ -100,13 +100,6 @@ export async function compile(
 
             svgPlugin(),
 
-            esbuild({
-                target: 'safari15.4',
-                sourceMap: !!debug,
-                minify: false,
-                supported: { destructuring: true },
-            }),
-
             !debug && {
                 name: 'trim-whitespace',
                 transform(source) {
@@ -139,9 +132,9 @@ export async function compile(
             plugins: [
                 debug
                     ? undefined
-                    : esbuildMinify({
-                          target: 'safari15.4',
-                          supported: { destructuring: true },
+                    : minifyPlugin({
+                          compress: { target: 'safari15.4' },
+                          codegen: { legalComments: 'inline' },
                       }),
             ],
         });
@@ -194,6 +187,22 @@ export async function icons(...src) {
     }
 
     return JSON.stringify(sorted, null, '    ');
+}
+
+function minifyPlugin(options) {
+    return {
+        name: 'oxc-minify',
+
+        async renderChunk(code, { fileName }, { sourcemap }) {
+            const result = await oxcMinify(fileName, code, { ...options, sourcemap: !!sourcemap });
+
+            for (const { message } of result.errors) {
+                this.error(message);
+            }
+
+            return { code: result.code, map: result.map ?? null };
+        },
+    };
 }
 
 function ucfirst(str) {

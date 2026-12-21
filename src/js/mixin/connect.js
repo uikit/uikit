@@ -1,5 +1,5 @@
 import { attr, children, data, hasClass, isTag, queryAll, toArray } from 'uikit-util';
-import App from '../api';
+import App from '../api/index';
 import { generateId } from '../api/instance';
 import { lazyload } from '../api/observables';
 import Togglable from './togglable';
