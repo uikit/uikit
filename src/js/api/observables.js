@@ -16,6 +16,7 @@ import {
     pointerUp,
     removeAttr,
     scrollParent,
+    scrollParents,
     toNodes,
     trigger,
 } from 'uikit-util';
@@ -65,6 +66,39 @@ function loadLazyElements(el, preload) {
 
 export function viewport(options) {
     return observe((target, handler) => observeViewportResize(handler), options, 'resize');
+}
+
+// Size changes of the scrolled over element, its scroll containers or the viewport, which change its scroll range
+export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}) {
+    return observe(
+        (targets, handler, options) => {
+            const observer = observeResize(targets, handler, options);
+            const viewportObserver = observeViewportResize(handler);
+            return {
+                // Targets are updated with the computed values, e.g. if the element is moved
+                observe: (target, options) => observer.observe(target, options),
+                unobserve: (target) => observer.unobserve(target),
+                disconnect() {
+                    observer.disconnect();
+                    viewportObserver.disconnect();
+                },
+            };
+        },
+        {
+            target(instance) {
+                const targets = toNodes(target(instance));
+                return [
+                    ...targets,
+                    // Not yet scrollable containers too, their content may grow
+                    ...targets.flatMap((el) => scrollParents(el)),
+                    document.body,
+                ];
+            },
+            options: { box: 'border-box' },
+            ...options,
+        },
+        'scrollRange',
+    );
 }
 
 export function scroll(options) {
