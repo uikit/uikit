@@ -74,6 +74,7 @@
 - Fix Notification triggering the `close` event twice when closed during its open transition or while already closing
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
+- Fix dropbar closing while hovered after clicking another nav item in Navbar and Dropnav components
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components

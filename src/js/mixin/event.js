@@ -2,6 +2,9 @@ import { pointerCancel, pointerDown, pointerUp } from '../util/env';
 import { on, once } from '../util/event';
 import { keyMap } from '../util/keys';
 
+// Matches keyboard focus on or inside an element, unlike `:focus-within`
+export const selFocusVisible = ':focus-visible,:has(:focus-visible)';
+
 export function maybeDefaultPreventClick(e) {
     if (
         (e.type === 'keydown' && e.keyCode === keyMap.SPACE) ||

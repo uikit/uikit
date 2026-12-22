@@ -29,7 +29,12 @@ import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
-import { maybeDefaultPreventClick, onEscape, onOutsidePointer } from '../mixin/event';
+import {
+    maybeDefaultPreventClick,
+    onEscape,
+    onOutsidePointer,
+    selFocusVisible,
+} from '../mixin/event';
 import Position, { dirs, storeScrollPosition } from '../mixin/position';
 import Togglable from '../mixin/togglable';
 import { preventBackgroundScroll } from '../util/scroll';
@@ -164,7 +169,7 @@ export default {
             filter: ({ mode }) => includes(mode, 'hover'),
 
             handler(e) {
-                if (!isTouch(e) && e.relatedTarget && !matches(this.$el, ':focus-within')) {
+                if (!isTouch(e) && e.relatedTarget && !matches(this.$el, selFocusVisible)) {
                     this.hide();
                 }
             },
@@ -188,7 +193,8 @@ export default {
 
             togglehide(e) {
                 e.preventDefault();
-                if (!matches(this.$el, ':focus-within,:hover')) {
+                // Ignore the focus of a clicked link or button
+                if (!matches(this.$el, `${selFocusVisible},:hover`)) {
                     this.hide();
                 }
             },

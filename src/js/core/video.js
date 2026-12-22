@@ -12,6 +12,7 @@ import {
     selFocusable,
 } from 'uikit-util';
 import { intersection } from '../api/observables';
+import { selFocusVisible } from '../mixin/event';
 import Media from '../mixin/media';
 import ScrollProgress from '../mixin/scroll-progress';
 import { isPlaying, mute, pause } from './internal/player';
@@ -138,7 +139,7 @@ export default {
                     e.type === 'focusout'
                         ? this.hoverTarget.contains(e.relatedTarget) ||
                           matches(this.hoverTarget, ':hover')
-                        : matches(this.hoverTarget, ':focus-visible, :has(:focus-visible)')
+                        : matches(this.hoverTarget, selFocusVisible)
                 ) {
                     return;
                 }

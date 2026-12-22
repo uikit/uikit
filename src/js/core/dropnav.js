@@ -295,7 +295,9 @@ export default {
                     this.isDropbarDrop(active.$el) &&
                     includes(active.mode, 'hover') &&
                     active.isDelayedHide &&
-                    !this.items.some((el) => active.targetEl !== el && matches(el, ':focus'))
+                    !this.items.some(
+                        (el) => active.targetEl !== el && matches(el, ':focus-visible'),
+                    )
                 ) {
                     e.preventDefault();
                 }
