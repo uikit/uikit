@@ -14,6 +14,7 @@ import {
     removeClass,
     toFloat,
 } from 'uikit-util';
+import { defineEvents, selfEvent } from '../api/events';
 import { createScope } from './internal/scope';
 import { awaitAnimations, awaitFrame } from '../util/await';
 import { preventBackgroundScroll } from '../util/scroll';
@@ -87,12 +88,8 @@ export default {
             },
         },
 
-        {
-            name: 'toggle',
-
-            self: true,
-
-            handler(e, toggle) {
+        ...defineEvents(selfEvent, {
+            toggle(e, toggle) {
                 if (e.defaultPrevented) {
                     return;
                 }
@@ -104,14 +101,8 @@ export default {
                     this.toggle();
                 }
             },
-        },
 
-        {
-            name: 'beforeshow',
-
-            self: true,
-
-            handler(e) {
+            beforeshow(e) {
                 if (includes(active, this)) {
                     return false;
                 }
@@ -123,14 +114,8 @@ export default {
                     active.push(this);
                 }
             },
-        },
 
-        {
-            name: 'show',
-
-            self: true,
-
-            handler() {
+            show() {
                 if (this.stack) {
                     css(this.$el, 'zIndex', toFloat(css(this.$el, 'zIndex')) + active.length);
                 }
@@ -148,14 +133,8 @@ export default {
 
                 setAriaExpanded(this.target, true);
             },
-        },
 
-        {
-            name: 'shown',
-
-            self: true,
-
-            handler() {
+            shown() {
                 if (!isFocusable(this.$el)) {
                     this.$el.tabIndex = -1;
                 }
@@ -164,14 +143,8 @@ export default {
                     this.$el.focus();
                 }
             },
-        },
 
-        {
-            name: 'hidden',
-
-            self: true,
-
-            handler() {
+            hidden() {
                 if (includes(active, this)) {
                     active.splice(active.indexOf(this), 1);
                 }
@@ -193,7 +166,7 @@ export default {
 
                 this.target = null;
             },
-        },
+        }),
     ],
 
     methods: {

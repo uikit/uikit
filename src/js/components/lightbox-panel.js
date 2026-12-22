@@ -20,6 +20,7 @@ import {
     trigger,
     wrapAll,
 } from 'uikit-util';
+import { defineEvents, selfEvent } from '../api/events';
 import { wrapInPicture } from '../core/img';
 import Modal from '../mixin/modal';
 import Slideshow from '../mixin/slideshow';
@@ -164,38 +165,22 @@ export default {
             },
         },
 
-        {
-            name: 'shown',
-
-            self: true,
-
-            handler() {
+        ...defineEvents(selfEvent, {
+            shown() {
                 this.showControls();
             },
-        },
 
-        {
-            name: 'hide',
-
-            self: true,
-
-            handler() {
+            hide() {
                 this.hideControls();
 
                 removeClass(this.slides, this.clsActive);
                 this._stop();
             },
-        },
 
-        {
-            name: 'hidden',
-
-            self: true,
-
-            handler() {
+            hidden() {
                 this.$destroy(true);
             },
-        },
+        }),
 
         {
             name: 'keyup',

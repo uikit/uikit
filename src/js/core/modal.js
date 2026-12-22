@@ -11,6 +11,7 @@ import {
     on,
     removeClass,
 } from 'uikit-util';
+import { defineEvents, selfEvent } from '../api/events';
 import Modal from '../mixin/modal';
 
 export default {
@@ -37,30 +38,20 @@ export default {
             },
         },
 
-        {
-            name: 'show',
-
-            self: true,
-
-            handler() {
+        ...defineEvents(selfEvent, {
+            show() {
                 if (hasClass(this.panel, 'uk-margin-auto-vertical')) {
                     addClass(this.$el, 'uk-flex');
                 } else {
                     css(this.$el, 'display', 'block');
                 }
             },
-        },
 
-        {
-            name: 'hidden',
-
-            self: true,
-
-            handler() {
+            hidden() {
                 css(this.$el, 'display', '');
                 removeClass(this.$el, 'uk-flex');
             },
-        },
+        }),
     ],
 };
 

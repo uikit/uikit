@@ -24,6 +24,7 @@ import {
     selFocusable,
     toFloat,
 } from 'uikit-util';
+import { defineEvents } from '../api/events';
 import { createScope } from '../mixin/internal/scope';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
@@ -32,6 +33,11 @@ import { keyMap } from '../util/keys';
 import { active } from './drop';
 
 const clipTransition = createAnimation();
+
+const dropbarEvent = {
+    el: ({ dropContainer }) => dropContainer,
+    filter: ({ dropbar }) => dropbar,
+};
 
 export default {
     mixins: [Class, Container],
@@ -240,14 +246,8 @@ export default {
             },
         },
 
-        {
-            name: 'beforeshow',
-
-            el: ({ dropContainer }) => dropContainer,
-
-            filter: ({ dropbar }) => dropbar,
-
-            handler({ target }) {
+        ...defineEvents(dropbarEvent, {
+            beforeshow({ target }) {
                 if (!this.isDropbarDrop(target)) {
                     return;
                 }
@@ -258,16 +258,8 @@ export default {
 
                 addClass(target, `${this.clsDrop}-dropbar`);
             },
-        },
 
-        {
-            name: 'show',
-
-            el: ({ dropContainer }) => dropContainer,
-
-            filter: ({ dropbar }) => dropbar,
-
-            handler({ target }) {
+            show({ target }) {
                 if (!this.isDropbarDrop(target)) {
                     return;
                 }
@@ -293,16 +285,8 @@ export default {
                 this._observer = observeResize([drop.$el, ...drop.target], adjustHeight);
                 adjustHeight();
             },
-        },
 
-        {
-            name: 'beforehide',
-
-            el: ({ dropContainer }) => dropContainer,
-
-            filter: ({ dropbar }) => dropbar,
-
-            handler(e) {
+            beforehide(e) {
                 const active = this.getActive();
 
                 if (
@@ -316,16 +300,8 @@ export default {
                     e.preventDefault();
                 }
             },
-        },
 
-        {
-            name: 'hide',
-
-            el: ({ dropContainer }) => dropContainer,
-
-            filter: ({ dropbar }) => dropbar,
-
-            handler({ target }) {
+            hide({ target }) {
                 if (!this.isDropbarDrop(target)) {
                     return;
                 }
@@ -339,7 +315,7 @@ export default {
                     this.transitionTo(0);
                 }
             },
-        },
+        }),
     ],
 
     methods: {

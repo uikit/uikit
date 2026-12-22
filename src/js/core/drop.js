@@ -24,6 +24,7 @@ import {
     query,
     removeClass,
 } from 'uikit-util';
+import { defineEvents, selfEvent } from '../api/events';
 import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import Class from '../mixin/class';
@@ -146,46 +147,6 @@ export default {
         },
 
         {
-            name: 'toggle',
-
-            self: true,
-
-            handler(e, toggle) {
-                e.preventDefault();
-
-                if (this.isToggled()) {
-                    this.hide(false);
-                } else {
-                    this.show(toggle?.$el, false);
-                }
-            },
-        },
-
-        {
-            name: 'toggleshow',
-
-            self: true,
-
-            handler(e, toggle) {
-                e.preventDefault();
-                this.show(toggle?.$el);
-            },
-        },
-
-        {
-            name: 'togglehide',
-
-            self: true,
-
-            handler(e) {
-                e.preventDefault();
-                if (!matches(this.$el, ':focus-within,:hover')) {
-                    this.hide();
-                }
-            },
-        },
-
-        {
             name: `${pointerEnter} focusin`,
 
             filter: ({ mode }) => includes(mode, 'hover'),
@@ -209,25 +170,37 @@ export default {
             },
         },
 
-        {
-            name: 'toggled',
+        ...defineEvents(selfEvent, {
+            toggle(e, toggle) {
+                e.preventDefault();
 
-            self: true,
+                if (this.isToggled()) {
+                    this.hide(false);
+                } else {
+                    this.show(toggle?.$el, false);
+                }
+            },
 
-            handler(e, toggled) {
+            toggleshow(e, toggle) {
+                e.preventDefault();
+                this.show(toggle?.$el);
+            },
+
+            togglehide(e) {
+                e.preventDefault();
+                if (!matches(this.$el, ':focus-within,:hover')) {
+                    this.hide();
+                }
+            },
+
+            toggled(e, toggled) {
                 if (toggled) {
                     this.clearTimers();
                     this.position();
                 }
             },
-        },
 
-        {
-            name: 'show',
-
-            self: true,
-
-            handler() {
+            show() {
                 active = this;
 
                 this.tracker.init();
@@ -249,17 +222,11 @@ export default {
                     once(this.$el, 'hidden', preventBackgroundScroll(this.$el), { self: true });
                 }
             },
-        },
 
-        {
-            name: 'beforehide',
-
-            self: true,
-
-            handler() {
+            beforehide() {
                 this.clearTimers();
             },
-        },
+        }),
 
         {
             name: 'hide',

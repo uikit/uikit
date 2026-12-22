@@ -11,6 +11,7 @@ import {
     unwrap,
     wrapAll,
 } from 'uikit-util';
+import { defineEvents, selfEvent } from '../api/events';
 import { swipe } from '../api/observables';
 import Modal from '../mixin/modal';
 
@@ -83,12 +84,8 @@ export default {
             },
         },
 
-        {
-            name: 'show',
-
-            self: true,
-
-            handler() {
+        ...defineEvents(selfEvent, {
+            show() {
                 if (this.mode === 'reveal' && !hasClass(parent(this.panel), this.clsMode)) {
                     addClass(wrapAll(this.panel, '<div>'), this.clsMode);
                 }
@@ -112,25 +109,13 @@ export default {
 
                 this.clsContainerAnimation && suppressUserScale();
             },
-        },
 
-        {
-            name: 'hide',
-
-            self: true,
-
-            handler() {
+            hide() {
                 removeClass(document.body, this.clsContainerAnimation);
                 css(document.body, 'touchAction', '');
             },
-        },
 
-        {
-            name: 'hidden',
-
-            self: true,
-
-            handler() {
+            hidden() {
                 this.clsContainerAnimation && resumeUserScale();
 
                 if (this.mode === 'reveal' && hasClass(parent(this.panel), this.clsMode)) {
@@ -143,7 +128,7 @@ export default {
                 css(this.panel, 'maxWidth', '');
                 removeClass(document.body, this.clsContainer, this.clsFlip);
             },
-        },
+        }),
 
         {
             name: 'swipeLeft swipeRight',
