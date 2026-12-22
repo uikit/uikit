@@ -288,7 +288,7 @@ export default {
                 append(this.container, this.$el);
             }
 
-            // Mark enter early so isToggled() detects show when using delayShow
+            // Lets isToggled() detect the show during delayShow
             addClass(this.$el, this.clsEnter);
 
             this.showTimer = setTimeout(
@@ -299,7 +299,7 @@ export default {
 
         hide(delay = true, animate = true) {
             const hide = () => {
-                // Ensure enter class is removed if show is canceled early
+                // Show may be canceled during its delay
                 removeClass(this.$el, this.clsEnter);
                 this.toggleElement(this.$el, false, this.animateOut && animate);
             };
@@ -338,7 +338,7 @@ export default {
             removeClass(this.$el, 'uk-drop-stack');
             css(this.$el, this._style);
 
-            // Ensure none positioned element does not generate scrollbars
+            // Prevent the unpositioned element from causing scrollbars
             this.$el.hidden = true;
 
             const viewportOffset = this.getViewportOffset(this.$el);
@@ -378,7 +378,7 @@ export default {
                 const targetOffset = offset(this.target[main]);
                 const elOffset = offset(this.$el);
 
-                // Fill the space between the target edge and the area on the side the drop landed
+                // Fill the space between target and area on the side the drop landed
                 const size =
                     targetOffset[start] > elOffset[start]
                         ? targetOffset[this.inset ? end : start] - area[start]
@@ -445,7 +445,7 @@ function listenForScrollClose(drop) {
 
 function listenForFocusClose(drop) {
     return on(document, 'focusin', ({ target }) => {
-        // pointer presses are handled by `listenForBackgroundClose`
+        // Pointer presses are handled by `listenForBackgroundClose`
         if (
             matches(target, ':focus-visible') &&
             !drop.$el.contains(target) &&

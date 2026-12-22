@@ -2,7 +2,7 @@ import { css, getEventPos, matches, on, once, resetProps, scrollParents, width }
 
 let scrollLocks = 0;
 export function preventBackgroundScroll(el) {
-    // 'overscroll-behavior: contain' only works consistently if el overflows (Safari)
+    // `overscroll-behavior: contain` only works if el overflows (Safari)
     const off = on(
         el,
         'touchstart',

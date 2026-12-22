@@ -23,7 +23,7 @@ export default {
     watch: {
         elements(elements) {
             if (this.hidden) {
-                // use `opacity:0` instead of `visibility:hidden` to make content focusable with keyboard
+                // Unlike `visibility:hidden`, `opacity:0` keeps content focusable
                 css(filter(elements, `:not(.${clsInView})`), 'opacity', 0);
             }
         },

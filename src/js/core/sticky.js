@@ -183,7 +183,7 @@ export default {
                 const overflow = this.overflowFlip ? 0 : Math.max(0, elementBox - viewport);
                 const topOffset =
                     getOffset(referenceElement).top -
-                    // Offset possible slide animations while hiding.
+                    // Ignore slide animations while hiding
                     new DOMMatrix(css(referenceElement, 'transform')).m42 -
                     toPx(
                         css(referenceElement, 'translate').split(' ')[1],
@@ -357,8 +357,7 @@ export default {
                         this.hide();
                     }
                 } else if (this.isFixed) {
-                    // Back in range while leaving, reverse the leave animation
-                    // Ignore non-scroll updates, e.g. a resizing navbar
+                    // Back in range while leaving. Ignore updates like a resizing navbar.
                     if (isScrollUpdate && isLeaving(this)) {
                         slide(this, true, position);
                     }

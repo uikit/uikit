@@ -8,7 +8,7 @@ export default {
     },
 
     methods: {
-        // Entries of `[element, { range, keyframes, style, easing }]`, cancels animations of omitted elements
+        // Entries: `[element, { range, keyframes, style, easing }]`, omitted elements are canceled
         animateOnScroll(entries = []) {
             const prev = this.animations;
             this.animations = new Map();
@@ -24,7 +24,7 @@ export default {
             prev?.forEach(({ cancel }) => cancel());
         },
 
-        // Runs `fn` with the element's animation detached, e.g. to read its computed styles
+        // Runs `fn` without the element's animation, e.g. to read its computed styles
         withoutAnimation(el, fn) {
             const effect = this.animations?.get(el)?.animation.effect;
             if (!effect) {
@@ -67,7 +67,7 @@ function updateAnimation(el, prev, { range, keyframes, style, easing = 'linear' 
         }
 
         animation = el.animate(keyframes, { timeline, fill: 'both', easing, rangeStart, rangeEnd });
-        // Reset synchronously on cancellation, before a replacement applies its styles.
+        // Reset synchronously, before a replacement applies its styles
         const reset = () => {
             if (style) {
                 resetProps(el, style);

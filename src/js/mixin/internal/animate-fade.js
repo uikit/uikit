@@ -18,12 +18,12 @@ export default async function fade(action, target, duration, stagger, placeholde
     const group = begin(target);
     let positions;
     if (placeholder) {
-        // Sortable must move the placeholder synchronously. Only its neighbors fade.
+        // Sortable moves the placeholder synchronously, only its neighbors fade
         animation.cancel(placeholder);
         positions = new Map(items().map((el) => [el, offset(el)]));
     } else {
         animation.cancel(leaving);
-        // Keep even skipped or canceled items hidden until the layout changes.
+        // Keep even skipped or canceled items hidden until the layout changes
         const inline = leaving.map((el) => el.style.opacity);
         const setOpacity = (restore) => {
             leaving.forEach((el, i) => (el.style.opacity = restore ? inline[i] : '0'));
@@ -53,7 +53,7 @@ export default async function fade(action, target, duration, stagger, placeholde
     animation.cancel(target);
     action();
 
-    // Let Grid update its margins and height before measuring the new layout.
+    // Let Grid update before measuring the new layout
     await updateComponents(target);
     if (!group.current()) {
         return;
@@ -64,7 +64,7 @@ export default async function fade(action, target, duration, stagger, placeholde
     const fading = items().filter((el) => !positions || moved(el, positions.get(el)));
     const nodes = getRows(fading).flat();
 
-    // Keep an interrupted fade-in at its current opacity during the delay.
+    // Continue an interrupted fade-in from its current opacity
     const visible = nodes.filter((el) => isInView(el));
     const transitions = visible.map((el, i) => {
         const from = animation.running(el) ? css(el, ['opacity']) : hidden;
@@ -73,7 +73,7 @@ export default async function fade(action, target, duration, stagger, placeholde
 
     if (oldHeight !== newHeight) {
         const options = { duration: duration + nodes.length * stagger, easing: 'ease' };
-        // Keep Grid cells from stretching while the container changes height.
+        // Prevent Grid cells from stretching
         const frames = [oldHeight, newHeight].map((height) => ({
             height,
             alignContent: 'flex-start',

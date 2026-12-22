@@ -31,7 +31,7 @@ export function callConnected(instance) {
     initObservers(instance);
 
     initPropsObserver(instance);
-    // After `initObservers()`, which may register computed properties for dynamic targets
+    // After `initObservers()`, which may register computed targets
     initComputedUpdates(instance);
 
     callHook(instance, 'connected');

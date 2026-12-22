@@ -25,7 +25,7 @@ function getContext(selector, context = document) {
 }
 
 const addStarRe = /([!>+~-])(?=\s+[!>+~-]|\s*$)/g;
-// This will fail for nested, comma separated selectors (e.g `a:has(b:not(c),d)`)
+// Fails for nested, comma separated selectors, e.g. `a:has(b:not(c),d)`
 const splitSelectorRe = /(\([^)]*\)|[^,])+/g;
 
 const parseSelector = memoize((selector) => {

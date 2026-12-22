@@ -25,7 +25,7 @@ export default {
 
     update: {
         read() {
-            // Without scroll timelines, the content is shown without parallax effect
+            // Show the content without parallax effect
             if (!hasScrollTimeline || !isVisible(this.$el)) {
                 return false;
             }

@@ -29,7 +29,6 @@ export { default as Tab } from './tab';
 export { default as Toggle } from './toggle';
 export { default as Video } from './video';
 
-// Icon components
 export {
     IconComponent as AccordionIcon,
     Close,

@@ -190,7 +190,7 @@ export default {
 };
 
 function animate(el, show, { transitionElement, _toggle }) {
-    // A superseded toggle settles right away, reversing its CSS transitions cancels them
+    // Reversing the CSS transitions cancels them, which settles a superseded toggle
     return new Promise((resolve) =>
         once(el, 'show hide', () => {
             _toggle(el, show);

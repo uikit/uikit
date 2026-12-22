@@ -38,7 +38,7 @@ export default {
 
             const restoreScrollPosition = storeScrollPosition(element);
 
-            // Ensure none positioned element does not generate scrollbars
+            // Prevent the unpositioned element from causing scrollbars
             const elDim = dimensions(element);
             css(element, { top: -elDim.height, left: -elDim.width });
 
@@ -75,7 +75,7 @@ export default {
                   ) * (includes(['left', 'top'], this.align) ? 1 : -1);
         },
 
-        // Area positionAt places the element in along axis `i` (0 = x, 1 = y)
+        // Area available to positionAt along axis `i` (0 = x, 1 = y)
         getPositionArea(element, target, boundary, i) {
             return getViewport(element, target[i], this.getViewportOffset(element), boundary, i);
         },

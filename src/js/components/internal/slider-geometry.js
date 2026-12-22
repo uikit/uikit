@@ -5,7 +5,7 @@ export function getActives(list, el, center) {
     return inView(list, getLeft(el, list, center));
 }
 
-// Slides in view at `prev`, and the first slides coming into and leaving view moving to `next`
+// Slides in view at `prev`, and the first ones entering and leaving when moving to `next`
 export function getItems(list, prev, next, center) {
     const actives = getActives(list, prev || next, center);
     const nextActives = getActives(list, next || prev, center);

@@ -73,7 +73,7 @@ export default {
                 trigger(el, show ? 'show' : 'hide', [this]);
 
                 const completed = !promise || (await promise) !== false;
-                // A newer toggle took over, it cleans up
+                // A newer toggle cleans up
                 if (!isCurrent()) {
                     return false;
                 }
@@ -141,20 +141,20 @@ function toggleInstant(el, show, { _toggle }) {
     return _toggle(el, show);
 }
 
-// Unwrap right away, so a new toggle measures the element in its own state
+// Unwrap right away, so a new toggle measures the element itself
 function cancelToggle(el) {
     toggleMotion.cancel(el);
     restores.get(el)?.();
 }
 
-// A synchronous toggled handler may start another toggle.
+// Returns false if a synchronous toggled handler started another toggle
 function toggle(el, show, _toggle) {
     const call = pending.get(el);
     _toggle(el, show);
     return pending.get(el) === call;
 }
 
-// Hide once the leave animation completes, unless a newer toggle took over
+// Hides after the leave animation, unless a newer toggle took over
 async function hideAfter(el, animation, _toggle) {
     const call = pending.get(el);
     return (await animation) && pending.get(el) === call && toggle(el, false, _toggle);
@@ -169,7 +169,7 @@ function toggleTransition(el, show, { animation, duration, velocity, transition,
     const marginProp = horizontal ? 'margin-left' : 'margin-top';
     const marginStartProp = `margin-${startProp}`;
 
-    // Measure slides and closing alerts before cancellation, class animations after any scale is gone.
+    // Measure slides and closing alerts before canceling, class animations after (unscaled)
     const wrapped = restores.has(el);
     const current = hasClass(el, 'uk-animation') ? null : dimensions(el);
     cancelToggle(el);
@@ -266,7 +266,7 @@ function toggleAnimation(el, show, cmp) {
         return false;
     }
 
-    // Tooltip sets the origin in its synchronous toggled handler.
+    // Tooltip sets the origin in its toggled handler
     const options = { duration, origin: cmp.origin };
     return show
         ? toggleMotion.in(el, animation[0], options)

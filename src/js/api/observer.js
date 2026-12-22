@@ -18,7 +18,7 @@ function registerObservable(instance, observable, key) {
     const isDynamic = isFunction(target);
 
     if (isDynamic) {
-        // Registered once per instance, it persists across reconnects
+        // Persists across reconnects
         if (!hasOwn(instance, key)) {
             const getTargets = target;
             registerComputed(instance, key, () => {

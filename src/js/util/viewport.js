@@ -92,8 +92,7 @@ export function scrollIntoView(element, { offset: offsetBy = 0 } = {}) {
 
                 css(scrollElement, 'scrollBehavior', '');
 
-                // scroll more if we have not reached our destination
-                // if element changes position during scroll try another step
+                // Continue until the destination is reached, it may move during scroll
                 if (percent === 1 && (prev === diff || !frames--)) {
                     resolve();
                 } else {
@@ -121,7 +120,7 @@ export function scrolledOver(element, startOffset = 0, endOffset = 0) {
     return scrollRange(element, startOffset, endOffset).percent;
 }
 
-// Offsets are pixels or `toPx()` values, `%` relates to the element's height
+// Offsets are `toPx()` values, `%` relates to the element's height
 export function scrollRange(element, startOffset = 0, endOffset = 0) {
     startOffset = toPx(startOffset, 'height', element, true);
     endOffset = toPx(endOffset, 'height', element, true);
@@ -211,7 +210,7 @@ export function getCoveringElement(target) {
     const isCovering = (el) => {
         if (
             el.contains(reference) ||
-            // If e.g. Offcanvas is not yet closed
+            // E.g. Offcanvas is still closing
             hasClass(el, 'uk-togglable-leave')
         ) {
             return false;

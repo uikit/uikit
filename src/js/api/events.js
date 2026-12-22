@@ -34,7 +34,7 @@ function registerEvent(instance, { name, el, handler, capture, passive, delegate
 
 export const selfEvent = { self: true };
 
-// Expands an object of handlers keyed by event name into event descriptors sharing the given options
+// Creates event descriptors from handlers keyed by event name, sharing the given options
 export function defineEvents(options, handlers) {
     return Object.entries(handlers).map(([name, handler]) => ({ ...options, name, handler }));
 }

@@ -14,17 +14,16 @@ import { createScope } from './scope';
 
 const pointerOptions = { passive: false, capture: true };
 
-// The abort function of the started drag or release per element
+// Abort function of the started drag or release per element
 const active = new WeakMap();
 
-// Tracks a drag of the primary pointer along `axes`, starting with the `pointerdown` event `e`.
-// - `start()`: once the movement exceeds `threshold` on any axis. First aborts a previous drag
-//   or release on `el`, without calling its `end`.
-// - `move(...deltas)`: movement (px) per axis since the last call. After release, keeps being
-//   called while the speed eases towards `velocity()` (px/ms) over `inertia` ms, until reached
-//   or `move` returns `false`. A falsy `inertia` disables this.
-// - `end(started)`: after the release, or right away on an `input` event or a scroll outside `el`.
-// A mouse press on selectable text is ignored, unless `selectable` is `false`.
+// Tracks a drag of the primary pointer along `axes`, from the `pointerdown` event `e`.
+// - `start()`: movement exceeds `threshold`. A previous drag or release on `el` is aborted first.
+// - `move(...deltas)`: movement (px) per axis since the last call. After release, continues
+//   while the speed eases to `velocity()` (px/ms) over `inertia` ms (if set), or until `move`
+//   returns `false`.
+// - `end(started)`: after the release, or on an `input` event or a scroll outside `el`.
+// Ignores mouse presses on selectable text, unless `selectable` is `false`.
 // Returns a function to abort without calling `end`, or nothing if the pointer is ignored.
 export function drag(
     e,
@@ -52,10 +51,9 @@ export function drag(
         return;
     }
 
-    // Not preventing `pointerdown`, it would prevent focus and `mousedown` listeners of the content
+    // Preventing `pointerdown` would also prevent focus and `mousedown` listeners
     css(el, 'userSelect', 'none');
 
-    // Last pointer position
     let pos = getEventPos(e);
     let time = e.timeStamp;
     let speed = axes.map(() => 0);
@@ -65,7 +63,7 @@ export function drag(
     const release = (prev = performance.now()) => {
         frame = requestAnimationFrame((now) => {
             const goal = velocity();
-            // The frame time may be earlier than the one of the release
+            // The frame time may precede the release
             const elapsed = Math.max(now - prev, 0);
 
             const ease = 1 - Math.exp(-elapsed / inertia);
@@ -85,14 +83,14 @@ export function drag(
     const scope = createScope().add(
         on(document, [pointerMove, pointerUp, pointerCancel], handlePointer, pointerOptions),
         // iOS ignores the `touch-action` of an element whose `transform` transitions,
-        // e.g. the slider list, and would scroll the page instead
+        // e.g. the slider list, and would scroll the page
         on(
             document,
             'touchmove',
             (e) => started && e.cancelable && e.preventDefault(),
             pointerOptions,
         ),
-        // Native dragging of images and links would cancel the pointer events
+        // Native dragging of images and links cancels the pointer events
         on(el, 'dragstart', (e) => e.preventDefault()),
         on(
             document,
@@ -133,8 +131,7 @@ export function drag(
             return;
         }
 
-        // A move without a pressed button means the `pointerup` got lost,
-        // e.g. the pointer was released over an iframe or a context menu
+        // A move without a pressed button means the `pointerup` got lost, e.g. over an iframe
         if (e.type === pointerMove && e.buttons) {
             const next = getEventPos(e);
 
@@ -149,10 +146,10 @@ export function drag(
                 start?.();
             }
 
-            // Include the movement within the threshold, the drag follows the pointer
+            // Include the movement within the threshold
             const delta = axes.map((axis) => next[axis] - pos[axis]);
             pos = next;
-            // Weight by duration, events in quick succession would result in an excessive speed
+            // Weight by duration, as events in quick succession would yield an excessive speed
             const elapsed = Math.max(e.timeStamp - time, 1);
             const ease = 1 - Math.exp(-elapsed / 10);
             speed = speed.map((speed, i) => speed + (delta[i] / elapsed - speed) * ease);
@@ -165,12 +162,12 @@ export function drag(
         off();
 
         if (started) {
-            // Prevent the click following the drag, then remove the listener
+            // Prevent only the click following the drag
             setTimeout(on(el, 'click', (e) => e.preventDefault(), pointerOptions));
         }
 
         if (started && inertia) {
-            // No inertia if the pointer rested before being released
+            // No inertia if the pointer rested before the release
             if (e.timeStamp - time >= 100) {
                 speed = speed.map(() => 0);
             }
@@ -184,11 +181,9 @@ export function drag(
     return abort;
 }
 
-// The component `events` entry, a non-passive `touchmove` listener,
-// iOS workaround for a drag stopping if swiping fast
+// Non-passive `touchmove` listener, keeps iOS from stopping a drag on fast swipes
 // https://bugs.webkit.org/show_bug.cgi?id=184251
-// Registered on the root, iOS ignores it on an element whose `transform` transitions,
-// e.g. the slider list.
+// On the root, as iOS ignores it on elements whose `transform` transitions, e.g. the slider list
 export function touchMoveEvent(filter) {
     return {
         name: 'touchmove',
@@ -198,8 +193,7 @@ export function touchMoveEvent(filter) {
     };
 }
 
-// The `touch-action` for a touch drag along the passed axis,
-// the page still pans along the other one
+// `touch-action` for dragging along `axis`, the page pans along the other one
 export function touchAction(axis = 'x') {
     return `pan-${axis === 'x' ? 'y' : 'x'} pinch-zoom`;
 }

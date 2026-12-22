@@ -219,7 +219,7 @@ export default {
                 });
 
             const toggled = toggle(item);
-            // The class changes synchronously unless beforeshow or beforehide was canceled.
+            // The class changes synchronously, unless beforeshow or beforehide was canceled
             if (hasClass(item, this.clsOpen) === isActive) {
                 return toggled;
             }

@@ -9,8 +9,7 @@ export function enqueue(el, maxQueued) {
     playNextQueued();
 }
 
-// Removing a video frees its slot. Its `pause` event can't be relied on to play the next
-// video, as it fires after the listeners of a removed video are gone.
+// Plays the next video here, a removed video no longer listens to its `pause` event
 export function dequeue(el) {
     if (queue.delete(el)) {
         playNextQueued();
@@ -21,7 +20,7 @@ let frame;
 export function playNextQueued() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-        // A video whose sources all failed waits for a new one, possibly without pausing
+        // Drop videos whose sources all failed, they may not fire `pause`
         for (const el of queue.keys()) {
             if (el.networkState === el.NETWORK_NO_SOURCE) {
                 queue.delete(el);
@@ -41,8 +40,7 @@ export function playNextQueued() {
 
             played.set(el, getPlayed(el) + 1);
             playVideo(el, () => {
-                // Blocked autoplay may fire no event. Only remove the original queue entry
-                // in case the video has left and re-entered the viewport since play().
+                // Blocked autoplay may fire no event. Keep the entry if queued anew since.
                 if (queue.get(el) === entry) {
                     dequeue(el);
                 }

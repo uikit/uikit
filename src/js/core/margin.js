@@ -26,7 +26,6 @@ export default {
                     target,
                     borderBoxSize: [{ inlineSize, blockSize }],
                 } of mutations) {
-                    // Skip if the element is hidden
                     if (target === this.$el && !inlineSize && !blockSize) {
                         return;
                     }

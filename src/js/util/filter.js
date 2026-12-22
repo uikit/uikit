@@ -66,7 +66,7 @@ export function getTargetedElement(el) {
         try {
             id = decodeURIComponent(id);
         } catch {
-            // Fall back to the literal fragment for malformed encoding.
+            // Malformed encoding, use the literal fragment
         }
         return id
             ? ownerDocument.getElementById(id) || ownerDocument.getElementsByName(id)[0]

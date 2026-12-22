@@ -25,7 +25,7 @@ import { createScope } from '../mixin/internal/scope';
 import { callUpdate } from './update';
 
 export function resize(options) {
-    // Also passed when the targets are updated, `observeResize()` only defaults to it initially
+    // Also needed for targets added later, `observeResize()` defaults to it only initially
     return observe(observeResize, { options: { box: 'border-box' }, ...options }, 'resize');
 }
 
@@ -68,14 +68,14 @@ export function viewport(options) {
     return observe((target, handler) => observeViewportResize(handler), options, 'resize');
 }
 
-// Size changes of the scrolled over element, its scroll containers or the viewport, which change its scroll range
+// Observes what affects the scroll range: the element, its scroll containers and the viewport
 export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}) {
     return observe(
         (targets, handler, options) => {
             const observer = observeResize(targets, handler, options);
             const viewportObserver = observeViewportResize(handler);
             return {
-                // Targets are updated with the computed values, e.g. if the element is moved
+                // Targets may change, e.g. if the element is moved
                 observe: (target, options) => observer.observe(target, options),
                 unobserve: (target) => observer.unobserve(target),
                 disconnect: createScope().add(observer, viewportObserver).dispose,
@@ -86,7 +86,7 @@ export function scrollRangeResize({ target = ({ $el }) => $el, ...options } = {}
                 const targets = toNodes(target(instance));
                 return [
                     ...targets,
-                    // Not yet scrollable containers too, their content may grow
+                    // Include containers not yet scrollable, their content may grow
                     ...targets.flatMap((el) => scrollParents(el)),
                     document.body,
                 ];
@@ -122,7 +122,6 @@ export function swipe(options) {
                 return;
             }
 
-            // Handle Swipe Gesture
             const pos = getEventPos(e);
             const target = 'tagName' in e.target ? e.target : parent(e.target);
             once(document, `${pointerUp} ${pointerCancel} scroll`, (e) => {
@@ -132,7 +131,6 @@ export function swipe(options) {
 
                 const { x, y } = getEventPos(e);
 
-                // swipe
                 if ((x && Math.abs(pos.x - x) > 100) || (y && Math.abs(pos.y - y) > 100)) {
                     setTimeout(() => {
                         trigger(target, 'swipe');

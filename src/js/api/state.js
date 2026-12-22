@@ -49,7 +49,7 @@ function normalizeData({ data = {} }, { args = [], props = {} }) {
                 {},
             );
     } else {
-        // Don't modify the passed options object
+        // Don't mutate the passed options
         data = { ...data };
     }
 

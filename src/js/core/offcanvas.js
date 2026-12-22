@@ -103,7 +103,7 @@ export default {
                     this.mode === 'reveal' ? '' : this.clsMode,
                 );
 
-                // Commit the start values, reading `body` misses the overlay `::before` in Chrome
+                // Commit the start values. Reading `body` misses the overlay `::before` in Chrome.
                 css(this.$el, 'transitionProperty');
                 addClass(body, this.clsContainerAnimation);
 
@@ -142,7 +142,7 @@ export default {
     ],
 };
 
-// Chrome in responsive mode zooms page upon opening offcanvas
+// Chrome in responsive mode zooms the page when opening
 function suppressUserScale() {
     getViewport().content += ',user-scalable=0';
 }

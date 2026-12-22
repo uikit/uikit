@@ -27,7 +27,7 @@ export default {
         property: [String, 'min-height'],
     },
 
-    // check for offsetTop change
+    // Detect offsetTop changes
     observe: [
         viewport({ filter: ({ expand }) => expand }),
         resize({ target: ({ $el }) => scrollParents($el) }),
@@ -53,7 +53,7 @@ export default {
 
             const isScrollingElement = scrollingElement === scrollElement || body === scrollElement;
 
-            // on mobile devices (iOS and Android) window.innerHeight !== 100vh
+            // On mobile, window.innerHeight !== 100vh
             let minHeight = `calc(${isScrollingElement ? '100vh' : `${viewportHeight}px`}`;
 
             if (this.expand) {

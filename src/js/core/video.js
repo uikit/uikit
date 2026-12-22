@@ -64,7 +64,7 @@ export default {
         this.parallax = this.autoplay === 'parallax';
         this.inviewQueued = this.autoplay === 'inview' && this.inviewQueued;
 
-        // Queued videos take turns once they end, a native loop would never end
+        // A looping video never ends, so the next one would never play
         if (this.inviewQueued) {
             this.$el.loop = false;
         }
@@ -73,8 +73,7 @@ export default {
             this.hoverTarget = query(this.hoverTarget, this.$el) || this.$el;
         }
 
-        // Only make the hover target focusable if neither it nor anything inside it is
-        // reachable by keyboard
+        // Only make the hover target focusable if nothing in it is reachable by keyboard
         const selTabbable = `:is(${selFocusable}):not([tabindex^="-"])`;
         this._tabIndex =
             this.autoplay === 'hover' &&
@@ -84,7 +83,7 @@ export default {
             this.hoverTarget.tabIndex = 0;
         }
 
-        // If the video is added to the DOM through JS, the muted attribute is ignored
+        // The muted attribute is ignored on videos added through JS
         if (this.automute || hasAttr(this.$el, 'muted')) {
             mute(this.$el);
         }
@@ -134,7 +133,7 @@ export default {
             ...hoverEvent,
 
             handler(e) {
-                // Keep playing while the pointer is over the target or it has keyboard focus
+                // Keep playing while hovered or focused
                 if (
                     e.type === 'focusout'
                         ? this.hoverTarget.contains(e.relatedTarget) ||
@@ -161,7 +160,7 @@ export default {
             },
         },
         {
-            // Apply the scroll position that was skipped while seeking
+            // Apply the position skipped while seeking
             name: 'seeked',
             filter: ({ parallax }) => parallax,
             handler() {
@@ -170,12 +169,12 @@ export default {
         },
         {
             name: 'error pause ended',
-            // `<source>` errors don't bubble, `playNextQueued()` drops a video once all failed
+            // `<source>` errors don't bubble
             capture: true,
             filter: ({ inviewQueued }) => inviewQueued,
             handler({ type, target }) {
-                // An ended video stays queued for its next turn, as does a video paused by its
-                // preview. Any other pause comes from the user or a script and must not be undone.
+                // Ended videos and those paused by their preview stay queued. Any other pause
+                // comes from the user or a script and must not be undone.
                 if (
                     (type === 'error' && target === this.$el) ||
                     (type === 'pause' && !this.$el.ended && !this._previewPaused)
@@ -195,8 +194,8 @@ export default {
                 const { $el } = this;
 
                 if (isIntersecting) {
-                    // Lift lazy loading only for modes that start playback themselves, otherwise
-                    // keep an author's `preload="none"`. Hover videos only need their first frame.
+                    // Lift lazy loading only for modes that start playback themselves, else keep
+                    // the author's `preload="none"`. Hover videos only need their first frame.
                     const lazy = !isBoolean(this.autoplay) && $el.preload === 'none';
                     if (lazy) {
                         $el.preload = this.autoplay === 'hover' ? 'metadata' : '';
@@ -204,7 +203,7 @@ export default {
 
                     if (this._preview) {
                         this._preview = false;
-                        // A lazy video fires its loading events once it resumes loading
+                        // Lazy videos fire their loading events once loading resumes
                         preview($el, () => (this._previewPaused = true), !lazy);
                     }
                 }
@@ -234,12 +233,12 @@ export default {
             }
 
             const { duration, seeking } = this.$el;
-            // Live streams have an infinite duration and can't be mapped to the scroll position
+            // Live streams have an infinite duration
             if (Number.isFinite(duration) && !seeking) {
                 const value = this.matchMedia ? this.reducedMotionTime : percent * duration;
 
-                // Compare with the last requested time, as browsers may report a slightly
-                // different `currentTime` after seeking, which would cause an endless seek loop
+                // Browsers may report a slightly different `currentTime` after seeking,
+                // comparing with it would cause an endless seek loop
                 if (value !== this._parallaxTime) {
                     this._parallaxTime = value;
                     this.$el.currentTime = value;
@@ -253,7 +252,7 @@ export default {
     methods: {
         play() {
             if (this.matchMedia) {
-                // Don't restart first, that would seek twice
+                // Don't restart, that would seek twice
                 this.pause(false);
                 setCurrentTime(this.$el, this.reducedMotionTime);
             } else if (this.inviewQueued) {
@@ -278,7 +277,7 @@ function isInteractionDriven({ autoplay }) {
     return autoplay === 'hover' || autoplay === 'parallax';
 }
 
-// Seeking is not supported for iframes, so `restart` and `reduced-motion-time` ignore them
+// Iframes don't support seeking
 function setCurrentTime(videoEl, time) {
     if (isTag(videoEl, 'video') && videoEl.currentTime !== time) {
         videoEl.currentTime = time;

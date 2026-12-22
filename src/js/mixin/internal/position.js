@@ -47,7 +47,6 @@ function getPosition(element, target, options) {
 
         let offsetBy = 0;
 
-        // Flip
         if (placement[i] === 'flip') {
             const attach = options.attach.target[i];
             if (
@@ -78,8 +77,6 @@ function getPosition(element, target, options) {
 
                 continue;
             }
-
-            // Shift
         } else if (placement[i] === 'shift') {
             const targetOffset = offset(target[i]);
             const axisOffset = options.offset[i];

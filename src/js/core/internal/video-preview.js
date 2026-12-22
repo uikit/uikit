@@ -18,21 +18,19 @@ export function preview($el, onPause, checkNow) {
     };
     previews.set($el, cancel);
 
-    // Most browsers render the first frame once it's loaded. Only play the video to its
-    // first frame if loading stops after the metadata, before any frame data is available
-    // (iOS Safari, which may not fire another `suspend` then). A `suspend` without metadata
-    // is left over from `preload="none"`, before it was lifted.
-    // A video that is already playing needs no preview, and pausing it would stop playback.
+    // Most browsers render the first frame once loaded. If loading stops after the metadata
+    // (iOS Safari, which may not fire another `suspend`), play up to the first frame.
+    // A `suspend` without metadata is left over from `preload="none"`.
+    // A playing video needs no preview, pausing would stop it.
     function check() {
         if ($el.readyState >= $el.HAVE_CURRENT_DATA || !$el.paused) {
             cancel();
         } else if ($el.readyState === $el.HAVE_METADATA && $el.networkState === $el.NETWORK_IDLE) {
-            // Stay cancelable until the first frame is shown, so playing the video in the
-            // meantime prevents the pause
+            // Stay cancelable, so playing the video in the meantime prevents the pause
             off();
             frame = $el.requestVideoFrameCallback(() => {
                 previews.delete($el);
-                // Pausing an already paused video fires no `pause` event to reset the flag
+                // A paused video fires no `pause` event to reset the flag
                 if (!$el.paused) {
                     onPause();
                 }
@@ -52,7 +50,7 @@ export function cancelPreview($el) {
 }
 
 export function playVideo($el, onError) {
-    // A pending preview would pause the video again once its first frame is shown
+    // A pending preview would pause the video again
     cancelPreview($el);
     play($el, onError);
 }

@@ -58,11 +58,11 @@ export default {
                 const { rows } = data;
                 let { masonry, parallax, parallaxJustify } = this;
 
-                // Without scroll timelines, the grid is shown without parallax effect
+                // Show the grid without parallax effect
                 parallax = hasScrollTimeline ? Math.max(0, toPx(parallax)) : 0;
                 parallaxJustify &&= hasScrollTimeline;
 
-                // Filter component makes elements positioned absolute
+                // Filter positions elements absolutely
                 if (
                     !(masonry || parallax || parallaxJustify) ||
                     positionedAbsolute(rows) ||
@@ -132,7 +132,7 @@ export default {
 
         {
             read({ rows, scrollColumns }) {
-                // Hidden grids are updated once shown, on the resize of the grid
+                // Hidden grids are updated on resize once shown
                 if (!isVisible(this.$el)) {
                     return false;
                 }

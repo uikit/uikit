@@ -30,7 +30,7 @@ export default {
 
             drag(e, el, {
                 threshold,
-                // Drag on text too, instead of selecting it
+                // Drag on text instead of selecting it
                 selectable: false,
                 axes,
                 move: (...delta) => {
@@ -43,7 +43,7 @@ export default {
                         moved ||= el[prop] !== prev;
                     }
 
-                    // End the release once the edges are reached
+                    // Ends the release at the edges
                     return moved;
                 },
             });

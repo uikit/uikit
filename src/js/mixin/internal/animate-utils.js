@@ -9,7 +9,7 @@ export function animating(target) {
     return calls.has(target);
 }
 
-// Keep the group's final frames until every item settles or another layout takes over.
+// Keeps the final frames until all items settle or another layout takes over
 export function begin(target) {
     calls.get(target)?.();
     const animation = createAnimation();
@@ -36,12 +36,12 @@ export function begin(target) {
     };
 }
 
-// Update components like Grid right away, they notice changed children only next frame
+// Updates components like Grid right away, they notice changed children only next frame
 export async function updateComponents(element) {
     for (const component of Object.values(getComponents(element))) {
         callUpdate(component, 'resize');
     }
 
-    // Updates are flushed in a microtask queued before this one
+    // Updates are flushed in an earlier microtask
     await Promise.resolve();
 }

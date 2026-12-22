@@ -1,4 +1,4 @@
-// Collects cleanup functions and observers, skipping falsy values, and disposes them together
+// Collects cleanup functions and observers to dispose them together, skips falsy values
 export function createScope() {
     const cleanups = [];
     return {

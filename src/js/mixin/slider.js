@@ -130,7 +130,7 @@ export default {
             stack[force ? 'unshift' : 'push'](index);
 
             if (!force && stack.length > 1) {
-                // Speed up the running transition, its show() promise follows
+                // Speed up the running transition
                 const transitioner = this._transitioner;
                 if (stack.length === 2 && transitioner) {
                     const duration = Math.min(this.duration, 200);
@@ -167,12 +167,12 @@ export default {
             trigger(next, 'itemshow', [this]);
 
             await this._show(prev, next, force);
-            // Dragging or disconnecting discards the old queue.
+            // Dragging or disconnecting discards the queue
             if (stack !== this.stack) {
                 return;
             }
             this._transitioner = null;
-            // The index has changed even if the animation was canceled.
+            // The index changed even if the animation was canceled
             prev && trigger(prev, 'itemhidden', [this]);
             trigger(next, 'itemshown', [this]);
 
@@ -211,7 +211,7 @@ export default {
             return running;
         },
 
-        // Activates the slides without a transition, e.g. while dragging
+        // Activates slides without a transition, e.g. while dragging
         _seek(prevIndex, nextIndex) {
             const { slides } = this;
             const { triggerShow, triggerShown, triggerHide, triggerHidden } = useTriggers(this);

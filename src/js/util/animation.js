@@ -16,7 +16,7 @@ function runAll(fn) {
 
 const classOwners = new WeakMap();
 
-// Each instance runs one animation per element. Runs resolve to false on cancellation or replacement.
+// One animation per element and instance. Runs resolve to false if canceled or replaced.
 export function createAnimation() {
     const active = new WeakMap();
 
@@ -83,24 +83,24 @@ export function createAnimation() {
 
     return {
         cancel,
-        // A held frame stays applied after the animation finishes.
+        // Also true for a held frame
         running: (el) => active.get(el)?.running ?? false,
 
-        // Temporary classes and animation-duration are shared, so in/out replace each other across instances.
+        // Classes and animation-duration are shared, so in/out replace each other across instances
         in: runAll(animate.bind(null, false)),
         out: runAll(animate.bind(null, true)),
 
-        // Keyframes are temporary. With hold, the last frame stays until cancel or replacement.
+        // With hold, the last frame stays until canceled or replaced
         play: runAll((el, frames, options) => play(el, frames, options, options?.hold)),
 
-        // Animate back to the underlying styles without changing them.
+        // Animates back to the underlying styles
         from: runAll((el, props, options) => play(el, [props, {}], options)),
 
-        // Set the destination inline and keep it even if the animation is canceled.
+        // Sets the destination inline, it stays even if canceled
         to(elements, props, options) {
             const nodes = toNodes(elements);
             const frames = nodes.map((el) => {
-                // Prefer the prepared inline start unless continuing a running or held frame.
+                // Prefer the inline start value, unless continuing a running or held frame
                 const style = active.has(el) ? null : el.style;
                 const frame = {};
                 for (const name in props) {
@@ -114,7 +114,7 @@ export function createAnimation() {
     };
 }
 
-// Validate just the easing. CSS.supports also accepts lists and CSS-wide keywords.
+// CSS.supports() also accepts lists and CSS-wide keywords
 const validEasing = memoize((easing) => {
     try {
         return new KeyframeEffect(null, [], { easing }).getTiming().easing;

@@ -38,7 +38,6 @@ export default {
 
     update: {
         write() {
-            // Allow dragging horizontally, while the page scrolls vertically
             css(this.list, 'touchAction', this.draggable && !this.parallax ? touchAction() : '');
         },
 
@@ -48,7 +47,7 @@ export default {
     methods: {
         start(e) {
             const tracked = drag(e, this.list, {
-                // Continue a running transition right away
+                // Take over a running transition right away
                 threshold: this._transitioner ? 0 : this.threshold,
                 inertia: 0,
                 move: (delta) => this.move(isRtl ? -delta : delta),
@@ -59,7 +58,7 @@ export default {
                 return;
             }
 
-            // Distance dragged, relative to the position of the current slides
+            // Relative to the position of the current slides
             this.distance = this.lastDelta = 0;
 
             if (this._transitioner) {
@@ -126,7 +125,7 @@ export default {
                     this._show(false, this.index, true);
                     this._transitioner = null;
                 } else {
-                    // Return to the previous slide if the drag direction was reversed
+                    // Return to the previous slide if the direction was reversed
                     const dirChange = this.dir < 0 === this.lastDelta < 0;
                     const dir = dirChange ? -this.dir : this.dir;
                     const index = dirChange ? this.index : this.prevIndex;
@@ -135,7 +134,7 @@ export default {
                         this.percent = 1 - this.percent;
                     }
 
-                    // Swap the slides while still dragging, so they are not treated as a new transition
+                    // Swap while still dragging, so it's not treated as a new transition
                     this.dir = dir;
                     this._seek(index, this.getIndex(index + dir, index));
                     this.index = index;

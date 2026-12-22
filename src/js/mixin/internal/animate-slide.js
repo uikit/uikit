@@ -4,7 +4,7 @@ import { begin, updateComponents } from './animate-utils';
 const targetProps = ['height', 'padding'];
 
 export default async function (action, target, duration) {
-    // Capture the current layout, including any interrupted animation.
+    // Includes any interrupted animation
     const before = new Map();
     for (const el of children(target)) {
         const frame = isVisible(el) && getProps(el);
@@ -14,17 +14,16 @@ export default async function (action, target, duration) {
 
     const group = begin(target);
 
-    // Adding, sorting, removing nodes
     await action();
 
-    // Update e.g. Grid before measuring
+    // Let Grid update before measuring the new layout
     await updateComponents(target);
 
     if (!group.current()) {
         return;
     }
 
-    // Get the new state, before any node is animated
+    // Measure before any node is animated
     const after = children(target).map((el) => [el, isVisible(el) && getProps(el)]);
     const targetTo = css(target, targetProps);
 
@@ -36,7 +35,7 @@ export default async function (action, target, duration) {
 
         if (!to) {
             if (from) {
-                // Keep a hidden node shown while it fades out at its previous position
+                // Keep a hidden node shown while it fades out
                 const { display } = el.style;
                 css(el, 'display', previous.display);
                 group.restore.push(() => css(el, 'display', display));
@@ -45,18 +44,18 @@ export default async function (action, target, duration) {
         } else if (from) {
             group.play(el, [from, { ...to, zIndex: from.zIndex }], options);
         } else {
-            // Previously hidden nodes fade in, new nodes appear right away.
+            // Previously hidden nodes fade in, new nodes appear right away
             group.play(el, [previous ? { ...to, opacity: 0 } : to, to], options);
         }
     }
 
-    // All nodes are positioned absolutely, so the target height is animated too
+    // Absolutely positioned nodes don't affect the target height
     group.play(target, [targetFrom, targetTo], options);
 
-    // Trigger update in e.g. parallax component
+    // Update e.g. Parallax
     trigger(target, 'scroll');
 
-    // Canceling a slide releases its absolute positioning, so reset the whole layout.
+    // A canceled slide releases its absolute positioning, so reset the whole layout
     for (const run of group.finished) {
         run.then((completed) => !completed && group.end());
     }
@@ -64,7 +63,7 @@ export default async function (action, target, duration) {
     group.end();
 }
 
-// Keyframe of a node, positioned absolutely at its current place
+// Keyframe positioning a node absolutely at its current place
 function getProps(el) {
     const { height, width } = dimensions(el);
     const { top, left } = position(el);

@@ -78,8 +78,8 @@ export default {
     ],
 
     methods: {
-        // Ends a drag or release in progress, its animations and timing may be outdated.
-        // Only plays them then, `play()` overrides the `animation-play-state` of CSS animations.
+        // Ends a drag or release, its animations and timing may be outdated. Only calls `play()`
+        // then, as it overrides the `animation-play-state` of CSS animations.
         resume() {
             if (this.cancelDrag) {
                 this.cancelDrag();
@@ -92,7 +92,7 @@ export default {
             return hasClass(this.$el, `${this.$options.id}-vertical`);
         },
 
-        // Only the marquee animations, items may have animations or transitions of their own
+        // Items may have other animations or transitions
         animations() {
             return this.items
                 .flatMap((el) => el.getAnimations())
@@ -118,7 +118,7 @@ export default {
             name: pointerDown,
             filter: ({ draggable }) => draggable,
             handler(e) {
-                // Collect once, all marquee animations share the same duration
+                // All marquee animations share the same duration
                 const animations = this.animations();
                 const duration = animations[0]?.effect.getComputedTiming().duration;
 
@@ -126,10 +126,10 @@ export default {
                     return;
                 }
 
-                // Moves the paused animations by the passed time (ms)
+                // Moves the animations by `time` (ms)
                 const seek = (time) => {
                     for (const animation of animations) {
-                        // Wrap around and stay past the delay, which is positive for a negative `start`
+                        // Wrap around, staying past the delay (positive for a negative `start`)
                         animation.currentTime =
                             ((animation.currentTime + time) % duration) + 2 * duration;
                     }
@@ -147,9 +147,9 @@ export default {
                     inertia: this.inertia,
                     // Ease back to the velocity of the animations (px/ms)
                     velocity: () => animations[0].playbackRate / scale,
-                    // Pause only once the drag started, taps and page scrolls should not affect them
+                    // Pause only on an actual drag, not on taps and page scrolls
                     start: () => {
-                        // The release of a previous drag is aborted by `drag`
+                        // `drag` already aborted a previous release
                         this.cancelDrag = cancel;
                         animations.forEach((animation) => animation.pause());
                     },
@@ -196,7 +196,7 @@ export default {
                 [`--${prefix}-direction`]: this.reverse ? 'reverse' : 'normal',
             });
 
-            // Allow dragging in the scroll direction, while the page scrolls in the other one
+            // Drag in the scroll direction, the page scrolls in the other one
             css(this.$el, 'touchAction', this.draggable ? touchAction(vertical ? 'y' : 'x') : '');
 
             css(items, 'offset', '');
@@ -213,8 +213,7 @@ function preloadNext({ items, reverse }) {
         return;
     }
 
-    // Visible items form a contiguous run, so walking from any of them in scroll
-    // direction reaches the next hidden item
+    // Visible items are contiguous, so walking from any of them reaches the next hidden item
     const direction = reverse ? 1 : -1;
     for (let offset = 1; offset < items.length; offset++) {
         const item = items[getIndex(index + direction * offset, items)];

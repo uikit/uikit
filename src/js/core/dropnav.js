@@ -219,7 +219,7 @@ export default {
                     if (e.shiftKey) {
                         e.preventDefault();
                     } else {
-                        // Resume native Tab navigation after the toggle.
+                        // Continue native Tab navigation after the toggle
                         active.hide(false, false);
                     }
                 }
@@ -327,7 +327,7 @@ export default {
             const { dropbar, duration } = this;
             const oldHeight = height(dropbar);
 
-            // The height transition is defined in CSS, it continues from the current height
+            // The CSS transition continues from the current height
             css(dropbar, 'transitionDuration', `${duration}ms`);
             height(dropbar, newHeight);
 
@@ -335,7 +335,7 @@ export default {
                 return;
             }
 
-            // Clip the dropdown at the edge of the dropbar, in the dropdown's coordinates
+            // Clip at the edge of the dropbar, in the dropdown's coordinates
             const top = offset(el).top - offset(dropbar).top;
             const clipAt = (height) =>
                 `polygon(0 0,100% 0,100% ${height - top}px,0 ${height - top}px)`;
@@ -368,7 +368,7 @@ export default {
                 this.dropdowns.filter((el) => !this.getDropdown(el)),
                 {
                     ...this.$props,
-                    // The dropbar reveals its dropdowns, they must not slide or reveal themselves
+                    // The dropbar already reveals its dropdowns
                     animation: dropbar && isTransition(animation) ? false : animation,
                     flip: this.flip && !dropbar,
                     shift: true,
@@ -397,7 +397,7 @@ function getFocusableElements(el) {
     );
 }
 
-// Prevents initial pointer events from opening dropdowns on page load (Safari/Firefox)
+// Prevents opening dropdowns on page load (Safari/Firefox)
 function preventInitialPointerEnter(el) {
     const scope = createScope().add(
         once(el.ownerDocument, pointerMove, (e) => el.contains(e.target) || scope.dispose()),

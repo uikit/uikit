@@ -86,7 +86,7 @@ export default {
     methods: {
         apply(el) {
             const prevState = this.getState();
-            // mergeState mutates the passed state, so start from a fresh copy
+            // mergeState mutates the passed state
             const newState = mergeState(el, this.attrItem, this.getState());
 
             if (!isEqualState(prevState, newState)) {

@@ -179,7 +179,7 @@ function getBase(unit, property, element, offsetDim) {
     }
 }
 
-// Captures the number and a relative unit (`px` is matched but not captured)
+// Captures number and relative unit, `px` is matched but not captured
 const calcRe = /(-?\d+(?:\.\d+)?)(?:px|(v[wh]|%))?/g;
 const parseCalc = memoize((calc) =>
     Array.from(calc.replace(/\s/g, '').matchAll(calcRe), ([, number, unit]) => [
@@ -192,7 +192,7 @@ let vh;
 let vhKey;
 let vhEl;
 
-// Measured per window size, independent of the order of resize listeners
+// Cached per window size, independent of the order of resize listeners
 function getViewportHeight() {
     const key = `${window.innerWidth}x${window.innerHeight}`;
     if (vh && vhKey === key) {

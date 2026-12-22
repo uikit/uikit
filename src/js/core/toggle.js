@@ -63,7 +63,7 @@ export default {
             filter: ({ mode }) => includes(mode, 'hover'),
 
             handler(e) {
-                // Some browsers omit or misreport pointerType on click events.
+                // Some browsers omit or misreport pointerType on click
                 this._touch = isTouch(e);
             },
         },
@@ -102,13 +102,13 @@ export default {
                     if (expanded !== initial) {
                         this.toggle('togglehide');
                     } else {
-                        // Drops may have canceled a delayed hide on pointer re-entry.
+                        // Drops may have canceled a delayed hide on pointer re-entry
                         trigger(target, 'togglehide', [this]);
                     }
                     return;
                 }
 
-                // Remember the state to restore when hover and focus end.
+                // Restored when hover and focus end
                 this._showState ??= expanded;
 
                 if (expanded === this._showState) {
@@ -120,7 +120,6 @@ export default {
         {
             name: 'keydown',
 
-            // Focus effects follow focus state; explicit activation must be opted into.
             filter: (toggle) => isClickable(toggle) && !isTag(toggle.$el, 'input'),
 
             handler(e) {
@@ -153,7 +152,7 @@ export default {
                 const link = e.target.closest('a[href]');
                 const sameSite = isSameSiteAnchor(link);
                 const isButtonLike = sameSite && (!link.hash || matches(this.target, link.hash));
-                // Only defer links leaving the page; in-page anchors toggle and navigate.
+                // Defer only links leaving the page, in-page anchors toggle and navigate
                 const leavesPage = link && !sameSite;
 
                 if (isButtonLike || (leavesPage && !this.isToggled(this.target))) {
@@ -214,7 +213,7 @@ export default {
     },
 };
 
-// Focus-only effects do not opt into explicit activation.
+// Focus effects follow the focus state, unless `click` is set explicitly
 function isClickable({ mode }) {
     return includes(mode, 'click') || (includes(mode, 'hover') && !includes(mode, 'focus'));
 }

@@ -21,7 +21,7 @@ export function pause(el) {
     }
 }
 
-// Native videos only, iframes don't report their playback state
+// Native videos only, iframes don't report their state
 export function isPlaying(el) {
     return !el.paused && !el.ended;
 }

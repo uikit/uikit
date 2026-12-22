@@ -2,7 +2,7 @@ import { query, scrolledOver } from 'uikit-util';
 import { scroll, scrollRangeResize } from '../api/observables';
 import { ease } from './parallax';
 
-// Scroll progress computed on scroll, for effects which cannot run on a scroll timeline
+// Scroll progress for effects which cannot run on a scroll timeline
 export default {
     props: {
         parallaxTarget: [Boolean, false],

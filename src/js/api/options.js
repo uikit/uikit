@@ -25,17 +25,14 @@ strats.events =
     strats.destroy =
         concatStrat;
 
-// args strategy
 strats.args = function (parentVal, childVal) {
     return childVal !== false && concatStrat(childVal || parentVal);
 };
 
-// update strategy
 strats.update = function (parentVal, childVal) {
     return concatStrat(parentVal, isFunction(childVal) ? { read: childVal } : childVal);
 };
 
-// extend strategy
 strats.computed =
     strats.methods =
     strats.props =
@@ -43,7 +40,6 @@ strats.computed =
             return childVal ? (parentVal ? { ...parentVal, ...childVal } : childVal) : parentVal;
         };
 
-// data strategy
 strats.i18n = strats.data = function (parentVal, childVal, vm) {
     if (!vm) {
         if (!childVal) {
@@ -69,7 +65,6 @@ function mergeFnData(parentVal, childVal, vm) {
     );
 }
 
-// concat strategy
 function concatStrat(parentVal, childVal) {
     parentVal = parentVal && !isArray(parentVal) ? [parentVal] : parentVal;
 
@@ -82,7 +77,6 @@ function concatStrat(parentVal, childVal) {
         : parentVal;
 }
 
-// default strategy
 function defaultStrat(parentVal, childVal) {
     return isUndefined(childVal) ? parentVal : childVal;
 }
@@ -119,10 +113,8 @@ export function mergeOptions(parent, child, vm) {
     return options;
 }
 
-/**
- * Normalizes `props` to types: `['width']` declares `String` props, a `[type, default]` pair
- * declares a default, which is shared by all instances. The definition's own `data` takes precedence.
- */
+// Normalizes `props` to types: `['width']` declares `String` props, `[type, default]` adds a
+// default, shared by all instances. The definition's own `data` takes precedence.
 function normalizeProps(definition) {
     const { props, data } = definition;
 

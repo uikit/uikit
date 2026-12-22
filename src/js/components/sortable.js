@@ -107,7 +107,7 @@ export default {
 
                 const { items } = sortable;
 
-                // Wait for the slide or fade animation of a previous move
+                // Wait for the animation of a previous move
                 if (animating(sortable.target)) {
                     return;
                 }
@@ -146,7 +146,7 @@ export default {
             events: ['move'],
         },
         {
-            // Position the drag element after the layout reads above (it has `pointer-events: none`)
+            // Write after the layout reads above
             write() {
                 const { drag, pos, origin } = this;
                 if (drag && parent(this.placeholder)) {
@@ -245,7 +245,7 @@ export default {
             remove(this.drag);
             this.drag = this.moved = null;
 
-            // Items may carry the classes of any list they were dragged through
+            // Items may have classes of any list they were dragged through
             const classes = [...this.touched].flatMap(({ clsPlaceholder, clsItem }) => [
                 clsPlaceholder,
                 clsItem,
@@ -291,7 +291,7 @@ export default {
 let trackFrame;
 function trackScroll(pos) {
     let last = performance.now();
-    // Sub-pixel scroll distance dropped by browsers rounding `scrollTop`
+    // Sub-pixel distance lost as browsers round `scrollTop`
     let rest = 0;
     const step = (now) => {
         trackFrame = requestAnimationFrame(step);
@@ -321,7 +321,7 @@ function trackScroll(pos) {
                 scrollEl.scrollTop = clamped;
                 rest = clamped - scrollEl.scrollTop;
 
-                // Hand over to the outer scroll parent once the edge is reached
+                // At the edge, continue with the outer scroll parent
                 return clamped === scroll || scrollEl.scrollTop !== scrollTop;
             });
     };
@@ -375,7 +375,7 @@ function findInsertTarget(list, target, placeholder, point, sameList) {
             ? [point.x, 'left', 'width']
             : [point.y, 'top', 'height'];
 
-        // In RTL, the next sibling of a horizontal item is on its left
+        // In RTL, the next sibling is on the left
         const before = pointerPos < rect[startProp] + rect[lengthProp] / 2;
         return before !== (horizontal && css(list, 'direction') === 'rtl')
             ? target
@@ -416,7 +416,7 @@ function isHorizontal(list) {
     const rects = children(list).map(dimensions);
 
     if (rects.length === 1) {
-        // A second item of the same width would fit beside it in a flex row or grid
+        // Would a second item of the same width fit beside it?
         const { display, flexDirection } = css(list, ['display', 'flexDirection']);
         return (
             /flex|grid/.test(display) &&
@@ -432,7 +432,7 @@ function isHorizontal(list) {
     );
 }
 
-// Ignore subpixel overlaps from rounded layouts, e.g. thirds in Firefox
+// Ignore subpixel overlaps, e.g. thirds in Firefox
 function linesIntersect(lineA, lineB) {
     return lineA[1] - lineB[0] > 1 && lineB[1] - lineA[0] > 1;
 }

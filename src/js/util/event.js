@@ -64,15 +64,13 @@ export function createEvent(e, bubbles = true, cancelable = false, detail) {
 }
 
 function getArgs(args) {
-    // Event targets
     args[0] = toEventTargets(args[0]);
 
-    // Event types
     if (isString(args[1])) {
         args[1] = args[1].split(' ');
     }
 
-    // Delegate?
+    // No delegate selector
     if (isFunction(args[2])) {
         args.splice(2, 0, false);
     }

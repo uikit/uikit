@@ -49,7 +49,7 @@ export default {
 
     computed: {
         props(properties, $el) {
-            // Parsing reads computed styles, which must not include a running animation
+            // Parsing reads computed styles, which must not include the animation
             const parse = () => {
                 const stops = {};
                 for (const prop in properties) {
@@ -67,7 +67,7 @@ export default {
             return this.withoutAnimation ? this.withoutAnimation($el, parse) : parse();
         },
 
-        // Keyframes at the stops, the browser interpolates linearly in between
+        // Keyframes at the stops, the browser interpolates in between
         keyframes(properties) {
             const offsets = new Set([0, 1]);
             for (const prop in this.props) {
@@ -308,7 +308,7 @@ function getBackgroundImageDimensions(el) {
         image.src = src;
 
         if (!image.naturalWidth) {
-            // Notify all elements sharing the image, and don't cache the dimensions while loading
+            // Notify all elements sharing the image, don't cache dimensions while loading
             loading[src] ||= new Promise((resolve) =>
                 once(image, 'error load', () => resolve((dimensions[src] = toDimensions(image)))),
             );
@@ -406,26 +406,14 @@ function fillObject(keys, value) {
     return Object.fromEntries(keys.map((prop) => [prop, value]));
 }
 
-/*
- * Inspired by https://gist.github.com/gre/1650294?permalink_comment_id=3477425#gistcomment-3477425
- *
- * linear: 0
- * easeInSine: 0.5
- * easeOutSine: -0.5
- * easeInQuad: 1
- * easeOutQuad: -1
- * easeInCubic: 2
- * easeOutCubic: -2
- * easeInQuart: 3
- * easeOutQuart: -3
- * easeInQuint: 4
- * easeOutQuint: -4
- */
+// Positive values ease in, negative ones ease out:
+// 0: linear, 0.5: sine, 1: quad, 2: cubic, 3: quart, 4: quint
+// https://gist.github.com/gre/1650294?permalink_comment_id=3477425#gistcomment-3477425
 export function ease(percent, easing) {
     return easing >= 0 ? Math.pow(percent, easing + 1) : 1 - Math.pow(1 - percent, 1 - easing);
 }
 
-// Samples `ease()` as a `linear()` easing, supported by all browsers with scroll timelines
+// Samples `ease()` as a `linear()` easing
 export const toEasing = memoize((easing) => {
     if (!easing) {
         return 'linear';

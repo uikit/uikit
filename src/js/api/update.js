@@ -7,7 +7,7 @@ export function initUpdates(instance) {
     instance._scope.add(() => (instance._updates = instance._data = null));
 }
 
-// Updates of all instances queued in the same task are batched: all reads run before all writes
+// Batches the updates of all instances queued in a task: all reads run before all writes
 const queue = new Map();
 let scheduled = false;
 
@@ -33,8 +33,8 @@ function flush() {
     scheduled = false;
     const writes = [];
 
-    // Updates queued while reading are read in this same pass. An instance stays queued until
-    // its reads are done, so updates it queues itself join the types currently being read
+    // Updates queued while reading join this pass. Instances stay queued until read,
+    // so updates they queue themselves join too.
     for (const [instance, types] of queue) {
         try {
             if (!instance._connected) {

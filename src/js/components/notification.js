@@ -88,7 +88,6 @@ export default {
         async close(immediate) {
             clearTimeout(this.timer);
 
-            // Already closing, unless it needs to be removed immediately
             if (this.closing && !immediate) {
                 return;
             }
@@ -101,7 +100,7 @@ export default {
                 messageTransition.cancel(this.$el);
             }
 
-            // Already closed immediately in the meantime
+            // Closed immediately in the meantime
             if (this.closed) {
                 return;
             }
@@ -126,7 +125,7 @@ function transition({ $el, pos, duration }, show) {
     if (show) {
         return messageTransition.from($el, hidden, { duration });
     }
-    // With linear easing, opacity tells us how far the opening animation progressed.
+    // With linear easing, opacity equals the progress of the opening animation
     const from = css($el, ['opacity', margin]);
     return messageTransition.play($el, [from, hidden], { duration: duration * from.opacity });
 }

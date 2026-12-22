@@ -8,7 +8,7 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
     const to = frames(1);
     const follow = followLatest();
 
-    // Empty transforms reset inline styles during dragging but are invalid in keyframes.
+    // Empty transforms reset inline styles while dragging, but are invalid in keyframes
     function frames(progress) {
         return translate(progress, dir).map((frame) =>
             frame.transform === '' ? { ...frame, transform: 'none' } : frame,
@@ -26,7 +26,7 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
         show(duration, percent = 0, linear) {
             const timing = linear ? 'linear' : easing;
 
-            // Keyframes start from percent, leaving no inline styles behind
+            // Keyframes start from percent, without leaving inline styles
             this.reset();
             triggerTranslate(percent);
             const options = notifyTransition(prev, next, dir, percent, duration, timing);
@@ -57,7 +57,7 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
         },
 
         percent() {
-            // The first Lightbox slide only has an incoming animation.
+            // The first Lightbox slide only animates in
             return prev ? percent(prev, next, dir) : 1 - percent(next, next, dir);
         },
 
