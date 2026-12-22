@@ -12,8 +12,10 @@
 - Add options to control an additional switcher container to Accordion component
 - Add `uk-switcher-animation` attribute to override animations for connected Switcher containers
 - Add `inview-margin` option to change the autoplay inview area in Video component
+- Add `inview-queued` option to limit the number of simultaneously playing videos in Video component
 - Add `hover-rewind` option to fast rewind videos after hovering in Video component
 - Add `reduced-motion-time` option to control which frame is shown when autoplay is prevented due to `prefers-reduced-motion` in Video component
+- Add `parallax` autoplay mode and `parallax-start`, `parallax-end`, `parallax-target`, and `parallax-easing` options to Video component
 - Add flex expand height classes to make a nested element fill the remaining height of a container in Flex component
 - Add text balance class to Text component
 - Add margin trim block class to Margin component
@@ -31,18 +33,23 @@
 
 - IMPORTANT: Remove `uk-overflow-auto` attribute. Use `uk-overflow-auto` class and `uk-flex-expand-height-*` classes instead
 - IMPORTANT: Remove `uk-overflow-fade` attribute. Use `uk-overflow-fade-*` classes and `uk-overflow-drag` attribute instead
+- IMPORTANT: Remove `uk-slider-container-offset` class and its Less variables. Use `uk-overflow-offset-x/y` classes instead
 - IMPORTANT: Use heading element with `<a>` inside for the accordion title
 - IMPORTANT: Rename `uk-box-shadow-bottom` class to `uk-floating-shadow`
 - IMPORTANT: Rename `uk-height-max-*` to `uk-max-height-*` in Height component
 - IMPORTANT: Use scroll-driven animations in Parallax component. Browsers without scroll timeline support show the content without parallax effect
 - IMPORTANT: Use scroll-driven animations for parallax options in Grid component. Browsers without scroll timeline support show the grid without parallax effect
 - Sticky `animation` option is a boolean that enables a built-in slide transition. Custom animation classes are no longer applied
+- Refactor selector specificity in Grid, Base, Form and Card components to remove important keywords in Margin and Padding components
 - Refactor classes with single-direction margin to override classes with multiple margin directions in Margin component
+- Use `translate` and `scale` instead of `transform` in Animation, Position, Cover, Modal and Navbar components
+- Respect `prefers-reduced-motion` preference for all autoplay modes in Video component
 - Move logo, dropcap, floating shadow and overflow from utility to their own components
 - Move Search component LESS import to load after the Form component
 - Use `row-gap` for stacked grid columns instead of relying on the `uk-grid` attribute
 - Show switcher content item if no navigation is connected
 - Replace clean-css with cssnano for stylesheet minification
+- Replace esbuild with oxc-minify for JavaScript minification and raise the browser target from Safari 12 to Safari 15.4
 - Use only `inert` instead of `inert` and `aria-hidden` for slides outside the viewport in Slider component
 - Load only metadata for videos with `autoplay: hover` when they come into view in Video component
 - Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
@@ -60,6 +67,7 @@
 - Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
 - Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component
+- Remove `@sticky-animation-duration`, `@sticky-reverse-animation-duration` and `@base-focus-outline-offset` Less variables
 
 ### Fixed
 
@@ -67,12 +75,14 @@
 - Fix single swipe being handled multiple times by nested Switcher and Offcanvas components
 - Fix Offcanvas closing on swipes in a nested Switcher when `swiping` is disabled
 - Fix Height Placeholder resizing after replacing its target element
+- Fix interrupted animations leaving stale state in Alert, Slider, Slideshow and Toggle components
 - Fix items disappearing when dragging between Sortable lists with fade animations
 - Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly
 - Fix extra top margin on stacked notifications after the first notification closes
 - Fix Notification triggering the `close` event twice when closed during its open transition or while already closing
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
+- Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, and keep playing while focus moves within the hover target
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix dropbar closing while hovered after clicking another nav item in Navbar and Dropnav components
 - Fix Navbar briefly becoming transparent when switching between dropdowns that remove its transparency
@@ -87,6 +97,7 @@
 - Fix invalid start value if multiple stops are at 0% in Parallax component
 - Fix unit being ignored if a preceding stop has a position but no unit in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
+- Fix `uk-logo-inverse` with `uk-svg` in Logo component
 
 ## 3.25.34 (December 21, 2026)
 
@@ -574,7 +585,7 @@
 
 ### Changed
 
-- IMPORTANT: Remove `@lightbox-toolbar-icon-*` and `@lightbox-button-*`from Lightbox component
+- IMPORTANT: Remove `@lightbox-toolbar-icon-*` and `@lightbox-button-*` from Lightbox component
 - IMPORTANT: Rename `@lightbox-toolbar-*` to `@lightbox-caption-*` in Lightbox component
 - IMPORTANT: Rename `@lightbox-item-color` to `@lightbox-color` in Lightbox component
 - Set `delay-controls: 0` prevents hiding controls in Lightbox component
@@ -3692,8 +3703,8 @@
 - IMPORTANT: Remove caption from Modal component. Use Lightbox component instead
 - IMPORTANT: Remove lightbox modifier from Modal component. Use Lightbox component instead
 - IMPORTANT: Remove center option from Modal component. Use `uk-margin-auto-vertical` modifier
-- IMPORTANT: Renamed `@modal-dialog-margin-vertical` to `@modal-padding-vertical-s`
-- IMPORTANT: Renamed `@modal-dialog-margin-vertical-xs` to `@modal-padding-vertical`
+- IMPORTANT: Rename `@modal-dialog-margin-vertical` to `@modal-padding-vertical-s`
+- IMPORTANT: Rename `@modal-dialog-margin-vertical-xs` to `@modal-padding-vertical`
 - Refactored Modal component
 - `offsetTop` in Height Viewport component only applies if its element's top position is smaller than half the viewport
 - Larger width for form width x-small
@@ -3764,7 +3775,7 @@
 ### Changed
 
 - IMPORTANT: Move Less/Sass imports into one file. Use `components/_import.less`
-- IMPORTANT: Renamed `transition` option to `easing` in Scroll component
+- IMPORTANT: Rename `transition` option to `easing` in Scroll component
 - Improve flip behaviour in Drop component
 - Improve `class` handling
 
