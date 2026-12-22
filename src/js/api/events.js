@@ -74,14 +74,19 @@ export function scroll({ el = ({ $el }) => $el, ...options } = {}) {
     };
 }
 
+// Handled `pointerdown` events, to trigger once for nested components
+const swipes = new WeakSet();
+
 export function swipe(options) {
     return {
         name: pointerDown,
         passive: true,
         handler(e) {
-            if (!isTouch(e)) {
+            if (!isTouch(e) || swipes.has(e)) {
                 return;
             }
+
+            swipes.add(e);
 
             const pos = getEventPos(e);
             const target = 'tagName' in e.target ? e.target : parent(e.target);

@@ -132,6 +132,8 @@ export default {
         {
             name: 'swipeLeft swipeRight',
 
+            filter: ({ swiping }) => swiping,
+
             handler(e) {
                 if (this.isToggled() && endsWith(e.type, 'Left') ^ this.flip) {
                     this.hide();
