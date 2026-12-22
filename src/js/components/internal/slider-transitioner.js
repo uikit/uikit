@@ -1,20 +1,23 @@
-import { children, clamp, createAnimation, css, dimensions, includes, isRtl } from 'uikit-util';
+import { clamp, createAnimation, css, includes, isRtl } from 'uikit-util';
 import {
     followLatest,
     notifyTransition,
     translate,
     triggerUpdate,
 } from '../../mixin/internal/transition-utils';
-import { getElLeft, getItems, getLeft, getWidth } from './slider-geometry';
+import { getItems, getLeft } from './slider-geometry';
 
 const transition = createAnimation();
 const sign = isRtl ? -1 : 1;
 
-export default function (prev, next, dir, { center, easing, list }) {
+export default function (prev, next, dir, { center, easing, geometry, list }) {
+    const { slides, width, widths, offsets, totalWidth } = geometry;
+    const prevIndex = slides.indexOf(prev);
+    const nextIndex = slides.indexOf(next);
     const from = prev
-        ? getLeft(prev, list, center)
-        : getLeft(next, list, center) + dimensions(next).width * dir;
-    const to = next ? getLeft(next, list, center) : from + dimensions(prev).width * dir * sign;
+        ? getLeft(geometry, prev, center)
+        : getLeft(geometry, next, center) + widths[nextIndex] * dir;
+    const to = next ? getLeft(geometry, next, center) : from + widths[prevIndex] * dir * sign;
     const follow = followLatest();
 
     return {
@@ -27,7 +30,7 @@ export default function (prev, next, dir, { center, easing, list }) {
             this.cancel();
             this.translate(percent);
 
-            const { itemIn, itemOut } = getItems(list, prev, next, center);
+            const { itemIn, itemOut } = getItems(geometry, prev, next, center);
             const options = notifyTransition(itemOut, itemIn, dir, percent, duration, timing);
 
             const transform = translate(-to * sign, 'px');
@@ -45,23 +48,21 @@ export default function (prev, next, dir, { center, easing, list }) {
         translate(percent) {
             if (percent !== this.percent()) {
                 const remaining = this.getDistance() * dir * sign * (1 - percent);
-                const x = clamp(remaining - to, -getWidth(list), dimensions(list).width);
+                const x = clamp(remaining - to, -totalWidth, width);
                 css(list, 'transform', translate(x * sign, 'px'));
             }
 
-            const { actives, itemIn, itemOut } = getItems(list, prev, next, center);
+            const { actives, itemIn, itemOut } = getItems(geometry, prev, next, center);
 
             percent = prev ? clamp(percent, -1, 1) : 0;
 
-            const refLeft = getElLeft(prev || next, list);
-            for (const slide of children(list)) {
+            const refLeft = offsets[prev ? prevIndex : nextIndex];
+            for (const [i, slide] of slides.entries()) {
                 const isActive = includes(actives, slide);
                 const isIn = slide === itemIn;
                 const isOut = slide === itemOut;
                 const translateIn =
-                    isIn ||
-                    (!isOut &&
-                        (isActive || (dir * sign === -1) ^ (getElLeft(slide, list) > refLeft)));
+                    isIn || (!isOut && (isActive || (dir * sign === -1) ^ (offsets[i] > refLeft)));
 
                 triggerUpdate(slide, `itemtranslate${translateIn ? 'in' : 'out'}`, {
                     dir,

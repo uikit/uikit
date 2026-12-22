@@ -4,8 +4,6 @@ import {
     children,
     css,
     data,
-    dimensions,
-    findIndex,
     getIndex,
     includes,
     isVisible,
@@ -19,7 +17,14 @@ import Slider, { speedUp } from '../mixin/slider';
 import SliderParallax from '../mixin/slider-parallax';
 import SliderReactive from '../mixin/slider-reactive';
 import SliderPreload from './internal/slider-preload';
-import { getActives, getItems, getMax, getWidth } from './internal/slider-geometry';
+import {
+    getActives,
+    getItems,
+    isFinite,
+    measure,
+    measureWidths,
+    sum,
+} from './internal/slider-geometry';
 import Transitioner from './internal/slider-transitioner';
 
 export default {
@@ -39,12 +44,8 @@ export default {
     },
 
     computed: {
-        slideWidths() {
-            return this.slides.map((el) => dimensions(el).width);
-        },
-
         finite({ finite }) {
-            return finite || isFinite(this.list, this.center);
+            return finite || isFinite(measureWidths(this.list, this.slides), this.center);
         },
 
         maxIndex() {
@@ -57,14 +58,14 @@ export default {
             }
 
             let lft = 0;
-            const max = getMax(this.list);
-            const index = findIndex(this.slides, (el) => {
+            const { widths, max } = measureWidths(this.list, this.slides);
+            const index = widths.findIndex((width) => {
                 // 0.005: Firefox reports different widths for calc(100% / 3)
                 if (lft >= max - 0.005) {
                     return true;
                 }
 
-                lft += dimensions(el).width;
+                lft += width;
             });
 
             return ~index ? index : this.length - 1;
@@ -77,9 +78,9 @@ export default {
 
             let left = 0;
             const sets = [];
-            const width = dimensions(this.list).width;
+            const { width, widths } = measureWidths(this.list, this.slides);
             for (let i = 0; i < this.length; i++) {
-                const slideWidth = dimensions(this.slides[i]).width;
+                const slideWidth = widths[i];
 
                 if (left + slideWidth > width) {
                     left = 0;
@@ -88,10 +89,7 @@ export default {
                 if (this.center) {
                     if (
                         left < width / 2 &&
-                        left +
-                            slideWidth +
-                            dimensions(this.slides[getIndex(i + 1, this.slides)]).width / 2 >
-                            width / 2
+                        left + slideWidth + widths[getIndex(i + 1, this.slides)] / 2 > width / 2
                     ) {
                         sets.push(i);
                         left = (width - slideWidth) / 2;
@@ -187,10 +185,9 @@ export default {
 
             const index =
                 this.dir < 0 || !this.slides[this.prevIndex] ? this.index : this.prevIndex;
-            const avgWidth = getWidth(this.list) / this.length;
-            this.duration =
-                speedUp(avgWidth / this.velocity) *
-                (dimensions(this.slides[index]).width / avgWidth);
+            const { widths, totalWidth } = measureWidths(this.list, this.slides);
+            const avgWidth = totalWidth / this.length;
+            this.duration = speedUp(avgWidth / this.velocity) * (widths[index] / avgWidth);
 
             this.reorder();
         },
@@ -198,7 +195,12 @@ export default {
         itemshow() {
             if (~this.prevIndex) {
                 const { list, slides, center, prevIndex, index } = this;
-                const { itemIn } = getItems(list, slides[prevIndex], slides[index], center);
+                const { itemIn } = getItems(
+                    measure(list, slides),
+                    slides[prevIndex],
+                    slides[index],
+                    center,
+                );
                 addClass(itemIn, this.clsActive);
             }
             this.updateActiveClasses(this.prevIndex);
@@ -211,53 +213,52 @@ export default {
 
     methods: {
         _createTransitioner(prev, next, dir, options) {
-            const { list, center } = this;
-            return Transitioner(prev, next, dir, { ...options, list, center });
+            const { list, slides, center } = this;
+            const geometry = measure(list, slides);
+            return Transitioner(prev, next, dir, { ...options, list, geometry, center });
         },
 
         reorder() {
-            if (this.finite) {
-                css(this.slides, 'order', '');
-                return;
+            const { slides, dir } = this;
+            const orders = slides.map(() => '');
+
+            if (!this.finite) {
+                const index = dir > 0 && slides[this.prevIndex] ? this.prevIndex : this.index;
+
+                for (const i of slides.keys()) {
+                    if (dir > 0 && i < index) {
+                        orders[i] = 1;
+                    } else if (dir < 0 && i >= this.index) {
+                        orders[i] = -1;
+                    }
+                }
+
+                if (this.center) {
+                    const { width, widths } = measureWidths(this.list, this.slides);
+                    let left = (width - widths[index]) / 2;
+                    let j = 0;
+
+                    while (left > 0) {
+                        const slideIndex = this.getIndex(--j + index, index);
+
+                        orders[slideIndex] = slideIndex > index ? -2 : -1;
+                        left -= widths[slideIndex];
+                    }
+                }
             }
 
-            const index = this.dir > 0 && this.slides[this.prevIndex] ? this.prevIndex : this.index;
-
-            this.slides.forEach((slide, i) =>
-                css(
-                    slide,
-                    'order',
-                    this.dir > 0 && i < index ? 1 : this.dir < 0 && i >= this.index ? -1 : '',
-                ),
-            );
-
-            if (!this.center || !this.length) {
-                return;
-            }
-
-            const next = this.slides[index];
-            let width = (dimensions(this.list).width - dimensions(next).width) / 2;
-            const orders = [];
-            let j = 0;
-
-            while (width > 0) {
-                const slideIndex = this.getIndex(--j + index, index);
-                const slide = this.slides[slideIndex];
-
-                orders.push([slide, slideIndex > index ? -2 : -1]);
-                width -= dimensions(slide).width;
-            }
-
-            for (const [slide, order] of orders) {
-                css(slide, 'order', order);
-            }
+            slides.forEach((slide, i) => css(slide, 'order', orders[i]));
         },
 
         updateActiveClasses(currentIndex = this.index) {
             const { list, slides, center } = this;
             const actives =
                 this.active === 'all'
-                    ? getActives(list, slides[currentIndex] || slides[this.index], center)
+                    ? getActives(
+                          measure(list, slides),
+                          slides[currentIndex] || slides[this.index],
+                          center,
+                      )
                     : [slides[this.getValidIndex(currentIndex)]];
 
             const activeClasses = [
@@ -291,30 +292,30 @@ export default {
         },
 
         getAdjacentSlides() {
-            const { width } = dimensions(this.list);
+            const { width, widths } = measureWidths(this.list, this.slides);
             const left = -width;
             const right = width * 2;
-            const slideWidth = dimensions(this.slides[this.index]).width;
+            const slideWidth = widths[this.index];
             const slideLeft = this.center ? (width - slideWidth) / 2 : 0;
             const slides = new Set();
             for (const i of [-1, 1]) {
                 let currentLeft = slideLeft + (i > 0 ? slideWidth : 0);
                 let j = 0;
                 do {
-                    const slide = this.slides[this.getIndex(this.index + i + j++ * i)];
-                    currentLeft += dimensions(slide).width * i;
-                    slides.add(slide);
+                    const index = this.getIndex(this.index + i + j++ * i);
+                    currentLeft += widths[index] * i;
+                    slides.add(this.slides[index]);
                 } while (this.length > j && currentLeft > left && currentLeft < right);
             }
             return [...slides];
         },
 
         getIndexAt(percent) {
-            const widths = this.slideWidths;
+            const { widths, totalWidth } = measureWidths(this.list, this.slides);
             const width = (i) => widths.at(i) ?? 0;
             let index = -1;
             const scrollDist = this.center
-                ? sum(widths) - (width(0) + width(-1)) / 2
+                ? totalWidth - (width(0) + width(-1)) / 2
                 : sum(widths.slice(0, this.maxIndex));
 
             let dist = percent * scrollDist;
@@ -331,53 +332,3 @@ export default {
         },
     },
 };
-
-function isFinite(list, center) {
-    const slides = list ? children(list) : [];
-    if (slides.length < 2) {
-        return true;
-    }
-
-    const { width: listWidth } = dimensions(list);
-    const widths = slides.map((slide) => dimensions(slide).width);
-    if (!center) {
-        return Math.ceil(sum(widths)) < Math.trunc(listWidth + Math.max(0, ...widths));
-    }
-
-    const listHalf = Math.trunc(listWidth / 2);
-    for (const [index, slideWidth] of widths.entries()) {
-        const slidesInView = new Set([index]);
-
-        let diff = 0;
-        for (const i of [-1, 1]) {
-            let left = slideWidth / 2;
-
-            let j = 0;
-
-            while (left < listHalf) {
-                const nextIndex = getIndex(index + i + j++ * i, slides);
-
-                if (slidesInView.has(nextIndex)) {
-                    return true;
-                }
-
-                left += widths[nextIndex];
-                slidesInView.add(nextIndex);
-            }
-            diff = Math.max(
-                diff,
-                (slideWidth + widths[getIndex(index + i, slides)]) / 2 - (left - listHalf),
-            );
-        }
-
-        if (Math.trunc(diff) > sum(widths.filter((_, i) => !slidesInView.has(i)))) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-function sum(values) {
-    return values.reduce((total, value) => total + value, 0);
-}
