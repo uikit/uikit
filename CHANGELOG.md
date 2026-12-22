@@ -77,6 +77,7 @@
 - Fix dropbar closing while hovered after clicking another nav item in Navbar and Dropnav components
 - Fix Navbar briefly becoming transparent when switching between dropdowns that remove its transparency
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
+- Fix slide translate in and out events being triggered twice on resize in Slider component
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
