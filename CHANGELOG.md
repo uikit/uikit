@@ -98,6 +98,7 @@
 - Fix unit being ignored if a preceding stop has a position but no unit in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
 - Fix `uk-logo-inverse` with `uk-svg` in Logo component
+- Fix content jumping when an animated sticky becomes inactive, e.g. at its `media` breakpoint, in Sticky component
 
 ## 3.25.34 (December 21, 2026)
 

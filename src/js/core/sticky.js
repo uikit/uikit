@@ -69,7 +69,6 @@ export default {
     },
 
     beforeDisconnect() {
-        slideTransition.cancel(this.$el);
         if (this.isFixed) {
             this.hide();
             removeClass(this.target, this.clsInactive);
@@ -153,7 +152,7 @@ export default {
                 const hide = this.isFixed && types.has('update');
                 if (hide) {
                     preventTransition(this.target);
-                    this.hide();
+                    this.setFixed(false);
                 }
 
                 if (!this.active) {
@@ -162,7 +161,7 @@ export default {
                 }
 
                 if (hide) {
-                    this.show();
+                    this.setFixed(true);
                 }
 
                 const viewport = toPx('100vh', 'height');
@@ -303,16 +302,7 @@ export default {
 
             write(data, types) {
                 const isScrollUpdate = types.has('scroll');
-                const {
-                    initTimestamp = 0,
-                    dir,
-                    prevDir,
-                    scroll,
-                    prevScroll = 0,
-                    position,
-                    start,
-                    below,
-                } = data;
+                const { initTimestamp = 0, dir, prevDir, scroll, prevScroll = 0, below } = data;
 
                 if (
                     scroll < 0 ||
@@ -337,42 +327,26 @@ export default {
                     return;
                 }
 
-                if (
-                    this.inactive ||
-                    scroll < start ||
-                    (this.showOnUp &&
-                        (scroll <= start ||
-                            (dir === 'down' && isScrollUpdate) ||
-                            (dir === 'up' && !this.isFixed && !below)))
-                ) {
-                    if (!this.isFixed) {
-                        return;
-                    }
+                if (this.inactive) {
+                    return this.hide();
+                }
 
-                    if (this.animation && below) {
-                        if (isLeaving(this)) {
-                            return;
-                        }
-                        slide(this, false, position).then((completed) => completed && this.hide());
-                    } else {
-                        slideTransition.cancel(this.$el);
-                        this.hide();
-                    }
-                } else if (this.isFixed) {
+                const animate = this.animation && below;
+
+                if (!shouldShow(this, data, isScrollUpdate)) {
+                    return this.hide(animate);
+                }
+
+                if (this.isFixed) {
                     // Back in range while leaving. Ignore updates like a resizing navbar.
                     if (isScrollUpdate && isLeaving(this)) {
-                        slide(this, true, position);
+                        slide(this, true);
                     }
 
-                    this.update();
-                } else if (this.animation && below) {
-                    this.show();
-                    slide(this, true, position);
-                } else {
-                    slideTransition.cancel(this.$el);
-                    preventTransition(this.target);
-                    this.show();
+                    return this.update();
                 }
+
+                this.show(animate);
             },
 
             events: ['resize', 'resizeViewport', 'scroll'],
@@ -380,23 +354,48 @@ export default {
     ],
 
     methods: {
-        show() {
-            this.isFixed = true;
-            this.update();
-            this.placeholder.hidden = false;
+        show(animate) {
+            if (!animate) {
+                slideTransition.cancel(this.$el);
+                preventTransition(this.target);
+            }
+
+            this.setFixed(true);
+
+            if (animate) {
+                slide(this, true);
+            }
         },
 
-        hide() {
-            const { offset, sticky } = this._data;
-            this.setActive(false);
-            removeClass(this.$el, this.clsFixed, this.clsBelow);
-            if (sticky) {
-                css(this.$el, 'top', offset);
-            } else {
-                reset(this.$el);
+        hide(animate) {
+            if (!this.isFixed) {
+                return;
             }
-            this.placeholder.hidden = true;
-            this.isFixed = false;
+
+            if (!animate) {
+                slideTransition.cancel(this.$el);
+                this.setFixed(false);
+            } else if (!isLeaving(this)) {
+                slide(this, false).then((completed) => completed && this.setFixed(false));
+            }
+        },
+
+        setFixed(fixed) {
+            if (fixed) {
+                this.isFixed = true;
+                this.update();
+            } else {
+                const { offset, sticky } = this._data;
+                this.setActive(false);
+                removeClass(this.$el, this.clsFixed, this.clsBelow);
+                if (sticky) {
+                    css(this.$el, 'top', offset);
+                } else {
+                    reset(this.$el);
+                }
+                this.isFixed = false;
+            }
+            this.placeholder.hidden = !fixed;
         },
 
         update() {
@@ -468,6 +467,18 @@ function parseProp(value, el, propOffset, padding) {
     }
 }
 
+function shouldShow(cmp, { scroll, start, dir, below }, isScrollUpdate) {
+    if (scroll < start) {
+        return false;
+    }
+
+    if (!cmp.showOnUp) {
+        return true;
+    }
+
+    return scroll > start && (dir === 'up' ? cmp.isFixed || below : !isScrollUpdate);
+}
+
 function coerce(value) {
     if (value === 'true') {
         return true;
@@ -483,10 +494,10 @@ function reset(el) {
 
 const slideTransition = createAnimation();
 
-function slide(cmp, show, position) {
+function slide(cmp, show) {
     const el = cmp.$el;
     const hidden = {
-        translate: `0 ${position === 'bottom' ? '' : '-'}100%`,
+        translate: `0 ${cmp._data.position === 'bottom' ? '' : '-'}100%`,
         opacity: 0,
     };
     const visible = { translate: '0 0', opacity: 1 };
