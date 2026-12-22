@@ -1,6 +1,5 @@
 import { $$, addClass, css, hasClass, offset, removeClass } from 'uikit-util';
 import { awaitTimeout } from '../util/await';
-import { active } from './drop';
 import Dropnav from './dropnav';
 
 const clsNavbarTransparent = 'uk-navbar-transparent';
@@ -63,7 +62,16 @@ export default {
             async handler() {
                 await awaitTimeout();
 
-                if (this._transparent && (!active || !this.dropContainer.contains(active.$el))) {
+                if (!this._transparent) {
+                    return;
+                }
+
+                const isOpen = $$('.uk-drop', this.dropContainer).some(
+                    (el) =>
+                        this.getTransparentMode(el) === 'remove' &&
+                        this.getDropdown(el)?.isToggled(),
+                );
+                if (!isOpen) {
                     addClass(this.navbarContainer, clsNavbarTransparent);
                     this._transparent = null;
                 }

@@ -40,7 +40,7 @@ import Togglable from '../mixin/togglable';
 import { preventBackgroundScroll } from '../util/scroll';
 import { MouseTracker } from './internal/mouse-tracker';
 
-export let active;
+let active;
 
 export default {
     mixins: [Class, Container, Position, Togglable],
