@@ -54,12 +54,19 @@ export default {
                 const stops = {};
                 for (const prop in properties) {
                     if (prop in props && !isUndefined(properties[prop])) {
-                        stops[prop] = properties[prop].slice();
+                        stops[prop] = parseStops(
+                            properties[prop].length === 1
+                                ? [getInitialValue(prop, $el), ...properties[prop]]
+                                : properties[prop],
+                        );
                     }
                 }
                 const result = {};
                 for (const prop in stops) {
-                    result[prop] = props[prop](prop, $el, stops[prop], stops, properties);
+                    result[prop] = {
+                        offsets: stops[prop].map(([, percent]) => percent),
+                        setCss: props[prop](prop, $el, stops[prop], stops, properties),
+                    };
                 }
                 return result;
             };
@@ -68,13 +75,12 @@ export default {
         },
 
         // Keyframes at the stops, the browser interpolates in between
-        keyframes(properties) {
+        keyframes() {
             const offsets = new Set([0, 1]);
             for (const prop in this.props) {
-                const stops = parseStops(properties[prop]).map(([, percent]) => percent);
-                stops.forEach((percent, i) =>
+                this.props[prop].offsets.forEach((percent, i, percents) =>
                     // Two stops at the same percent jump right after it
-                    offsets.add(clamp(percent === stops[i - 1] ? percent + 1e-9 : percent)),
+                    offsets.add(clamp(percent === percents[i - 1] ? percent + 1e-9 : percent)),
                 );
             }
 
@@ -98,7 +104,7 @@ export default {
         getCss(percent, willChange = true) {
             const css = {};
             for (const prop in this.props) {
-                this.props[prop](css, clamp(percent));
+                this.props[prop].setCss(css, clamp(percent));
             }
             if (willChange) {
                 css.willChange = Object.keys(css).map(propName).join(',');
@@ -118,17 +124,13 @@ function transformFn(prop, el, stops) {
     } else if (prop === 'scale') {
         unit = '';
         transformFn = (stop) =>
-            getUnit([stop])
+            getUnit([[stop]])
                 ? toPx(stop, 'width', el, true) /
                   el[`offset${stop.endsWith?.('vh') ? 'Height' : 'Width'}`]
                 : toFloat(stop);
     }
 
-    if (stops.length === 1) {
-        stops.unshift(prop === 'scale' ? 1 : 0);
-    }
-
-    stops = parseStops(stops, transformFn);
+    stops = mapStops(stops, transformFn);
 
     return (css, percent) => {
         css.transform = `${css.transform || ''} ${prop}(${getValue(stops, percent)}${unit})`;
@@ -136,11 +138,7 @@ function transformFn(prop, el, stops) {
 }
 
 function colorFn(prop, el, stops) {
-    if (stops.length === 1) {
-        stops.unshift(getCssValue(el, prop, ''));
-    }
-
-    stops = parseStops(stops, (stop) => parseColor(el, stop));
+    stops = mapStops(stops, (stop) => parseColor(el, stop));
 
     return (css, percent) => {
         const [start, end, p] = getStop(stops, percent);
@@ -164,13 +162,9 @@ function parseColor(el, color) {
 }
 
 function filterFn(prop, el, stops) {
-    if (stops.length === 1) {
-        stops.unshift(0);
-    }
-
     const unit = getUnit(stops) || { blur: 'px', hue: 'deg' }[prop] || '%';
     prop = { fopacity: 'opacity', hue: 'hue-rotate' }[prop] || prop;
-    stops = parseStops(stops);
+    stops = mapStops(stops);
 
     return (css, percent) => {
         const value = getValue(stops, percent);
@@ -179,11 +173,7 @@ function filterFn(prop, el, stops) {
 }
 
 function cssPropFn(prop, el, stops) {
-    if (stops.length === 1) {
-        stops.unshift(getCssValue(el, prop, ''));
-    }
-
-    stops = parseStops(stops);
+    stops = mapStops(stops);
 
     return (css, percent) => {
         css[prop] = getValue(stops, percent);
@@ -191,13 +181,9 @@ function cssPropFn(prop, el, stops) {
 }
 
 function strokeFn(prop, el, stops) {
-    if (stops.length === 1) {
-        stops.unshift(0);
-    }
-
     const unit = getUnit(stops);
     const length = getMaxPathLength(el);
-    stops = parseStops(stops, (stop) => {
+    stops = mapStops(stops, (stop) => {
         stop = toFloat(stop);
         return unit === '%' ? (stop * length) / 100 : stop;
     });
@@ -215,12 +201,8 @@ function strokeFn(prop, el, stops) {
 }
 
 function backgroundFn(prop, el, stops, props, { bgSize: [width, height] = [] }) {
-    if (stops.length === 1) {
-        stops.unshift(0);
-    }
-
     const attr = prop === 'bgy' ? 'height' : 'width';
-    props[prop] = parseStops(stops, (stop) => toPx(stop, attr, el));
+    props[prop] = mapStops(stops, (stop) => toPx(stop, attr, el));
 
     const bgProps = ['bgx', 'bgy'].filter((prop) => prop in props);
     if (bgProps.length === 2 && prop === 'bgx') {
@@ -328,46 +310,52 @@ function toDimensions(image) {
     };
 }
 
-function parseStops(stops, fn = toFloat) {
-    const result = [];
-    const { length } = stops;
-    let nullIndex = 0;
-    for (let i = 0; i < length; i++) {
-        let [value, percent] = isString(stops[i])
-            ? stops[i].trim().split(/ (?![^(]*\))/)
-            : [stops[i]];
-        value = fn(value);
-        percent = percent ? toFloat(percent) / 100 : null;
+// The value a single stop animates from
+function getInitialValue(prop, el) {
+    if (props[prop] === colorFn || props[prop] === cssPropFn) {
+        return getCssValue(el, prop, '');
+    }
+    return prop === 'scale' ? 1 : 0;
+}
 
-        if (i === 0) {
-            percent ??= 0;
-            if (percent) {
-                result.push([value, 0]);
-            }
-        } else if (i === length - 1) {
-            percent ??= 1;
-            if (percent !== 1) {
-                result.push([value, percent]);
-                percent = 1;
-            }
-        }
+// Resolves stops to [value, percent] pairs, covering the range from 0 to 1
+function parseStops(stops) {
+    const result = stops.map((stop) => {
+        const [value, percent] = isString(stop) ? stop.trim().split(/ (?![^(]*\))/) : [stop];
+        return [value, percent ? toFloat(percent) / 100 : null];
+    });
 
-        result.push([value, percent]);
+    const first = result[0];
+    const last = result[result.length - 1];
+    first[1] ??= 0;
+    last[1] ??= 1;
 
+    // Distribute stops without a percentage evenly between their neighbors
+    let prev = 0;
+    result.forEach(([, percent], i) => {
         if (percent === null) {
-            nullIndex++;
-        } else if (nullIndex) {
-            const leftPercent = result[i - nullIndex - 1][1];
-            const p = (percent - leftPercent) / (nullIndex + 1);
-            for (let j = nullIndex; j > 0; j--) {
-                result[i - j][1] = leftPercent + p * (nullIndex - j + 1);
-            }
-
-            nullIndex = 0;
+            return;
         }
+        const start = result[prev][1];
+        const step = (percent - start) / (i - prev);
+        for (let j = prev + 1; j < i; j++) {
+            result[j][1] = start + step * (j - prev);
+        }
+        prev = i;
+    });
+
+    if (first[1] !== 0) {
+        result.unshift([first[0], 0]);
+    }
+    if (last[1] !== 1) {
+        result.push([last[0], 1]);
     }
 
     return result;
+}
+
+function mapStops(stops, fn = toFloat) {
+    return stops.map(([value, percent]) => [fn(value), percent]);
 }
 
 function getStop(stops, percent) {
@@ -375,7 +363,8 @@ function getStop(stops, percent) {
     return [
         stops[index - 1][0],
         stops[index][0],
-        (percent - stops[index - 1][1]) / (stops[index][1] - stops[index - 1][1]),
+        // Two stops at 0% divide zero by zero
+        (percent - stops[index - 1][1]) / (stops[index][1] - stops[index - 1][1]) || 0,
     ];
 }
 
@@ -385,14 +374,13 @@ function getValue(stops, percent) {
 }
 
 const unitRe = /^-?\d+(?:\.\d+)?(\S+)?/;
-function getUnit(stops, defaultUnit) {
-    for (const stop of stops) {
-        const match = stop.match?.(unitRe);
-        if (match) {
+function getUnit(stops) {
+    for (const [value] of stops) {
+        const match = value.match?.(unitRe);
+        if (match?.[1]) {
             return match[1];
         }
     }
-    return defaultUnit;
 }
 
 function getCssValue(el, prop, value) {

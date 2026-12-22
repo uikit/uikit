@@ -83,6 +83,9 @@
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
 - Fix parallax not updating on viewport height changes in Slider and Slideshow components
 - Fix `stroke` option with asymmetric stops or explicit percentages in Parallax component
+- Fix position of stops without a percentage if the first stop is after 0% or the last stop is before 100% in Parallax component
+- Fix invalid start value if multiple stops are at 0% in Parallax component
+- Fix unit being ignored if a preceding stop has a position but no unit in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
 
 ## 3.25.34 (December 21, 2026)
