@@ -120,6 +120,8 @@ export default {
         {
             name: 'keydown',
 
+            self: true,
+
             filter: (toggle) => isClickable(toggle) && !isTag(toggle.$el, 'input'),
 
             handler(e) {
