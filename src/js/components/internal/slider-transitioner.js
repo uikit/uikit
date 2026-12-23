@@ -21,8 +21,6 @@ export default function (prev, next, dir, { center, easing, geometry, list }) {
     const follow = followLatest();
 
     return {
-        dir,
-
         show(duration, percent = 0, linear) {
             const timing = linear ? 'linear' : easing;
 

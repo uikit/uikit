@@ -21,8 +21,6 @@ export default function Transitioner(prev, next, dir, { animation, easing }) {
     }
 
     return {
-        dir,
-
         show(duration, percent = 0, linear) {
             const timing = linear ? 'linear' : easing;
 

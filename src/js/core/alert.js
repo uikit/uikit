@@ -8,10 +8,6 @@ export default {
 
     args: 'animation',
 
-    props: {
-        close: String,
-    },
-
     data: {
         animation: [true],
         selClose: '.uk-alert-close',

@@ -46,7 +46,6 @@ export default {
         clsPlaceholder: [String, 'uk-sortable-placeholder'],
         clsDrag: [String, 'uk-sortable-drag'],
         clsDragState: [String, 'uk-drag'],
-        clsBase: [String, 'uk-sortable'],
         clsNoDrag: [String, 'uk-sortable-nodrag'],
         clsEmpty: [String, 'uk-sortable-empty'],
         clsCustom: [String, ''],

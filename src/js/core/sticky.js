@@ -349,7 +349,7 @@ export default {
                 this.show(animate);
             },
 
-            events: ['resize', 'resizeViewport', 'scroll'],
+            events: ['resize', 'scroll'],
         },
     ],
 

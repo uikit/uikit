@@ -5,7 +5,6 @@ import {
     css,
     endsWith,
     hasClass,
-    isVisible,
     parent,
     removeClass,
     unwrap,
@@ -55,16 +54,6 @@ export default {
         transitionElement({ mode }) {
             return mode === 'reveal' ? parent(this.panel) : this.panel;
         },
-    },
-
-    update: {
-        read() {
-            if (this.isToggled() && !isVisible(this.$el)) {
-                this.hide();
-            }
-        },
-
-        events: ['resize'],
     },
 
     events: [

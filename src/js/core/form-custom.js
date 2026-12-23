@@ -13,10 +13,6 @@ export default {
     computed: {
         input: (_, $el) => $(selInput, $el),
 
-        state() {
-            return this.input.nextElementSibling;
-        },
-
         target({ target }, $el) {
             return (
                 target &&
