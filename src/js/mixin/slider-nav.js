@@ -15,8 +15,8 @@ import {
     toggleClass,
 } from 'uikit-util';
 import { generateId } from '../api/instance';
-import { getNavigationIndex, keyMap } from '../util/keys';
-import { maybeDefaultPreventClick } from './event';
+import { getNavigationIndex } from '../util/keys';
+import { isClickOrSpace, maybeDefaultPreventClick } from './event';
 
 export default {
     i18n: {
@@ -138,10 +138,7 @@ export default {
             filter: ({ parallax }) => !parallax,
 
             handler(e) {
-                if (
-                    e.target.closest('a,button') &&
-                    (e.type === 'click' || e.keyCode === keyMap.SPACE)
-                ) {
+                if (e.target.closest('a,button') && isClickOrSpace(e)) {
                     maybeDefaultPreventClick(e);
                     this.show(data(e.current, this.attrItem));
                 }

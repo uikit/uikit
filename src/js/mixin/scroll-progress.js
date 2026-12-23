@@ -1,7 +1,7 @@
 import { query, scrolledOver } from 'uikit-util';
 import { scroll } from '../api/events';
 import { scrollRangeResize } from '../api/observables';
-import { ease } from './parallax';
+import { ease } from '../util/ease';
 
 // Scroll progress for effects which cannot run on a scroll timeline
 export default {

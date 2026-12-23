@@ -1,8 +1,7 @@
 import { $, $$, findIndex, isElement, isTag, matches, on, parents, uniqueBy } from 'uikit-util';
 import { parseOptions } from '../api/options';
+import { selDisabled } from '../mixin/event';
 import LightboxPanel from './lightbox-panel';
-
-const selDisabled = '.uk-disabled *, .uk-disabled, [disabled]';
 
 export default {
     install,

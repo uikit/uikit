@@ -1,6 +1,6 @@
 import { $$, boxModelAdjust, css, dimensions, isVisible, pick } from 'uikit-util';
 import { resize } from '../api/observables';
-import { getRows } from './margin';
+import { getRows } from '../util/rows';
 
 export default {
     args: 'target',

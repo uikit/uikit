@@ -1,8 +1,9 @@
 import { isVisible, parent, query, scrollRange } from 'uikit-util';
 import { viewport } from '../api/events';
 import { resize, scrollRangeResize } from '../api/observables';
-import Parallax, { ease, toEasing } from '../mixin/parallax';
+import Parallax, { toEasing } from '../mixin/parallax';
 import ScrollTimeline, { hasScrollTimeline } from '../mixin/scroll-timeline';
+import { ease } from '../util/ease';
 
 export default {
     mixins: [Parallax, ScrollTimeline],

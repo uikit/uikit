@@ -22,8 +22,7 @@ import { generateId } from '../api/instance';
 import { lazyload } from '../api/observables';
 import Class from '../mixin/class';
 import Connect from '../mixin/connect';
-import { maybeDefaultPreventClick } from '../mixin/event';
-import { keyMap } from '../util/keys';
+import { isClickOrSpace, maybeDefaultPreventClick } from '../mixin/event';
 
 const transitions = new WeakMap();
 const heightTransition = createAnimation();
@@ -123,7 +122,7 @@ export default {
             delegate: ({ targets }) => targets,
 
             handler(e) {
-                if (e.type === 'keydown' && e.keyCode !== keyMap.SPACE) {
+                if (!isClickOrSpace(e)) {
                     return;
                 }
 

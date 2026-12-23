@@ -18,8 +18,7 @@ import {
 } from 'uikit-util';
 import { parseOptions } from '../api/options';
 import Animate from '../mixin/animate';
-import { maybeDefaultPreventClick } from '../mixin/event';
-import { keyMap } from '../util/keys';
+import { isClickOrSpace, maybeDefaultPreventClick } from '../mixin/event';
 
 export default {
     mixins: [Animate],
@@ -72,7 +71,7 @@ export default {
         delegate: ({ attrItem }) => `[${attrItem}],[data-${attrItem}]`,
 
         handler(e) {
-            if (e.type === 'keydown' && e.keyCode !== keyMap.SPACE) {
+            if (!isClickOrSpace(e)) {
                 return;
             }
 

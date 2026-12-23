@@ -1,5 +1,5 @@
 import { children, createAnimation, css, isInView, offset, toFloat } from 'uikit-util';
-import { getRows } from '../../core/margin';
+import { getRows } from '../../util/rows';
 import { begin, updateComponents } from './animate-utils';
 
 const animation = createAnimation();

@@ -1,9 +1,14 @@
-import { pointerCancel, pointerDown, pointerUp } from '../util/env';
-import { on, once } from '../util/event';
+import { on, once, pointerCancel, pointerDown, pointerUp } from 'uikit-util';
 import { keyMap } from '../util/keys';
 
 // Matches keyboard focus on or inside an element, unlike `:focus-within`
 export const selFocusVisible = ':focus-visible,:has(:focus-visible)';
+
+export const selDisabled = '.uk-disabled *, .uk-disabled, [disabled]';
+
+export function isClickOrSpace({ type, keyCode }) {
+    return type === 'click' || keyCode === keyMap.SPACE;
+}
 
 export function maybeDefaultPreventClick(e) {
     if (

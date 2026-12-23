@@ -15,10 +15,8 @@ import {
 } from 'uikit-util';
 import { swipe } from '../api/events';
 import Connect from '../mixin/connect';
-import { maybeDefaultPreventClick } from '../mixin/event';
+import { isClickOrSpace, maybeDefaultPreventClick, selDisabled } from '../mixin/event';
 import { getNavigationIndex, keyMap } from '../util/keys';
-
-const selDisabled = '.uk-disabled *, .uk-disabled, [disabled]';
 
 export default {
     mixins: [Connect],
@@ -85,11 +83,7 @@ export default {
             delegate: ({ toggle }) => toggle,
 
             handler(e) {
-                if (
-                    !e.defaultPrevented &&
-                    !matches(e.current, selDisabled) &&
-                    (e.type === 'click' || e.keyCode === keyMap.SPACE)
-                ) {
+                if (!e.defaultPrevented && !matches(e.current, selDisabled) && isClickOrSpace(e)) {
                     maybeDefaultPreventClick(e);
                     this.show(e.current);
                 }
