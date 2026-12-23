@@ -55,6 +55,7 @@
 - Batch component updates of the same task, so all reads run before all writes, instead of using `fastdom`
 - Use `element.animate()` for transitions. A new `to()` continues from the current rendered state
 - Continue scrolling with momentum after releasing a mouse drag in Overflow Drag component
+- Ignore presses on elements inside buttons in Sortable component, unless the button is or contains the `handle`
 - Fade the items instead of the whole container with the `fade` animation in Filter component, and only the moved items in Sortable component
 - Add `px` unit in `css()` util only to properties that do not accept plain numbers, determined with `CSS.supports()` instead of a fixed list (e.g. `flex: 1` no longer becomes `flex: 1px`)
 
@@ -77,6 +78,8 @@
 - Fix Height Placeholder resizing after replacing its target element
 - Fix interrupted animations leaving stale state in Alert, Slider, Slideshow and Toggle components
 - Fix items disappearing when dragging between Sortable lists with fade animations
+- Fix additional pointers interfering with a drag in Slider, Slideshow and Sortable components
+- Fix sorting items within a row in RTL in Sortable component
 - Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly
 - Fix extra top margin on stacked notifications after the first notification closes
@@ -104,6 +107,7 @@
 - Fix invalid start value if multiple stops are at 0% in Parallax component
 - Fix unit being ignored if a preceding stop has a position but no unit in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
+- Fix active drag not being aborted when the component is disconnected or reset in Slider, Slideshow, Sortable and Overflow Drag components
 - Fix `uk-logo-inverse` with `uk-svg` in Logo component
 - Fix content jumping when an animated sticky becomes inactive, e.g. at its `media` breakpoint, in Sticky component
 

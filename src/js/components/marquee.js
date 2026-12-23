@@ -152,12 +152,12 @@ export default {
                     velocity: () => animations[0].playbackRate / scale,
                     // Pause only on an actual drag, not on taps and page scrolls
                     start: () => {
-                        // `drag` already aborted a previous release
                         this.cancelDrag = cancel;
                         animations.forEach((animation) => animation.pause());
                     },
                     move: (delta) => seek(delta * scale),
-                    end: (started) => started && this.resume(),
+                    // Also after a tap, which stops a release
+                    end: this.resume,
                 });
             },
         },
