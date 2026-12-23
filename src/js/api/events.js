@@ -13,7 +13,6 @@ import {
     trigger,
 } from 'uikit-util';
 import { registerTargets } from './targets';
-import { callUpdate } from './update';
 
 export function initEvents(instance) {
     let index = 0;
@@ -55,7 +54,7 @@ export function viewport(options) {
         // Static, needs no tracking
         el: inBrowser && [window, window.visualViewport],
         handler() {
-            callUpdate(this, 'resize');
+            this.$emit('resize');
         },
         ...options,
     };
@@ -68,7 +67,7 @@ export function scroll({ el = ({ $el }) => $el, ...options } = {}) {
         passive: true,
         el: (instance) => toScrollTarget(el(instance)),
         handler() {
-            callUpdate(this, 'scroll');
+            this.$emit('scroll');
         },
         ...options,
     };

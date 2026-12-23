@@ -11,7 +11,6 @@ import {
     toNodes,
 } from 'uikit-util';
 import { createScope } from '../util/scope';
-import { callUpdate } from './update';
 
 export function resize(options) {
     // Also needed for targets added later, `observeResize()` defaults to it only initially
@@ -87,7 +86,7 @@ function observe(observe, options, emit) {
     return {
         observe,
         handler() {
-            callUpdate(this, emit);
+            this.$emit(emit);
         },
         ...options,
     };

@@ -1,7 +1,6 @@
 // Helpers shared by the fade and slide animations
+import UIkit from 'uikit';
 import { createAnimation } from 'uikit-util';
-import { getComponents } from '../../api/component';
-import { callUpdate } from '../../api/update';
 
 const calls = new WeakMap();
 
@@ -38,8 +37,8 @@ export function begin(target) {
 
 // Updates components like Grid right away, they notice changed children only next frame
 export async function updateComponents(element) {
-    for (const component of Object.values(getComponents(element))) {
-        callUpdate(component, 'resize');
+    for (const component of Object.values(UIkit.getComponents(element))) {
+        component.$emit('resize');
     }
 
     // Updates are flushed in an earlier microtask

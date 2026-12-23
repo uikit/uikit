@@ -93,6 +93,7 @@ export async function compile(
 
             alias({
                 entries: {
+                    uikit: path.resolve('./src/js/api/index.js'),
                     'uikit-util': path.resolve('./src/js/util/index.js'),
                     ...aliases,
                 },
