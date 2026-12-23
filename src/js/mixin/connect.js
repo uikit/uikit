@@ -70,32 +70,30 @@ export default {
             }
         }
     },
-
-    methods: {
-        getConnectIds(index) {
-            return this.connects.map(({ children }) => children[index]?.id).filter(Boolean);
-        },
-
-        showConnects(index, animate) {
-            const toggle = async (el) => {
-                const { children } = el;
-
-                const animation = data(el, 'uk-switcher-animation');
-
-                const togglable = animation
-                    ? new TogglableComponent({ data: { ...this.$props, animation } })
-                    : this;
-
-                const actives = toArray(children).filter(
-                    (child, i) => i !== index && hasClass(child, this.cls),
-                );
-
-                if (await togglable.toggleElement(actives, false, animate)) {
-                    await togglable.toggleElement(children[index], true, animate);
-                }
-            };
-
-            return Promise.all(this.connects.map(toggle));
-        },
-    },
 };
+
+export function getConnectIds({ connects }, index) {
+    return connects.map(({ children }) => children[index]?.id).filter(Boolean);
+}
+
+export function showConnects(cmp, index, animate) {
+    const toggle = async (el) => {
+        const { children } = el;
+
+        const animation = data(el, 'uk-switcher-animation');
+
+        const togglable = animation
+            ? new TogglableComponent({ data: { ...cmp.$props, animation } })
+            : cmp;
+
+        const actives = toArray(children).filter(
+            (child, i) => i !== index && hasClass(child, cmp.cls),
+        );
+
+        if (await togglable.toggleElement(actives, false, animate)) {
+            await togglable.toggleElement(children[index], true, animate);
+        }
+    };
+
+    return Promise.all(cmp.connects.map(toggle));
+}

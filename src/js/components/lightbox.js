@@ -47,7 +47,7 @@ export default {
             let items = this.toggles.map(toItem);
 
             if (this.nav === 'thumbnav') {
-                ensureThumb.call(this, this.toggles, items);
+                ensureThumb(this, items);
             }
 
             items = uniqueBy(items, 'source');
@@ -79,16 +79,16 @@ function install(UIkit, Lightbox) {
     Lightbox.props = { ...Lightbox.props, ...UIkit.component('lightboxPanel').options.props };
 }
 
-function ensureThumb(toggles, items) {
-    for (const [i, toggle] of Object.entries(toggles)) {
+function ensureThumb(cmp, items) {
+    for (const [i, toggle] of Object.entries(cmp.toggles)) {
         if (items[i].thumb) {
             continue;
         }
 
         const parent = [...parents(toggle).reverse(), toggle].find(
             (parent) =>
-                this.$el.contains(parent) &&
-                (parent === toggle || $$(this.toggle, parent).length === 1),
+                cmp.$el.contains(parent) &&
+                (parent === toggle || $$(cmp.toggle, parent).length === 1),
         );
 
         if (!parent) {

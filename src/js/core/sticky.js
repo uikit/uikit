@@ -65,12 +65,12 @@ export default {
             $('+ .uk-sticky-placeholder', this.$el) ||
             $('<div class="uk-sticky-placeholder"></div>');
         this.isFixed = false;
-        this.setActive(false);
+        setActive(this, false);
     },
 
     beforeDisconnect() {
         if (this.isFixed) {
-            this.hide();
+            hide(this);
             removeClass(this.target, this.clsInactive);
         }
         reset(this.$el);
@@ -152,7 +152,7 @@ export default {
                 const hide = this.isFixed && types.has('update');
                 if (hide) {
                     preventTransition(this.target);
-                    this.setFixed(false);
+                    setFixed(this, false);
                 }
 
                 if (!this.active) {
@@ -161,7 +161,7 @@ export default {
                 }
 
                 if (hide) {
-                    this.setFixed(true);
+                    setFixed(this, true);
                 }
 
                 const viewport = toPx('100vh', 'height');
@@ -328,13 +328,13 @@ export default {
                 }
 
                 if (this.inactive) {
-                    return this.hide();
+                    return hide(this);
                 }
 
                 const animate = this.animation && below;
 
                 if (!shouldShow(this, data, isScrollUpdate)) {
-                    return this.hide(animate);
+                    return hide(this, animate);
                 }
 
                 if (this.isFixed) {
@@ -343,110 +343,108 @@ export default {
                         slide(this, true);
                     }
 
-                    return this.update();
+                    return update(this);
                 }
 
-                this.show(animate);
+                show(this, animate);
             },
 
             events: ['resize', 'scroll'],
         },
     ],
-
-    methods: {
-        show(animate) {
-            if (!animate) {
-                slideTransition.cancel(this.$el);
-                preventTransition(this.target);
-            }
-
-            this.setFixed(true);
-
-            if (animate) {
-                slide(this, true);
-            }
-        },
-
-        hide(animate) {
-            if (!this.isFixed) {
-                return;
-            }
-
-            if (!animate) {
-                slideTransition.cancel(this.$el);
-                this.setFixed(false);
-            } else if (!isLeaving(this)) {
-                slide(this, false).then((completed) => completed && this.setFixed(false));
-            }
-        },
-
-        setFixed(fixed) {
-            if (fixed) {
-                this.isFixed = true;
-                this.update();
-            } else {
-                const { offset, sticky } = this._data;
-                this.setActive(false);
-                removeClass(this.$el, this.clsFixed, this.clsBelow);
-                if (sticky) {
-                    css(this.$el, 'top', offset);
-                } else {
-                    reset(this.$el);
-                }
-                this.isFixed = false;
-            }
-            this.placeholder.hidden = !fixed;
-        },
-
-        update() {
-            let {
-                width,
-                scroll = 0,
-                overflow,
-                overflowScroll = 0,
-                start,
-                end,
-                offset,
-                offsetParentTop,
-                sticky,
-                below,
-            } = this._data;
-            const active = start !== 0 || scroll > start;
-
-            if (!sticky) {
-                let position = 'fixed';
-
-                if (scroll > end) {
-                    offset += end - offsetParentTop + overflowScroll - overflow;
-                    position = 'absolute';
-                }
-
-                css(this.$el, { position, width, marginTop: 0 }, 'important');
-            }
-
-            css(this.$el, 'top', offset - overflowScroll);
-
-            this.setActive(active);
-            toggleClass(this.$el, this.clsBelow, below);
-            addClass(this.$el, this.clsFixed);
-        },
-
-        setActive(active) {
-            const prev = this.active;
-            this.active = active;
-            if (active) {
-                replaceClass(this.target, this.clsInactive, this.clsActive);
-                prev !== active && trigger(this.$el, 'active');
-            } else {
-                replaceClass(this.target, this.clsActive, this.clsInactive);
-                if (prev !== active) {
-                    preventTransition(this.target);
-                    trigger(this.$el, 'inactive');
-                }
-            }
-        },
-    },
 };
+
+function show(cmp, animate) {
+    if (!animate) {
+        slideTransition.cancel(cmp.$el);
+        preventTransition(cmp.target);
+    }
+
+    setFixed(cmp, true);
+
+    if (animate) {
+        slide(cmp, true);
+    }
+}
+
+function hide(cmp, animate) {
+    if (!cmp.isFixed) {
+        return;
+    }
+
+    if (!animate) {
+        slideTransition.cancel(cmp.$el);
+        setFixed(cmp, false);
+    } else if (!isLeaving(cmp)) {
+        slide(cmp, false).then((completed) => completed && setFixed(cmp, false));
+    }
+}
+
+function update(cmp) {
+    let {
+        width,
+        scroll = 0,
+        overflow,
+        overflowScroll = 0,
+        start,
+        end,
+        offset,
+        offsetParentTop,
+        sticky,
+        below,
+    } = cmp._data;
+    const active = start !== 0 || scroll > start;
+
+    if (!sticky) {
+        let position = 'fixed';
+
+        if (scroll > end) {
+            offset += end - offsetParentTop + overflowScroll - overflow;
+            position = 'absolute';
+        }
+
+        css(cmp.$el, { position, width, marginTop: 0 }, 'important');
+    }
+
+    css(cmp.$el, 'top', offset - overflowScroll);
+
+    setActive(cmp, active);
+    toggleClass(cmp.$el, cmp.clsBelow, below);
+    addClass(cmp.$el, cmp.clsFixed);
+}
+
+function setActive(cmp, active) {
+    const prev = cmp.active;
+    cmp.active = active;
+    if (active) {
+        replaceClass(cmp.target, cmp.clsInactive, cmp.clsActive);
+        prev !== active && trigger(cmp.$el, 'active');
+    } else {
+        replaceClass(cmp.target, cmp.clsActive, cmp.clsInactive);
+        if (prev !== active) {
+            preventTransition(cmp.target);
+            trigger(cmp.$el, 'inactive');
+        }
+    }
+}
+
+function setFixed(cmp, fixed) {
+    if (fixed) {
+        cmp.isFixed = true;
+        update(cmp);
+    } else {
+        const { offset, sticky } = cmp._data;
+        setActive(cmp, false);
+        removeClass(cmp.$el, cmp.clsFixed, cmp.clsBelow);
+        if (sticky) {
+            css(cmp.$el, 'top', offset);
+        } else {
+            reset(cmp.$el);
+        }
+        cmp.isFixed = false;
+    }
+    cmp.placeholder.hidden = !fixed;
+}
 
 function parseProp(value, el, propOffset, padding) {
     if (!value) {

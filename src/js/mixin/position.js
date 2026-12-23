@@ -1,7 +1,7 @@
 import { css, dimensions, flipPosition, includes, isRtl, scrollParent, toPx } from 'uikit-util';
 import { getViewport, positionAt } from './internal/position';
 
-export { dirs } from './internal/position';
+export { commonScrollParents, dirs } from './internal/position';
 
 export default {
     props: {
@@ -75,16 +75,16 @@ export default {
                   ) * (includes(['left', 'top'], this.align) ? 1 : -1);
         },
 
-        // Area available to positionAt along axis `i` (0 = x, 1 = y)
-        getPositionArea(element, target, boundary, i) {
-            return getViewport(element, target[i], this.getViewportOffset(element), boundary, i);
-        },
-
         getViewportOffset(element) {
             return toPx(css(element, '--uk-position-viewport-offset'));
         },
     },
 };
+
+// Area available to positionAt along axis `i` (0 = x, 1 = y)
+export function getPositionArea(cmp, element, target, boundary, i) {
+    return getViewport(element, target[i], cmp.getViewportOffset(element), boundary, i);
+}
 
 export function storeScrollPosition(element) {
     const scrollElement = scrollParent(element);

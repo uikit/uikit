@@ -17,6 +17,7 @@ import {
     ucfirst,
 } from 'uikit-util';
 import Media from '../mixin/media';
+import { withoutAnimation } from '../mixin/scroll-timeline';
 import { ease } from '../util/ease';
 import { getMaxPathLength } from '../util/svg';
 
@@ -72,7 +73,7 @@ export default {
                 return result;
             };
 
-            return this.withoutAnimation ? this.withoutAnimation($el, parse) : parse();
+            return withoutAnimation(this, $el, parse);
         },
 
         // Keyframes at the stops, the browser interpolates in between
@@ -98,10 +99,6 @@ export default {
     },
 
     methods: {
-        reset() {
-            resetProps(this.$el, this.getCss(0));
-        },
-
         getCss(percent, willChange = true) {
             const css = {};
             for (const prop in this.props) {
@@ -114,6 +111,10 @@ export default {
         },
     },
 };
+
+export function resetCss(cmp) {
+    resetProps(cmp.$el, cmp.getCss(0));
+}
 
 function transformFn(prop, el, stops) {
     let unit = getUnit(stops) || { x: 'px', y: 'px', rotate: 'deg' }[prop] || '';

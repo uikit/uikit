@@ -14,7 +14,7 @@ import {
     toggleClass,
 } from 'uikit-util';
 import { swipe } from '../api/events';
-import Connect from '../mixin/connect';
+import Connect, { getConnectIds, showConnects } from '../mixin/connect';
 import { isClickOrSpace, maybeDefaultPreventClick, selDisabled } from '../mixin/event';
 import { getNavigationIndex, keyMap } from '../util/keys';
 
@@ -151,7 +151,7 @@ export default {
         for (const [index, toggle] of this.toggles.entries()) {
             attr(toggle, {
                 role: 'tab',
-                'aria-controls': this.getConnectIds(index).join(' '),
+                'aria-controls': getConnectIds(this, index).join(' '),
             });
         }
         attr(this.$el, 'aria-orientation', matches(this.$el, this.selVertical) ? 'vertical' : null);
@@ -191,7 +191,7 @@ export default {
                 });
             });
 
-            return this.showConnects(next, prev >= 0 && prev !== next);
+            return showConnects(this, next, prev >= 0 && prev !== next);
         },
     },
 };

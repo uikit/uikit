@@ -21,7 +21,7 @@ import {
 import { generateId } from '../api/instance';
 import { lazyload } from '../api/observables';
 import Class from '../mixin/class';
-import Connect from '../mixin/connect';
+import Connect, { getConnectIds, showConnects } from '../mixin/connect';
 import { isClickOrSpace, maybeDefaultPreventClick } from '../mixin/event';
 
 const transitions = new WeakMap();
@@ -90,7 +90,8 @@ export default {
         },
 
         connectChildren() {
-            this.showConnects(
+            showConnects(
+                this,
                 findIndex(this.items, (el) => hasClass(el, this.clsOpen)),
                 false,
             );
@@ -184,7 +185,7 @@ export default {
 
             attr(toggle, {
                 role: isTag(toggle, 'a') ? 'button' : null,
-                'aria-controls': [content.id, ...this.getConnectIds(index)].join(' '),
+                'aria-controls': [content.id, ...getConnectIds(this, index)].join(' '),
                 'aria-expanded': active,
                 'aria-disabled': !this.collapsible && activeItems.length < 2 && active,
             });
@@ -226,7 +227,8 @@ export default {
             return Promise.all([
                 toggled,
                 ...(!isActive && !this.multiple ? activeItems.map(toggle) : []),
-                this.showConnects(
+                showConnects(
+                    this,
                     isActive
                         ? findIndex(this.items, (i) => i !== item && includes(activeItems, i))
                         : next,

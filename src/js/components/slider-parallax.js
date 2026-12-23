@@ -1,5 +1,5 @@
 import { createAnimation, css, endsWith, startsWith } from 'uikit-util';
-import Parallax from '../mixin/parallax';
+import Parallax, { resetCss } from '../mixin/parallax';
 
 const parallaxTransition = createAnimation();
 
@@ -30,7 +30,7 @@ export default {
                 }
                 if (!this.matchMedia) {
                     if (translating) {
-                        this.reset();
+                        resetCss(this);
                     }
                     return;
                 }

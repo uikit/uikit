@@ -48,7 +48,7 @@ export default {
     connected() {
         this.$scope.add(() => {
             this.inView = false;
-            this.resume();
+            resume(this);
         });
     },
 
@@ -79,29 +79,6 @@ export default {
         }),
     ],
 
-    methods: {
-        // Ends a drag or release, its animations and timing may be outdated. Only calls `play()`
-        // then, as it overrides the `animation-play-state` of CSS animations.
-        resume() {
-            if (this.cancelDrag) {
-                this.cancelDrag();
-                this.cancelDrag = null;
-                this.animations().forEach((animation) => animation.play());
-            }
-        },
-
-        vertical() {
-            return hasClass(this.$el, `${this.$options.id}-vertical`);
-        },
-
-        // Items may have other animations or transitions
-        animations() {
-            return this.items
-                .flatMap((el) => el.getAnimations())
-                .filter((animation) => animation.animationName === this.$options.id);
-        },
-    },
-
     events: [
         {
             name: [pointerEnter, pointerLeave],
@@ -109,7 +86,7 @@ export default {
             self: true,
             filter: ({ pause }) => pause,
             handler(e) {
-                for (const animation of this.animations()) {
+                for (const animation of getAnimations(this)) {
                     animation.playbackRate =
                         e.type === pointerEnter ? this.pauseVelocity / this.velocity : 1;
                 }
@@ -121,7 +98,7 @@ export default {
             filter: ({ draggable }) => draggable,
             handler(e) {
                 // All marquee animations share the same duration
-                const animations = this.animations();
+                const animations = getAnimations(this);
                 const duration = animations[0]?.effect.getComputedTiming().duration;
 
                 if (!duration) {
@@ -137,7 +114,7 @@ export default {
                     }
                 };
 
-                const vertical = this.vertical();
+                const vertical = isVertical(this);
                 // Animation time (ms) per pixel moved in the animation direction
                 const scale =
                     ((this.reverse ? -1 : 1) * (!vertical && isRtl ? -1 : 1) * 1000) /
@@ -157,7 +134,7 @@ export default {
                     },
                     move: (delta) => seek(delta * scale),
                     // Also after a tap, which stops a release
-                    end: this.resume,
+                    end: () => resume(this),
                 });
             },
         },
@@ -165,11 +142,11 @@ export default {
 
     update: {
         write() {
-            this.resume();
+            resume(this);
 
             const prefix = this.$options.id;
             const items = this.items;
-            const vertical = this.vertical();
+            const vertical = isVertical(this);
 
             css(items, 'offset', 'none');
 
@@ -208,6 +185,27 @@ export default {
         events: ['resize'],
     },
 };
+
+// Ends a drag or release, its animations and timing may be outdated. Only calls `play()`
+// then, as it overrides the `animation-play-state` of CSS animations.
+function resume(cmp) {
+    if (cmp.cancelDrag) {
+        cmp.cancelDrag();
+        cmp.cancelDrag = null;
+        getAnimations(cmp).forEach((animation) => animation.play());
+    }
+}
+
+function isVertical({ $el, $options }) {
+    return hasClass($el, `${$options.id}-vertical`);
+}
+
+// Items may have other animations or transitions
+function getAnimations({ items, $options }) {
+    return items
+        .flatMap((el) => el.getAnimations())
+        .filter((animation) => animation.animationName === $options.id);
+}
 
 function preloadNext({ items, reverse }) {
     const index = items.findIndex((item) => !item.inert);

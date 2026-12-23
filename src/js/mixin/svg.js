@@ -34,7 +34,7 @@ export default {
                 remove(this.svgEl);
             }
 
-            applyWidthAndHeight.call(this, svg, el);
+            applyWidthAndHeight(this, svg, el);
 
             return (this.svgEl = svg);
         }, noop);
@@ -78,9 +78,9 @@ function equals(el, other) {
     return isTag(el, 'svg') && isTag(other, 'svg') && el.innerHTML === other.innerHTML;
 }
 
-function applyWidthAndHeight(el, ref) {
+function applyWidthAndHeight(cmp, el, ref) {
     const props = ['width', 'height'];
-    let dimensions = props.map((prop) => this[prop]);
+    let dimensions = props.map((prop) => cmp[prop]);
 
     if (!dimensions.some((val) => val)) {
         dimensions = props.map((prop) => attr(ref, prop));
@@ -91,7 +91,7 @@ function applyWidthAndHeight(el, ref) {
         dimensions = viewBox.split(' ').slice(2);
     }
 
-    dimensions.forEach((val, i) => attr(el, props[i], toFloat(val) * this.ratio || null));
+    dimensions.forEach((val, i) => attr(el, props[i], toFloat(val) * cmp.ratio || null));
 }
 
 export function parseSVG(svg, icon) {

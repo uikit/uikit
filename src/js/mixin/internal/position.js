@@ -15,17 +15,6 @@ export const dirs = [
 ];
 
 export function positionAt(element, target, options) {
-    options = {
-        offset: [0, 0],
-        placement: [],
-        ...options,
-        attach: {
-            element: ['left', 'top'],
-            target: ['left', 'top'],
-            ...options.attach,
-        },
-    };
-
     if (!isArray(target)) {
         target = [target, target];
     }
@@ -35,7 +24,7 @@ export function positionAt(element, target, options) {
 
 function getPosition(element, target, options) {
     const position = attachTo(element, target, options);
-    const { boundary, viewportOffset = 0, placement } = options;
+    const { boundary, viewportOffset, placement } = options;
 
     let offsetPosition = position;
     for (const [i, [prop, , start, end]] of Object.entries(dirs)) {
@@ -107,7 +96,7 @@ function attachTo(element, target, { attach, offset: offsetBy }) {
                 elOffset[start] +
                 moveBy(attach.target[i], end, targetOffset[prop]) -
                 moveBy(attach.element[i], end, elOffset[prop]) +
-                +offsetBy[i],
+                offsetBy[i],
             i,
         );
     }
@@ -135,10 +124,7 @@ export function getViewport(element, target, viewportOffset, boundary, i) {
     }
 
     if (boundary) {
-        viewport = getIntersectionArea(
-            viewport,
-            offset(isArray(boundary) ? boundary[i] : boundary),
-        );
+        viewport = getIntersectionArea(viewport, offset(boundary[i]));
     }
 
     return viewport;
@@ -160,7 +146,7 @@ function getScrollArea(element, target, viewportOffset, i) {
     return viewport;
 }
 
-function commonScrollParents(element, target) {
+export function commonScrollParents(element, target) {
     return overflowParents(target).filter((parent) => parent.contains(element));
 }
 

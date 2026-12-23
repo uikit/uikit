@@ -74,48 +74,46 @@ export default {
 
                         data.promise = (data.promise || Promise.resolve()).then(async () => {
                             await awaitTimeout(state.show ? this.delay : 0);
-                            this.toggle(el, true);
+                            toggle(this, el, true);
                             setTimeout(() => {
                                 state.queued = false;
                                 this.$emit();
                             }, 300);
                         });
                     } else if (!state.show && state.inview && !state.queued && this.repeat) {
-                        this.toggle(el, false);
+                        toggle(this, el, false);
                     }
                 }
             },
         },
     ],
-
-    methods: {
-        toggle(el, inview) {
-            const state = this.elementData?.get(el);
-
-            if (!state) {
-                return;
-            }
-
-            state.off?.();
-
-            css(el, 'opacity', !inview && this.hidden ? 0 : '');
-
-            toggleClass(el, clsInView, inview);
-            toggleClass(el, state.cls);
-
-            const match = state.cls.match(/\buk-animation-[\w-]+/g);
-            if (match) {
-                const animations = inview ? el.getAnimations() : [];
-
-                let active = true;
-                state.off = () => (active = false);
-
-                awaitAnimations(animations).then(() => active && removeClass(el, match));
-            }
-
-            trigger(el, inview ? 'inview' : 'outview');
-
-            state.inview = inview;
-        },
-    },
 };
+
+function toggle(cmp, el, inview) {
+    const state = cmp.elementData?.get(el);
+
+    if (!state) {
+        return;
+    }
+
+    state.off?.();
+
+    css(el, 'opacity', !inview && cmp.hidden ? 0 : '');
+
+    toggleClass(el, clsInView, inview);
+    toggleClass(el, state.cls);
+
+    const match = state.cls.match(/\buk-animation-[\w-]+/g);
+    if (match) {
+        const animations = inview ? el.getAnimations() : [];
+
+        let active = true;
+        state.off = () => (active = false);
+
+        awaitAnimations(animations).then(() => active && removeClass(el, match));
+    }
+
+    trigger(el, inview ? 'inview' : 'outview');
+
+    state.inview = inview;
+}

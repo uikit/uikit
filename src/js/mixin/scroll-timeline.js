@@ -4,43 +4,41 @@ export const hasScrollTimeline = inBrowser && 'ScrollTimeline' in window;
 
 export default {
     disconnected() {
-        this.animateOnScroll();
-    },
-
-    methods: {
-        // Entries: `[element, { range, keyframes, style, easing }]`, omitted elements are canceled
-        animateOnScroll(entries = []) {
-            const prev = this.animations;
-            this.animations = new Map();
-
-            for (const [el, options] of entries) {
-                const state = updateAnimation(el, prev?.get(el), options);
-                if (state) {
-                    this.animations.set(el, state);
-                }
-                prev?.delete(el);
-            }
-
-            prev?.forEach(({ cancel }) => cancel());
-        },
-
-        // Runs `fn` without the element's animation, e.g. to read its computed styles
-        withoutAnimation(el, fn) {
-            const effect = this.animations?.get(el)?.animation.effect;
-            if (!effect) {
-                return fn();
-            }
-
-            const { target } = effect;
-            effect.target = null;
-            try {
-                return fn();
-            } finally {
-                effect.target = target;
-            }
-        },
+        animateOnScroll(this);
     },
 };
+
+// Entries: `[element, { range, keyframes, style, easing }]`, omitted elements are canceled
+export function animateOnScroll(cmp, entries = []) {
+    const prev = cmp.animations;
+    cmp.animations = new Map();
+
+    for (const [el, options] of entries) {
+        const state = updateAnimation(el, prev?.get(el), options);
+        if (state) {
+            cmp.animations.set(el, state);
+        }
+        prev?.delete(el);
+    }
+
+    prev?.forEach(({ cancel }) => cancel());
+}
+
+// Runs `fn` without the element's animation, e.g. to read its computed styles
+export function withoutAnimation({ animations }, el, fn) {
+    const effect = animations?.get(el)?.animation.effect;
+    if (!effect) {
+        return fn();
+    }
+
+    const { target } = effect;
+    effect.target = null;
+    try {
+        return fn();
+    } finally {
+        effect.target = target;
+    }
+}
 
 function updateAnimation(el, prev, { range, keyframes, style, easing = 'linear' }) {
     const timeline = keyframes && range.start < range.end && getTimeline(range.scrollElement);

@@ -23,7 +23,7 @@ import {
     toggleClass,
     trigger,
 } from 'uikit-util';
-import Animate, { animating } from '../mixin/animate';
+import Animate, { animate, animating } from '../mixin/animate';
 import Class from '../mixin/class';
 import { drag } from '../mixin/internal/drag';
 
@@ -45,14 +45,14 @@ export default {
 
     connected() {
         // An aborted drag does not call `end`
-        this.$scope.add(this.end);
+        this.$scope.add(() => end(this));
     },
 
     events: {
         name: pointerDown,
         passive: false,
         handler(e) {
-            this.init(e);
+            init(this, e);
         },
     },
 
@@ -86,162 +86,170 @@ export default {
 
     update: {
         write() {
-            if (!this.drag || !parent(this.placeholder)) {
+            const { drag } = this;
+
+            if (!drag || !parent(drag.placeholder)) {
                 return;
             }
 
             sort(this);
 
             // Write after the layout reads above
-            const { pos, origin } = this;
-            css(this.drag, { top: pos.y - origin.offsetTop, left: pos.x - origin.offsetLeft });
+            css(drag.el, {
+                top: drag.pos.y - drag.offsetTop,
+                left: drag.pos.x - drag.offsetLeft,
+            });
         },
 
         events: ['move'],
     },
-
-    methods: {
-        init(e) {
-            const { target } = e;
-            const placeholder = this.items.find((el) => el.contains(target));
-            const handle = this.handle ? target.closest(this.handle) : null;
-
-            if (!placeholder || target.closest(`.${this.clsNoDrag}`) || (this.handle && !handle)) {
-                return;
-            }
-
-            const tracked = drag(e, this.$el, {
-                threshold: this.threshold,
-                handle,
-                selectable: false,
-                // Scroll parents scroll while dragging near their edges
-                cancelOnScroll: false,
-                axes: ['x', 'y'],
-                inertia: 0,
-                scope: this.$scope,
-                move: this.move,
-                end: this.end,
-            });
-
-            if (!tracked) {
-                return;
-            }
-
-            // Keeps parent components from dragging too
-            e.preventDefault();
-
-            this.pos = getEventPos(e);
-            this.placeholder = placeholder;
-
-            if (!this.threshold) {
-                this.move(0, 0);
-            }
-        },
-
-        start() {
-            this.drag = appendDrag(this.$container, this.placeholder);
-            const { left, top } = dimensions(this.placeholder);
-            this.origin = {
-                index: index(this.placeholder),
-                offsetLeft: this.pos.x - left,
-                offsetTop: this.pos.y - top,
-            };
-            this.touched = new Set([this]);
-
-            addClass(this.drag, this.clsDrag, this.clsCustom);
-            addClass(this.placeholder, this.clsPlaceholder);
-            addClass(this.items, this.clsItem);
-            addClass(document.documentElement, this.clsDragState);
-
-            trackScroll(this);
-
-            trigger(this.$el, 'start', [this, this.placeholder]);
-        },
-
-        move(deltaX, deltaY) {
-            this.pos.x += deltaX;
-            this.pos.y += deltaY;
-
-            if (!this.drag) {
-                this.start();
-            }
-
-            this.$emit('move');
-        },
-
-        end() {
-            const { drag, origin, placeholder, touched } = this;
-
-            if (!drag) {
-                return;
-            }
-
-            // Listeners may disconnect the component
-            this.drag = this.moved = this.touched = null;
-
-            const sortable = this.getSortable(placeholder);
-
-            if (this === sortable) {
-                if (origin.index !== index(placeholder)) {
-                    trigger(this.$el, 'moved', [this, placeholder]);
-                }
-            } else if (sortable) {
-                trigger(sortable.$el, 'added', [sortable, placeholder]);
-                trigger(this.$el, 'removed', [this, placeholder]);
-            }
-
-            trigger(this.$el, 'stop', [this, placeholder]);
-
-            remove(drag);
-
-            // Items may have classes of any list they were dragged through
-            const classes = [...touched].flatMap(({ clsPlaceholder, clsItem }) => [
-                clsPlaceholder,
-                clsItem,
-            ]);
-            for (const { items } of touched) {
-                removeClass(items, ...classes);
-            }
-            removeClass(document.documentElement, this.clsDragState);
-        },
-
-        insert(element, target) {
-            addClass(this.items, this.clsItem);
-
-            const previous = target ? target.previousElementSibling : this.target.lastElementChild;
-            if (previous !== element) {
-                this.animate(
-                    () => this.target.insertBefore(element, target || null),
-                    this.target,
-                    element,
-                );
-            }
-        },
-
-        remove(element) {
-            if (this.target.contains(element)) {
-                this.animate(() => remove(element), this.target, element);
-            }
-        },
-
-        getSortable(element) {
-            do {
-                const sortable = this.$getComponent(element, 'sortable');
-
-                if (
-                    sortable &&
-                    (sortable === this || (this.group !== false && sortable.group === this.group))
-                ) {
-                    return sortable;
-                }
-            } while ((element = parent(element)));
-        },
-    },
 };
 
+function init(instance, e) {
+    const { target } = e;
+    const placeholder = instance.items.find((el) => el.contains(target));
+    const handle = instance.handle ? target.closest(instance.handle) : null;
+
+    if (!placeholder || target.closest(`.${instance.clsNoDrag}`) || (instance.handle && !handle)) {
+        return;
+    }
+
+    const state = { placeholder, pos: getEventPos(e) };
+    const tracked = drag(e, instance.$el, {
+        threshold: instance.threshold,
+        handle,
+        selectable: false,
+        // Scroll parents scroll while dragging near their edges
+        cancelOnScroll: false,
+        axes: ['x', 'y'],
+        inertia: 0,
+        scope: instance.$scope,
+        move: (deltaX, deltaY) => move(instance, state, deltaX, deltaY),
+        end: () => end(instance),
+    });
+
+    if (!tracked) {
+        return;
+    }
+
+    // Keeps parent components from dragging too
+    e.preventDefault();
+
+    if (!instance.threshold) {
+        move(instance, state, 0, 0);
+    }
+}
+
+function start(instance, state) {
+    const { placeholder, pos } = state;
+    const el = appendDrag(instance.$container, placeholder);
+    const { left, top } = dimensions(placeholder);
+    instance.drag = Object.assign(state, {
+        el,
+        offsetLeft: pos.x - left,
+        offsetTop: pos.y - top,
+        touched: new Set([instance]),
+    });
+    // Used by event listeners, also after the drag
+    instance.origin = { index: index(placeholder) };
+
+    addClass(el, instance.clsDrag, instance.clsCustom);
+    addClass(placeholder, instance.clsPlaceholder);
+    addClass(instance.items, instance.clsItem);
+    addClass(document.documentElement, instance.clsDragState);
+
+    trackScroll(instance);
+
+    trigger(instance.$el, 'start', [instance, placeholder]);
+}
+
+function move(instance, state, deltaX, deltaY) {
+    state.pos.x += deltaX;
+    state.pos.y += deltaY;
+
+    if (!instance.drag) {
+        start(instance, state);
+    }
+
+    instance.$emit('move');
+}
+
+function end(instance) {
+    const { drag, origin } = instance;
+
+    if (!drag) {
+        return;
+    }
+
+    // Listeners may disconnect the component
+    instance.drag = null;
+
+    const { el, placeholder, touched } = drag;
+
+    const sortable = getSortable(instance, placeholder);
+
+    if (instance === sortable) {
+        if (origin.index !== index(placeholder)) {
+            trigger(instance.$el, 'moved', [instance, placeholder]);
+        }
+    } else if (sortable) {
+        trigger(sortable.$el, 'added', [sortable, placeholder]);
+        trigger(instance.$el, 'removed', [instance, placeholder]);
+    }
+
+    trigger(instance.$el, 'stop', [instance, placeholder]);
+
+    remove(el);
+
+    // Items may have classes of any list they were dragged through
+    const classes = [...touched].flatMap(({ clsPlaceholder, clsItem }) => [
+        clsPlaceholder,
+        clsItem,
+    ]);
+    for (const { items } of touched) {
+        removeClass(items, ...classes);
+    }
+    removeClass(document.documentElement, instance.clsDragState);
+}
+
+function insertItem(instance, element, target) {
+    addClass(instance.items, instance.clsItem);
+
+    const previous = target ? target.previousElementSibling : instance.target.lastElementChild;
+    if (previous !== element) {
+        animate(
+            instance,
+            () => instance.target.insertBefore(element, target || null),
+            instance.target,
+            element,
+        );
+    }
+}
+
+function removeItem(instance, element) {
+    if (instance.target.contains(element)) {
+        animate(instance, () => remove(element), instance.target, element);
+    }
+}
+
+function getSortable(instance, element) {
+    do {
+        const sortable = instance.$getComponent(element, 'sortable');
+
+        if (
+            sortable &&
+            (sortable === instance ||
+                (instance.group !== false && sortable.group === instance.group))
+        ) {
+            return sortable;
+        }
+    } while ((element = parent(element)));
+}
+
 function sort(instance) {
-    const { pos, placeholder, moved } = instance;
-    const sortable = instance.getSortable(document.elementFromPoint(pos.x, pos.y));
+    const { drag } = instance;
+    const { pos, placeholder, moved } = drag;
+    const sortable = getSortable(instance, document.elementFromPoint(pos.x, pos.y));
 
     if (!sortable) {
         return;
@@ -260,7 +268,7 @@ function sort(instance) {
         return;
     }
 
-    const previous = instance.getSortable(placeholder);
+    const previous = getSortable(instance, placeholder);
     const insertTarget =
         target &&
         findInsertTarget(
@@ -276,24 +284,27 @@ function sort(instance) {
     }
 
     if (sortable !== previous) {
-        previous?.remove(placeholder);
-        instance.moved = target;
+        if (previous) {
+            removeItem(previous, placeholder);
+        }
+        drag.moved = target;
     } else {
-        instance.moved = null;
+        drag.moved = null;
     }
 
-    sortable.insert(placeholder, insertTarget);
+    insertItem(sortable, placeholder, insertTarget);
 
-    instance.touched.add(sortable);
+    drag.touched.add(sortable);
 }
 
 function trackScroll(instance) {
-    const { drag: current, pos } = instance;
+    const { drag } = instance;
+    const { pos } = drag;
     let last = performance.now();
     // Sub-pixel distance lost as browsers round `scrollTop`
     let rest = 0;
     const step = (now) => {
-        if (instance.drag !== current) {
+        if (instance.drag !== drag) {
             return;
         }
 

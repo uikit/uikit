@@ -89,7 +89,7 @@ function delegate(selector, listener) {
 
         if (current) {
             e.current = current;
-            listener.call(this, e);
+            listener(e);
             delete e.current;
         }
     };

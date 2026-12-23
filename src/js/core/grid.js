@@ -11,7 +11,7 @@ import {
 } from 'uikit-util';
 import { scrollRangeResize } from '../api/observables';
 import Class from '../mixin/class';
-import ScrollTimeline, { hasScrollTimeline } from '../mixin/scroll-timeline';
+import ScrollTimeline, { animateOnScroll, hasScrollTimeline } from '../mixin/scroll-timeline';
 import Margin from './margin';
 
 export default {
@@ -146,7 +146,8 @@ export default {
             },
 
             write({ items, range, translates }) {
-                this.animateOnScroll(
+                animateOnScroll(
+                    this,
                     range || translates
                         ? items.map(({ el, translate, keyframes }) => [
                               el,

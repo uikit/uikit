@@ -34,7 +34,12 @@ import {
     onParentScroll,
     selFocusVisible,
 } from '../mixin/event';
-import Position, { dirs, storeScrollPosition } from '../mixin/position';
+import Position, {
+    commonScrollParents,
+    dirs,
+    getPositionArea,
+    storeScrollPosition,
+} from '../mixin/position';
 import Togglable from '../mixin/togglable';
 import { createScope } from '../util/scope';
 import { preventBackgroundScroll } from '../util/scroll';
@@ -107,7 +112,7 @@ export default {
     },
 
     beforeDisconnect() {
-        if (!this.$el.isConnected || this.isActive()) {
+        if (!this.$el.isConnected || isActive(this)) {
             this.hide(false, false);
         }
         css(this.$el, this._style);
@@ -152,7 +157,7 @@ export default {
 
             handler(e) {
                 if (!isTouch(e)) {
-                    this.clearTimers();
+                    clearTimers(this);
                 }
             },
         },
@@ -195,8 +200,8 @@ export default {
 
             toggled(e, toggled) {
                 if (toggled) {
-                    this.clearTimers();
-                    this.position();
+                    clearTimers(this);
+                    position(this);
                 }
             },
 
@@ -224,7 +229,7 @@ export default {
             },
 
             beforehide() {
-                this.clearTimers();
+                clearTimers(this);
             },
         }),
 
@@ -240,7 +245,7 @@ export default {
                     return;
                 }
 
-                active = this.isActive() ? null : active;
+                active = isActive(this) ? null : active;
                 this.tracker.cancel();
                 attr(this.targetEl, 'aria-expanded', false);
                 attr(parent(this.targetEl), 'aria-owns', null);
@@ -251,7 +256,7 @@ export default {
     update: {
         write() {
             if (this.isToggled() && !hasClass(this.$el, this.clsEnter)) {
-                this.position();
+                position(this);
             }
         },
     },
@@ -264,14 +269,14 @@ export default {
 
             this.targetEl = target;
 
-            this.clearTimers();
+            clearTimers(this);
 
-            if (this.isActive()) {
+            if (isActive(this)) {
                 return;
             }
 
             if (active) {
-                if (delay && active.isDelaying()) {
+                if (delay && isDelaying(active)) {
                     this.showTimer = setTimeout(() => matches(target, ':hover') && this.show(), 10);
                     return;
                 }
@@ -304,11 +309,11 @@ export default {
                 this.toggleElement(this.$el, false, this.animateOut && animate);
             };
 
-            this.clearTimers();
+            clearTimers(this);
 
             this.isDelayedHide = delay;
 
-            if (delay && this.isDelaying()) {
+            if (delay && isDelaying(this)) {
                 this.hideTimer = setTimeout(this.hide, 50);
             } else if (delay && this.delayHide) {
                 this.hideTimer = setTimeout(hide, this.delayHide);
@@ -316,88 +321,86 @@ export default {
                 hide();
             }
         },
-
-        clearTimers() {
-            clearTimeout(this.showTimer);
-            clearTimeout(this.hideTimer);
-            this.showTimer = null;
-            this.hideTimer = null;
-        },
-
-        isActive() {
-            return active === this;
-        },
-
-        isDelaying() {
-            return [this.$el, ...$$('.uk-drop', this.$el)].some((el) => this.tracker.movesTo(el));
-        },
-
-        position() {
-            const restoreScrollPosition = storeScrollPosition(this.$el);
-
-            removeClass(this.$el, 'uk-drop-stack');
-            css(this.$el, this._style);
-
-            // Prevent the unpositioned element from causing scrollbars
-            this.$el.hidden = true;
-
-            const viewportOffset = this.getViewportOffset(this.$el);
-            const maxWidth = getScrollViewport(this.$el, this.target[0]).width - 2 * viewportOffset;
-
-            const main = this.axis === 'x' ? 0 : 1;
-            const cross = 1 - main;
-            const stretches = (i) => includes([dirs[i][1], true], this.stretch);
-
-            // Measured while hidden
-            const getArea = (i) => this.getPositionArea(this.$el, this.target, this.boundary, i);
-            const area = stretches(main) && getArea(main);
-
-            if (stretches(cross)) {
-                const [prop, axis, start, end] = dirs[cross];
-                const crossArea = getArea(cross);
-                css(this.$el, {
-                    [prop]: Math.max(0, crossArea[end] - crossArea[start]),
-                    [`overflow-${axis}`]: 'auto',
-                });
-            }
-
-            this.$el.hidden = false;
-
-            css(this.$el, 'maxWidth', '');
-
-            if (this.$el.offsetWidth > maxWidth) {
-                addClass(this.$el, 'uk-drop-stack');
-            }
-
-            css(this.$el, 'maxWidth', maxWidth);
-
-            this.positionAt(this.$el, this.target, this.boundary);
-
-            if (area) {
-                const [prop, axis, start, end] = dirs[main];
-                const targetOffset = offset(this.target[main]);
-                const elOffset = offset(this.$el);
-
-                // Fill the space between target and area on the side the drop landed
-                const size =
-                    targetOffset[start] > elOffset[start]
-                        ? targetOffset[this.inset ? end : start] - area[start]
-                        : area[end] - targetOffset[this.inset ? start : end];
-
-                css(this.$el, {
-                    [prop]: size - Math.abs(this.getPositionOffset()),
-                    [`overflow-${axis}`]: 'auto',
-                });
-
-                this.positionAt(this.$el, this.target, this.boundary);
-            }
-
-            restoreScrollPosition();
-        },
     },
 };
-function getScrollViewport(el, target) {
-    return offsetViewport(overflowParents(target).find((parent) => parent.contains(el)));
+
+function clearTimers(drop) {
+    clearTimeout(drop.showTimer);
+    clearTimeout(drop.hideTimer);
+    drop.showTimer = null;
+    drop.hideTimer = null;
+}
+
+export function isActive(drop) {
+    return active === drop;
+}
+
+export function isDelaying(drop) {
+    return [drop.$el, ...$$('.uk-drop', drop.$el)].some((el) => drop.tracker.movesTo(el));
+}
+
+function position(drop) {
+    const restoreScrollPosition = storeScrollPosition(drop.$el);
+
+    removeClass(drop.$el, 'uk-drop-stack');
+    css(drop.$el, drop._style);
+
+    // Prevent the unpositioned element from causing scrollbars
+    drop.$el.hidden = true;
+
+    const viewportOffset = drop.getViewportOffset(drop.$el);
+    const [scrollElement] = commonScrollParents(drop.$el, drop.target[0]);
+    const maxWidth = offsetViewport(scrollElement).width - 2 * viewportOffset;
+
+    const main = drop.axis === 'x' ? 0 : 1;
+    const cross = 1 - main;
+    const stretches = (i) => includes([dirs[i][1], true], drop.stretch);
+
+    // Measured while hidden
+    const getArea = (i) => getPositionArea(drop, drop.$el, drop.target, drop.boundary, i);
+    const area = stretches(main) && getArea(main);
+
+    if (stretches(cross)) {
+        const [prop, axis, start, end] = dirs[cross];
+        const crossArea = getArea(cross);
+        css(drop.$el, {
+            [prop]: Math.max(0, crossArea[end] - crossArea[start]),
+            [`overflow-${axis}`]: 'auto',
+        });
+    }
+
+    drop.$el.hidden = false;
+
+    css(drop.$el, 'maxWidth', '');
+
+    if (drop.$el.offsetWidth > maxWidth) {
+        addClass(drop.$el, 'uk-drop-stack');
+    }
+
+    css(drop.$el, 'maxWidth', maxWidth);
+
+    drop.positionAt(drop.$el, drop.target, drop.boundary);
+
+    if (area) {
+        const [prop, axis, start, end] = dirs[main];
+        const targetOffset = offset(drop.target[main]);
+        const elOffset = offset(drop.$el);
+
+        // Fill the space between target and area on the side the drop landed
+        const size =
+            targetOffset[start] > elOffset[start]
+                ? targetOffset[drop.inset ? end : start] - area[start]
+                : area[end] - targetOffset[drop.inset ? start : end];
+
+        css(drop.$el, {
+            [prop]: size - Math.abs(drop.getPositionOffset()),
+            [`overflow-${axis}`]: 'auto',
+        });
+
+        drop.positionAt(drop.$el, drop.target, drop.boundary);
+    }
+
+    restoreScrollPosition();
 }
 
 function createToggleComponent(drop) {

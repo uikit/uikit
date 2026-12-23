@@ -17,7 +17,7 @@ import {
     trigger,
 } from 'uikit-util';
 import { parseOptions } from '../api/options';
-import Animate from '../mixin/animate';
+import Animate, { animate } from '../mixin/animate';
 import { isClickOrSpace, maybeDefaultPreventClick } from '../mixin/event';
 
 export default {
@@ -55,12 +55,12 @@ export default {
                 }
             }
 
-            this.updateState();
+            updateState(this);
         },
 
         children(list, prev) {
             if (prev) {
-                this.updateState();
+                updateState(this);
             }
         },
     },
@@ -77,55 +77,53 @@ export default {
 
             if (e.target.closest('a,button')) {
                 maybeDefaultPreventClick(e);
-                this.apply(e.current);
+                apply(this, e.current);
             }
-        },
-    },
-
-    methods: {
-        apply(el) {
-            const prevState = this.getState();
-            // mergeState mutates the passed state
-            const newState = mergeState(el, this.attrItem, this.getState());
-
-            if (!isEqualState(prevState, newState)) {
-                this.setState(newState);
-            }
-        },
-
-        getState() {
-            return this.toggles
-                .filter((item) => hasClass(item, this.cls))
-                .reduce((state, el) => mergeState(el, this.attrItem, state), {
-                    filter: {},
-                    sort: [],
-                });
-        },
-
-        async setState(state, animate = true) {
-            state = { filter: {}, sort: [], ...state };
-
-            trigger(this.$el, 'beforeFilter', [this, state]);
-
-            for (const toggle of this.toggles) {
-                toggleClass(toggle, this.cls, matchFilter(toggle, this.attrItem, state));
-            }
-
-            await Promise.all(
-                $$(this.target, this.$el).map((target) => {
-                    const filterFn = () => applyState(state, target, getChildren(target));
-                    return animate ? this.animate(filterFn, target) : filterFn();
-                }),
-            );
-
-            trigger(this.$el, 'afterFilter', [this]);
-        },
-
-        updateState() {
-            queueMicrotask(() => this._connected && this.setState(this.getState(), false));
         },
     },
 };
+
+function apply(cmp, el) {
+    const prevState = getState(cmp);
+    // mergeState mutates the passed state
+    const newState = mergeState(el, cmp.attrItem, getState(cmp));
+
+    if (!isEqualState(prevState, newState)) {
+        setState(cmp, newState);
+    }
+}
+
+function getState(cmp) {
+    return cmp.toggles
+        .filter((item) => hasClass(item, cmp.cls))
+        .reduce((state, el) => mergeState(el, cmp.attrItem, state), {
+            filter: {},
+            sort: [],
+        });
+}
+
+async function setState(cmp, state, animated = true) {
+    state = { filter: {}, sort: [], ...state };
+
+    trigger(cmp.$el, 'beforeFilter', [cmp, state]);
+
+    for (const toggle of cmp.toggles) {
+        toggleClass(toggle, cmp.cls, matchFilter(toggle, cmp.attrItem, state));
+    }
+
+    await Promise.all(
+        $$(cmp.target, cmp.$el).map((target) => {
+            const filterFn = () => applyState(state, target, getChildren(target));
+            return animated ? animate(cmp, filterFn, target) : filterFn();
+        }),
+    );
+
+    trigger(cmp.$el, 'afterFilter', [cmp]);
+}
+
+function updateState(cmp) {
+    queueMicrotask(() => cmp._connected && setState(cmp, getState(cmp), false));
+}
 
 function getFilter(el, attr) {
     return parseOptions(data(el, attr), ['filter']);

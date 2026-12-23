@@ -8,19 +8,16 @@ export default {
         duration: [Number, 150],
         animation: [Boolean, 'slide'],
     },
-
-    methods: {
-        animate(action, target = this.$el, placeholder) {
-            const { animation, duration } = this;
-            if (animation === 'fade' || animation === 'delayed-fade') {
-                const stagger = animation === 'fade' ? 0 : 40;
-                return fade(action, target, duration / 2, stagger, placeholder);
-            }
-            if (animation) {
-                return slide(action, target, duration);
-            }
-            action();
-            return Promise.resolve();
-        },
-    },
 };
+
+export function animate({ animation, duration }, action, target, placeholder) {
+    if (animation === 'fade' || animation === 'delayed-fade') {
+        const stagger = animation === 'fade' ? 0 : 40;
+        return fade(action, target, duration / 2, stagger, placeholder);
+    }
+    if (animation) {
+        return slide(action, target, duration);
+    }
+    action();
+    return Promise.resolve();
+}

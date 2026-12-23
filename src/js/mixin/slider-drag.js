@@ -21,7 +21,7 @@ export default {
                     return;
                 }
 
-                this.start(e);
+                start(this, e);
             },
         },
 
@@ -43,121 +43,118 @@ export default {
 
         events: ['resize'],
     },
-
-    methods: {
-        start(e) {
-            const tracked = drag(e, this.list, {
-                // Take over a running transition right away
-                threshold: this._transitioner ? 0 : this.threshold,
-                inertia: 0,
-                scope: this.$scope,
-                move: (delta) => this.move(isRtl ? -delta : delta),
-                end: (started) => {
-                    // Tap interrupted a transition, `drag` only prevents clicks after a drag
-                    if (!started && this.dragging) {
-                        preventClick(this.list);
-                    }
-                    this.end();
-                },
-            });
-
-            if (!tracked) {
-                return;
-            }
-
-            // Relative to the position of the current slides
-            this.distance = this.lastDelta = 0;
-
-            if (this._transitioner) {
-                this.percent = this._transitioner.percent();
-                this.distance -= this._transitioner.getDistance() * this.percent * this.dir;
-
-                this._transitioner.cancel();
-                this._transitioner.translate(this.percent);
-
-                this.dragging = true;
-
-                this.stack = [];
-            } else {
-                this.prevIndex = this.index;
-            }
-        },
-
-        move(delta) {
-            if (!delta) {
-                return;
-            }
-
-            this.lastDelta = delta;
-            this.distance += delta;
-
-            const { distance } = this;
-            if (distance === 0) {
-                return;
-            }
-
-            this.dragging = true;
-            this.dir = distance < 0 ? 1 : -1;
-
-            let { prevIndex } = this;
-            let dis = Math.abs(distance);
-            let nextIndex = this.getIndex(prevIndex + this.dir);
-            let width = getDistance.call(this, prevIndex, nextIndex);
-
-            while (nextIndex !== prevIndex && dis > width) {
-                this.distance += width * this.dir;
-
-                prevIndex = nextIndex;
-                dis -= width;
-                nextIndex = this.getIndex(prevIndex + this.dir);
-                width = getDistance.call(this, prevIndex, nextIndex);
-            }
-
-            this.percent = dis / width;
-
-            this._seek(prevIndex, nextIndex);
-            this._transitioner = this._translate(
-                this.percent,
-                prevIndex,
-                prevIndex !== nextIndex && nextIndex,
-            );
-        },
-
-        end() {
-            if (this.dragging) {
-                const edge = this.index === this.prevIndex;
-                // Return to the previous slide if the direction was reversed
-                const reversed = !edge && this.lastDelta * this.dir > 0;
-
-                if (edge || reversed) {
-                    this.percent = 1 - this.percent;
-                    this.dir *= -1;
-                }
-
-                if (reversed) {
-                    // Swap while still dragging, so it's not treated as a new transition
-                    this._seek(this.index, this.prevIndex);
-                }
-
-                this.index = this.prevIndex;
-                this.dragging = false;
-
-                if (edge) {
-                    this._show(false, this.index, true);
-                    this._transitioner = null;
-                } else {
-                    this.show(this.dir > 0 ? 'next' : 'previous', true);
-                }
-            }
-
-            this.percent = null;
-        },
-    },
 };
 
-function getDistance(prev, next) {
+function start(cmp, e) {
+    // Relative to the position of the current slides
+    const state = { distance: 0, lastDelta: 0 };
+    const tracked = drag(e, cmp.list, {
+        // Take over a running transition right away
+        threshold: cmp._transitioner ? 0 : cmp.threshold,
+        inertia: 0,
+        scope: cmp.$scope,
+        move: (delta) => move(cmp, state, isRtl ? -delta : delta),
+        end: (started) => {
+            // Tap interrupted a transition, `drag` only prevents clicks after a drag
+            if (!started && cmp.dragging) {
+                preventClick(cmp.list);
+            }
+            end(cmp, state);
+        },
+    });
+
+    if (!tracked) {
+        return;
+    }
+
+    if (cmp._transitioner) {
+        cmp.percent = cmp._transitioner.percent();
+        state.distance -= cmp._transitioner.getDistance() * cmp.percent * cmp.dir;
+
+        cmp._transitioner.cancel();
+        cmp._transitioner.translate(cmp.percent);
+
+        cmp.dragging = true;
+
+        cmp.stack = [];
+    } else {
+        cmp.prevIndex = cmp.index;
+    }
+}
+
+function move(cmp, state, delta) {
+    if (!delta) {
+        return;
+    }
+
+    state.lastDelta = delta;
+    state.distance += delta;
+
+    const { distance } = state;
+    if (distance === 0) {
+        return;
+    }
+
+    cmp.dragging = true;
+    cmp.dir = distance < 0 ? 1 : -1;
+
+    let { prevIndex } = cmp;
+    let dis = Math.abs(distance);
+    let nextIndex = cmp.getIndex(prevIndex + cmp.dir);
+    let width = getDistance(cmp, prevIndex, nextIndex);
+
+    while (nextIndex !== prevIndex && dis > width) {
+        state.distance += width * cmp.dir;
+
+        prevIndex = nextIndex;
+        dis -= width;
+        nextIndex = cmp.getIndex(prevIndex + cmp.dir);
+        width = getDistance(cmp, prevIndex, nextIndex);
+    }
+
+    cmp.percent = dis / width;
+
+    cmp._seek(prevIndex, nextIndex);
+    cmp._transitioner = cmp._translate(
+        cmp.percent,
+        prevIndex,
+        prevIndex !== nextIndex && nextIndex,
+    );
+}
+
+function end(cmp, state) {
+    if (cmp.dragging) {
+        const edge = cmp.index === cmp.prevIndex;
+        // Return to the previous slide if the direction was reversed
+        const reversed = !edge && state.lastDelta * cmp.dir > 0;
+
+        if (edge || reversed) {
+            cmp.percent = 1 - cmp.percent;
+            cmp.dir *= -1;
+        }
+
+        if (reversed) {
+            // Swap while still dragging, so it's not treated as a new transition
+            cmp._seek(cmp.index, cmp.prevIndex);
+        }
+
+        cmp.index = cmp.prevIndex;
+        cmp.dragging = false;
+
+        if (edge) {
+            cmp._show(false, cmp.index, true);
+            cmp._transitioner = null;
+        } else {
+            cmp.show(cmp.dir > 0 ? 'next' : 'previous', true);
+        }
+    }
+
+    cmp.percent = null;
+}
+
+function getDistance(cmp, prev, next) {
     return (
-        this._getTransitioner(prev, prev !== next && next).getDistance() ||
-        this.slides[prev].offsetWidth
+        cmp._getTransitioner(prev, prev !== next && next).getDistance() ||
+        cmp.slides[prev].offsetWidth
     );
 }

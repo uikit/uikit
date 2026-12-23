@@ -30,6 +30,7 @@ import Container from '../mixin/container';
 import { isTransition } from '../mixin/togglable';
 import { keyMap } from '../util/keys';
 import { createScope } from '../util/scope';
+import { isActive, isDelaying } from './drop';
 
 const clipTransition = createAnimation();
 
@@ -145,7 +146,7 @@ export default {
                     includes(active.mode, 'hover') &&
                     active.targetEl &&
                     !current.contains(active.targetEl) &&
-                    !active.isDelaying()
+                    !isDelaying(active)
                 ) {
                     active.hide(false);
                 }
@@ -319,7 +320,7 @@ export default {
 
     methods: {
         getActive() {
-            return this.dropdowns.map(this.getDropdown).find((drop) => drop?.isActive());
+            return this.dropdowns.map(this.getDropdown).find((drop) => drop && isActive(drop));
         },
 
         transitionTo(newHeight, el) {

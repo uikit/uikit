@@ -65,6 +65,7 @@
 - IMPORTANT: Remove `Transition` and `Animation` utilities, including the `transitionend` and `transitioncanceled` events triggered by `Transition`. Use `createAnimation()` instead
 - IMPORTANT: Remove `fastdom` utility
 - IMPORTANT: Remove `Dimensions` utility. Use `coverDimensions` instead
+- Remove internal methods from component instances: `start`, `move` and `end` in Slider, Slideshow and Lightbox Panel, `show`, `hide`, `update` and `setActive` in Sticky, `toggle` in Scrollspy, `reset` in Parallax, `apply`, `getState`, `setState` and `updateState` in Filter, `init`, `start`, `move`, `end`, `insert`, `remove` and `getSortable` in Sortable, `animate` in Filter and Sortable, and `position`, `clearTimers`, `isActive` and `isDelaying` in Drop
 - Remove JavaScript edge fade calculation from Overflow component. Use the CSS-only animate modifier instead
 - Remove `@overflow-fade-size` Less variable from Overflow component. Use the `--uk-overflow-fade-size` CSS variable instead
 - Remove `min-width: max-content` from children of overflow fade containers in Overflow component

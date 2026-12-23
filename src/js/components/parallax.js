@@ -1,8 +1,8 @@
 import { isVisible, parent, query, scrollRange } from 'uikit-util';
 import { viewport } from '../api/events';
 import { resize, scrollRangeResize } from '../api/observables';
-import Parallax, { toEasing } from '../mixin/parallax';
-import ScrollTimeline, { hasScrollTimeline } from '../mixin/scroll-timeline';
+import Parallax, { resetCss, toEasing } from '../mixin/parallax';
+import ScrollTimeline, { animateOnScroll, hasScrollTimeline } from '../mixin/scroll-timeline';
 import { ease } from '../util/ease';
 
 export default {
@@ -50,10 +50,10 @@ export default {
 
         write(data) {
             if (this.matchMedia) {
-                this.animateOnScroll([[this.$el, data]]);
+                animateOnScroll(this, [[this.$el, data]]);
             } else {
-                this.animateOnScroll();
-                this.reset();
+                animateOnScroll(this);
+                resetCss(this);
             }
         },
 

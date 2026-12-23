@@ -20,7 +20,7 @@ export default {
             async handler() {
                 const svg = await this.svg;
                 if (svg) {
-                    applyAttributes.call(this, svg);
+                    applyAttributes(this, svg);
                 }
             },
             options: {
@@ -33,7 +33,7 @@ export default {
     async connected() {
         const svg = await this.svg;
         if (svg) {
-            applyAttributes.call(this, svg);
+            applyAttributes(this, svg);
             if (this.strokeAnimation) {
                 applyAnimation(svg);
             }
@@ -56,9 +56,7 @@ export default {
     },
 };
 
-function applyAttributes(el) {
-    const { $el, attributes } = this;
-
+function applyAttributes({ $el, attributes }, el) {
     addClass(el, attr($el, 'class'), 'uk-svg');
 
     for (let i = 0; i < $el.style.length; i++) {
@@ -83,7 +81,7 @@ function applyAttributes(el) {
         }
     }
 
-    if (!this.$el.id) {
+    if (!$el.id) {
         removeAttr(el, 'id');
     }
 }
