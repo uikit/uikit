@@ -175,10 +175,7 @@ export default {
             );
 
             if (!this.dragging && diff > 1) {
-                for (let i = 0; i < diff; i++) {
-                    this.stack.splice(1, 0, this.dir > 0 ? 'next' : 'previous');
-                }
-
+                this._enqueue(this.dir > 0 ? 'next' : 'previous', diff);
                 e.preventDefault();
                 return;
             }

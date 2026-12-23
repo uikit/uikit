@@ -106,6 +106,11 @@ export default {
     },
 
     methods: {
+        // Queues after the current transition
+        _enqueue(index, count = 1) {
+            this.stack.splice(1, 0, ...Array(count).fill(index));
+        },
+
         _stop() {
             this.stack = [];
             this._transitioner?.cancel();

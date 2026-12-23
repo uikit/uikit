@@ -124,29 +124,28 @@ export default {
 
         end() {
             if (this.dragging) {
-                if (this.index === this.prevIndex) {
-                    this.dragging = null;
+                const edge = this.index === this.prevIndex;
+                // Return to the previous slide if the direction was reversed
+                const reversed = !edge && this.dir < 0 === this.lastDelta < 0;
+
+                if (edge || reversed) {
                     this.percent = 1 - this.percent;
                     this.dir *= -1;
+                }
+
+                if (reversed) {
+                    // Swap while still dragging, so it's not treated as a new transition
+                    this._seek(this.index, this.prevIndex);
+                }
+
+                this.index = this.prevIndex;
+                this.dragging = false;
+
+                if (edge) {
                     this._show(false, this.index, true);
                     this._transitioner = null;
                 } else {
-                    // Return to the previous slide if the direction was reversed
-                    const dirChange = this.dir < 0 === this.lastDelta < 0;
-                    const dir = dirChange ? -this.dir : this.dir;
-                    const index = dirChange ? this.index : this.prevIndex;
-
-                    if (dirChange) {
-                        this.percent = 1 - this.percent;
-                    }
-
-                    // Swap while still dragging, so it's not treated as a new transition
-                    this.dir = dir;
-                    this._seek(index, this.getIndex(index + dir, index));
-                    this.index = index;
-
-                    this.dragging = null;
-                    this.show(dir > 0 ? 'next' : 'previous', true);
+                    this.show(this.dir > 0 ? 'next' : 'previous', true);
                 }
             }
 

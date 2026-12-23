@@ -225,7 +225,7 @@ export default {
 
                 this.animation = Animations.scale;
                 removeClass(e.target, this.clsActive);
-                this.stack.splice(1, 0, this.index);
+                this._enqueue(this.index);
             },
         },
 
