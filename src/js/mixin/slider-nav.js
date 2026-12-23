@@ -202,7 +202,7 @@ export default {
                         el,
                         'uk-invisible',
                         this.finite &&
-                            ((cmd === 'previous' && index === 0) ||
+                            ((cmd === 'previous' && index <= this.minIndex) ||
                                 (cmd === 'next' && index >= this.maxIndex)),
                     );
                 }

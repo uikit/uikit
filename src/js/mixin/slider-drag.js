@@ -126,7 +126,7 @@ export default {
             if (this.dragging) {
                 const edge = this.index === this.prevIndex;
                 // Return to the previous slide if the direction was reversed
-                const reversed = !edge && this.dir < 0 === this.lastDelta < 0;
+                const reversed = !edge && this.lastDelta * this.dir > 0;
 
                 if (edge || reversed) {
                     this.percent = 1 - this.percent;

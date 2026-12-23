@@ -48,6 +48,10 @@ export default {
             return finite || isFinite(measureWidths(this.list, this.slides), this.center);
         },
 
+        minIndex() {
+            return (this.finite && this.sets?.[0]) || 0;
+        },
+
         maxIndex() {
             if (!this.finite || (this.center && !this.sets)) {
                 return this.length - 1;
@@ -101,9 +105,17 @@ export default {
                 left += slideWidth;
             }
 
-            if (sets.length) {
-                return sets;
+            if (!sets.length) {
+                return;
             }
+
+            // Slides after the last centered one that don't fit beside it
+            const last = sets.at(-1);
+            if (this.center && sum(widths.slice(last + 1)) > (width - widths[last]) / 2 + 1) {
+                sets.push(this.length - 1);
+            }
+
+            return sets;
         },
 
         slides() {
@@ -156,15 +168,6 @@ export default {
 
     events: {
         beforeitemshow(e) {
-            if (
-                !this.dragging &&
-                this.sets &&
-                this.stack.length < 2 &&
-                !includes(this.sets, this.index)
-            ) {
-                this.index = this.getValidIndex();
-            }
-
             const diff = Math.abs(
                 this.index -
                     this.prevIndex +
@@ -267,7 +270,7 @@ export default {
             }
         },
 
-        getValidIndex(index = this.index, prevIndex = this.prevIndex) {
+        getValidIndex(index = this.index, prevIndex = this.prevIndex, dir = this.dir) {
             index = this.getIndex(index, prevIndex);
 
             if (!this.sets) {
@@ -282,7 +285,7 @@ export default {
                 }
 
                 prev = index;
-                index = this.getIndex(index + this.dir, prevIndex);
+                index = this.getIndex(index + dir, prevIndex);
             } while (index !== prev);
 
             return index;

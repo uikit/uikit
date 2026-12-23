@@ -82,6 +82,10 @@
 - Fix extra top margin on stacked notifications after the first notification closes
 - Fix Notification triggering the `close` event twice when closed during its open transition or while already closing
 - Fix slide state classes not being removed after reversing the drag direction in Slider and Slideshow components
+- Fix tapping during a forward transition returning to the previous slide in Slider and Slideshow components
+- Fix moving back past the first set with `sets` and `center` options in finite Slider component
+- Fix last slides not being reachable with `sets` and `center` options in Slider component
+- Fix wrong slide being marked as active if the target slide does not start a set with `sets` option in Slider component
 - Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, and keep playing while focus moves within the hover target
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix dropbar closing while hovered after clicking another nav item in Navbar and Dropnav components

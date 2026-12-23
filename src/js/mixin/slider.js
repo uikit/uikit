@@ -66,6 +66,8 @@ export default {
 
         list: ({ selList }, $el) => $(selList, $el),
 
+        minIndex: () => 0,
+
         maxIndex() {
             return this.length - 1;
         },
@@ -147,7 +149,12 @@ export default {
 
             const prevIndex = this.getIndex(this.index);
             const prev = hasClass(this.slides, this.clsActive) && this.slides[prevIndex];
-            const nextIndex = this.getIndex(index, this.index);
+            const dir = getDirection(index, prevIndex);
+            let nextIndex = this.getIndex(index, prevIndex);
+            // Queued steps may pass slides that are not a valid target
+            if (stack.length < 2) {
+                nextIndex = this.getValidIndex(nextIndex, prevIndex, dir);
+            }
             const next = this.slides[nextIndex];
 
             if (prev === next) {
@@ -155,7 +162,7 @@ export default {
                 return;
             }
 
-            this.dir = getDirection(index, prevIndex);
+            this.dir = dir;
             this.prevIndex = prevIndex;
             this.index = nextIndex;
 
@@ -188,8 +195,8 @@ export default {
         getIndex(index = this.index, prev = this.index) {
             return clamp(
                 getIndex(index, this.slides, prev, this.finite),
-                0,
-                Math.max(0, this.maxIndex),
+                this.minIndex,
+                Math.max(this.minIndex, this.maxIndex),
             );
         },
 
