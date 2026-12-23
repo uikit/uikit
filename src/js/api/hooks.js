@@ -49,10 +49,15 @@ export function callDisconnected(instance) {
 
     callHook(instance, 'beforeDisconnect');
 
+    // The hook may have destroyed the instance
+    if (!instance._connected) {
+        return;
+    }
+
+    instance._connected = false;
+
     instance._disposeScope();
     instance.$scope = instance._disposeScope = null;
 
     callHook(instance, 'disconnected');
-
-    instance._connected = false;
 }
