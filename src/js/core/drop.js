@@ -23,7 +23,6 @@ import {
     removeClass,
 } from 'uikit-util';
 import { defineEvents, selfEvent } from '../api/events';
-import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
@@ -37,6 +36,7 @@ import {
 } from '../mixin/event';
 import Position, { dirs, storeScrollPosition } from '../mixin/position';
 import Togglable from '../mixin/togglable';
+import { createScope } from '../util/scope';
 import { preventBackgroundScroll } from '../util/scroll';
 import { MouseTracker } from './internal/mouse-tracker';
 

@@ -14,8 +14,8 @@ import {
     toFloat,
 } from 'uikit-util';
 import { defineEvents, selfEvent } from '../api/events';
-import { createScope } from './internal/scope';
 import { awaitAnimations, awaitFrame } from '../util/await';
+import { createScope } from '../util/scope';
 import { preventBackgroundScroll } from '../util/scroll';
 import Class from './class';
 import Container from './container';

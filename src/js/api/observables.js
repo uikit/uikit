@@ -10,7 +10,7 @@ import {
     scrollParents,
     toNodes,
 } from 'uikit-util';
-import { createScope } from '../mixin/internal/scope';
+import { createScope } from '../util/scope';
 import { callUpdate } from './update';
 
 export function resize(options) {

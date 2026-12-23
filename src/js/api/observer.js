@@ -41,5 +41,5 @@ function registerObservable(instance, observable, key) {
 
     observer = observe(target, handler, options, args);
 
-    instance._scope.add(observer);
+    instance.$scope.add(observer);
 }

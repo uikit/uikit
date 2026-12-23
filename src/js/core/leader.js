@@ -22,10 +22,7 @@ export default {
 
     connected() {
         [this.wrapper] = wrapInner(this.$el, `<span class="${this.clsWrapper}">`);
-    },
-
-    disconnected() {
-        unwrap(this.wrapper.childNodes);
+        this.$scope.add(() => unwrap(this.wrapper.childNodes));
     },
 
     observe: resize(),

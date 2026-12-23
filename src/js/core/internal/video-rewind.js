@@ -7,14 +7,10 @@ export function playReverse(el, playbackRate) {
 
     playbackRate *= Math.max(1, start / 10 + 0.5);
 
-    const controller = new AbortController();
     const time = Date.now();
+    let frame;
     (function next() {
-        requestAnimationFrame(() => {
-            if (controller.signal.aborted) {
-                return;
-            }
-
+        frame = requestAnimationFrame(() => {
             if (!el.seeking) {
                 el.currentTime = Math.max(0, start - ((Date.now() - time) * playbackRate) / 1000);
             }
@@ -26,5 +22,5 @@ export function playReverse(el, playbackRate) {
         });
     })();
 
-    return controller;
+    return () => cancelAnimationFrame(frame);
 }

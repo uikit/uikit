@@ -45,9 +45,11 @@ export default {
         },
     },
 
-    disconnected() {
-        this.inView = false;
-        this.resume();
+    connected() {
+        this.$scope.add(() => {
+            this.inView = false;
+            this.resume();
+        });
     },
 
     observe: [
@@ -145,6 +147,7 @@ export default {
                     threshold: this.threshold,
                     axes: [vertical ? 'y' : 'x'],
                     inertia: this.inertia,
+                    scope: this.$scope,
                     // Ease back to the velocity of the animations (px/ms)
                     velocity: () => animations[0].playbackRate / scale,
                     // Pause only on an actual drag, not on taps and page scrolls

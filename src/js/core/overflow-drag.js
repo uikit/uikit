@@ -33,6 +33,7 @@ export default {
                 // Drag on text instead of selecting it
                 selectable: false,
                 axes,
+                scope: this.$scope,
                 move: (...delta) => {
                     let moved = false;
 

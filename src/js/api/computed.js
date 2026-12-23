@@ -64,7 +64,7 @@ export function initComputedUpdates(instance) {
         mutationOptions,
     );
 
-    instance._scope.add(() => {
+    instance.$scope.add(() => {
         instance._computedObserver.disconnect();
         instance._computedObserver = null;
         resetComputed(instance);

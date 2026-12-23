@@ -17,11 +17,7 @@ export default {
     },
 
     connected() {
-        registerClick(this);
-    },
-
-    disconnected() {
-        unregisterClick(this);
+        this.$scope.add(registerClick(this));
     },
 
     methods: {
@@ -51,14 +47,14 @@ function registerClick(cmp) {
     }
 
     instances.add(cmp);
-}
 
-function unregisterClick(cmp) {
-    instances.delete(cmp);
+    return () => {
+        instances.delete(cmp);
 
-    if (!instances.size) {
-        off(document, 'click', clickHandler);
-    }
+        if (!instances.size) {
+            off(document, 'click', clickHandler);
+        }
+    };
 }
 
 function clickHandler(e) {

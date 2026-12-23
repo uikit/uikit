@@ -9,11 +9,8 @@ export default {
 
     connected() {
         attr(this.list, 'aria-live', this.autoplay ? 'off' : 'polite');
+        this.$scope.add(this.stopAutoplay);
         this.autoplay && this.startAutoplay();
-    },
-
-    disconnected() {
-        this.stopAutoplay();
     },
 
     update() {

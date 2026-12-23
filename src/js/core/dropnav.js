@@ -25,11 +25,11 @@ import {
     toFloat,
 } from 'uikit-util';
 import { defineEvents } from '../api/events';
-import { createScope } from '../mixin/internal/scope';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
 import { isTransition } from '../mixin/togglable';
 import { keyMap } from '../util/keys';
+import { createScope } from '../util/scope';
 
 const clipTransition = createAnimation();
 
@@ -125,13 +125,11 @@ export default {
     connected() {
         this.initializeDropdowns();
 
-        preventInitialPointerEnter(this.$el);
-    },
-
-    disconnected() {
-        this._observer?.disconnect();
-        remove(this._dropbar);
-        delete this._dropbar;
+        this.$scope.add(preventInitialPointerEnter(this.$el), () => {
+            this._observer?.disconnect();
+            remove(this._dropbar);
+            delete this._dropbar;
+        });
     },
 
     events: [
@@ -405,4 +403,5 @@ function preventInitialPointerEnter(el) {
         on(el, `mouseenter ${pointerEnter}`, (e) => e.stopPropagation(), true),
         on(el, `mouseleave ${pointerLeave}`, () => scope.dispose(), true),
     );
+    return scope.dispose;
 }

@@ -4,7 +4,7 @@ export function initUpdates(instance) {
     instance._data = {};
     instance._updates = [...(instance.$options.update || [])];
 
-    instance._scope.add(() => (instance._updates = instance._data = null));
+    instance.$scope.add(() => (instance._updates = instance._data = null));
 }
 
 // Batches the updates of all instances queued in a task: all reads run before all writes

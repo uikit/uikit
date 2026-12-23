@@ -10,7 +10,7 @@ import {
     selInput,
     toArray,
 } from 'uikit-util';
-import { createScope } from './scope';
+import { createScope } from '../../util/scope';
 
 const pointerOptions = { passive: false, capture: true };
 
@@ -25,6 +25,7 @@ const active = new WeakMap();
 // - `end(started)`: after the release, or on an `input` event or a scroll outside `el`.
 // Ignores mouse presses on selectable text, unless `selectable` is `false`.
 // Returns a function to abort without calling `end`, or nothing if the pointer is ignored.
+// Requires a `scope`, usually the `$scope` of the component instance. Disposing it aborts too.
 export function drag(
     e,
     el,
@@ -34,6 +35,7 @@ export function drag(
         axes = ['x'],
         inertia = 325,
         velocity = () => 0,
+        scope,
         start,
         move,
         end,
@@ -80,7 +82,8 @@ export function drag(
         });
     };
 
-    const scope = createScope().add(
+    const tracking = createScope().add(
+        () => css(el, 'userSelect', ''),
         on(document, [pointerMove, pointerUp, pointerCancel], handlePointer, pointerOptions),
         // iOS ignores the `touch-action` of an element whose `transform` transitions,
         // e.g. the slider list, and would scroll the page
@@ -98,7 +101,7 @@ export function drag(
             (e) => {
                 // `el` may scroll by the drag itself
                 if (e.target !== el) {
-                    off();
+                    tracking.dispose();
                     finish();
                 }
             },
@@ -106,24 +109,24 @@ export function drag(
         ),
     );
 
-    function off() {
-        scope.dispose();
-        css(el, 'userSelect', '');
-    }
+    scope.add(abort);
 
     function abort() {
-        off();
+        tracking.dispose();
         cancelAnimationFrame(frame);
-        if (active.get(el) === abort) {
-            active.delete(el);
-        }
+        unregister();
     }
 
     function finish() {
+        unregister();
+        end?.(started);
+    }
+
+    function unregister() {
+        scope.delete(abort);
         if (active.get(el) === abort) {
             active.delete(el);
         }
-        end?.(started);
     }
 
     function handlePointer(e) {
@@ -159,7 +162,7 @@ export function drag(
             return;
         }
 
-        off();
+        tracking.dispose();
 
         if (started) {
             preventClick(el);

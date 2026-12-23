@@ -15,13 +15,13 @@ import {
     pointerLeave,
     remove,
 } from 'uikit-util';
-import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import { parseOptions } from '../api/options';
 import Container from '../mixin/container';
 import { onEscape, onParentScroll } from '../mixin/event';
 import Position from '../mixin/position';
 import Togglable from '../mixin/togglable';
+import { createScope } from '../util/scope';
 
 export default {
     mixins: [Container, Togglable, Position],

@@ -50,6 +50,7 @@ export default {
                 // Take over a running transition right away
                 threshold: this._transitioner ? 0 : this.threshold,
                 inertia: 0,
+                scope: this.$scope,
                 move: (delta) => this.move(isRtl ? -delta : delta),
                 end: (started) => {
                     // Tap interrupted a transition, `drag` only prevents clicks after a drag

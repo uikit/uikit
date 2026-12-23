@@ -1,4 +1,5 @@
 import LOG from 'virtual:log';
+import { createScope } from '../util/scope';
 import { initComputedUpdates } from './computed';
 import { initEvents } from './events';
 import { log } from './log';
@@ -6,7 +7,6 @@ import { initObservers } from './observer';
 import { initProps, initPropsObserver } from './props';
 import { callUpdate, initUpdates } from './update';
 import { initWatches } from './watch';
-import { createScope } from '../mixin/internal/scope';
 
 export function callHook(instance, hook) {
     LOG && log(instance, hook);
@@ -20,10 +20,13 @@ export function callConnected(instance) {
 
     initProps(instance);
 
+    // Components must not dispose their scope
+    const { dispose, ...scope } = createScope();
+    instance.$scope = scope;
+    instance._disposeScope = dispose;
+
     callHook(instance, 'beforeConnect');
     instance._connected = true;
-
-    instance._scope = createScope();
 
     // Before events and observers, which may register watches
     initWatches(instance);
@@ -46,8 +49,8 @@ export function callDisconnected(instance) {
 
     callHook(instance, 'beforeDisconnect');
 
-    instance._scope.dispose();
-    instance._scope = null;
+    instance._disposeScope();
+    instance.$scope = instance._disposeScope = null;
 
     callHook(instance, 'disconnected');
 

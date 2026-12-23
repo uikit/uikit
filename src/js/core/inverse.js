@@ -11,8 +11,8 @@ import {
     replaceClass,
     toNodes,
 } from 'uikit-util';
-import { createScope } from '../mixin/internal/scope';
 import { intersection, mutation } from '../api/observables';
+import { createScope } from '../util/scope';
 
 export default {
     props: {

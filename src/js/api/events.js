@@ -46,7 +46,7 @@ function registerEvent(instance, event, key) {
         }),
     );
 
-    instance._scope.add(() => off());
+    instance.$scope.add(() => off());
 }
 
 export function viewport(options) {

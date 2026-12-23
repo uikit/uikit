@@ -76,12 +76,13 @@ export default {
 
         // Only make the hover target focusable if nothing in it is reachable by keyboard
         const selTabbable = `:is(${selFocusable}):not([tabindex^="-"])`;
-        this._tabIndex =
+        if (
             this.autoplay === 'hover' &&
-            !matches(this.hoverTarget, `${selTabbable}, :has(${selTabbable})`);
-
-        if (this._tabIndex) {
-            this.hoverTarget.tabIndex = 0;
+            !matches(this.hoverTarget, `${selTabbable}, :has(${selTabbable})`)
+        ) {
+            const { hoverTarget } = this;
+            hoverTarget.tabIndex = 0;
+            this.$scope.add(() => removeAttr(hoverTarget, 'tabindex'));
         }
 
         // The muted attribute is ignored on videos added through JS
@@ -95,18 +96,12 @@ export default {
             !this.$el.controls &&
             !this.$el.poster &&
             (isInteractionDriven(this) || this.inviewQueued);
-    },
 
-    disconnected() {
-        this._reverseAbort?.abort();
-
-        cancelPreview(this.$el);
-
-        if (this._tabIndex) {
-            removeAttr(this.hoverTarget, 'tabindex');
-        }
-
-        dequeue(this.$el);
+        this.$scope.add(() => {
+            this._cancelRewind?.();
+            cancelPreview(this.$el);
+            dequeue(this.$el);
+        });
     },
 
     events: [
@@ -119,7 +114,7 @@ export default {
                     return;
                 }
 
-                this._reverseAbort?.abort();
+                this._cancelRewind?.();
 
                 if (!isTouch(e) || !isPlaying(this.$el)) {
                     this.play();
@@ -145,10 +140,10 @@ export default {
                 }
 
                 if (!isTouch(e) && !this.matchMedia) {
-                    this._reverseAbort?.abort();
+                    this._cancelRewind?.();
                     // Rewinding takes precedence over restarting
                     this.pause(this.restart && !this.hoverRewind);
-                    this._reverseAbort = playReverse(this.$el, this.hoverRewind);
+                    this._cancelRewind = playReverse(this.$el, this.hoverRewind);
                 }
             },
         },

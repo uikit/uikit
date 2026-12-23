@@ -17,11 +17,8 @@ export default {
         this.$el.role = this.role;
         this.date = toFloat(Date.parse(this.$props.date));
         this.started = this.end = false;
+        this.$scope.add(this.stop);
         this.start();
-    },
-
-    disconnected() {
-        this.stop();
     },
 
     events: {
