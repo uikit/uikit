@@ -43,7 +43,7 @@ export default {
 
     methods: {
         show() {
-            if (this.isToggled(this.tooltip || null)) {
+            if (this.showScope) {
                 return;
             }
 
@@ -54,60 +54,63 @@ export default {
             }
 
             const titleAttr = attr(this.$el, 'title');
-            const off = on(this.$el, ['blur', pointerLeave], (e) => {
-                if (!isTouch(e) && !(e.type === pointerLeave && matches(this.$el, 'input:focus'))) {
-                    this.hide();
-                }
-            });
-
-            this.reset = () => {
-                attr(this.$el, { title: titleAttr, 'aria-describedby': null });
-                off();
-            };
-
             const id = generateId(this);
             attr(this.$el, { title: null, 'aria-describedby': id });
 
-            clearTimeout(this.showTimer);
-            this.showTimer = setTimeout(() => this._show(title, id), delay);
+            const timer = setTimeout(() => this._show(title, id), delay);
+
+            this.showScope = createScope().add(
+                () => clearTimeout(timer),
+                () => attr(this.$el, { title: titleAttr, 'aria-describedby': null }),
+                on(this.$el, ['blur', pointerLeave], (e) => {
+                    if (
+                        !isTouch(e) &&
+                        !(e.type === pointerLeave && matches(this.$el, 'input:focus'))
+                    ) {
+                        this.hide();
+                    }
+                }),
+            );
         },
 
-        async hide() {
-            clearTimeout(this.showTimer);
+        hide() {
+            const { tooltip, showScope } = this;
+            this.tooltip = this.showScope = null;
+            showScope?.dispose();
 
-            if (this.isToggled(this.tooltip || null)) {
-                await this.toggleElement(this.tooltip, false, false);
+            if (this.isToggled(tooltip || null)) {
+                this.toggleElement(tooltip, false, false);
             }
 
-            this.reset?.();
-            remove(this.tooltip);
-            this.tooltip = null;
+            remove(tooltip);
         },
 
         async _show(title, id) {
-            this.tooltip = append(
+            const tooltip = append(
                 this.container,
                 `<div id="${id}" class="uk-${this.$options.name}" role="tooltip">
                     <div class="uk-${this.$options.name}-inner">${title}</div>
                  </div>`,
             );
+            this.tooltip = tooltip;
 
-            on(this.tooltip, 'toggled', (e, toggled) => {
-                if (!toggled) {
+            once(tooltip, 'toggled', () => {
+                // Hidden during `beforeshow`
+                if (this.tooltip !== tooltip) {
                     return;
                 }
 
-                const update = () => this.positionAt(this.tooltip, this.$el);
+                const update = () => this.positionAt(tooltip, this.$el);
                 update();
 
-                const [dir, align] = getAlignment(this.tooltip, this.$el, this.pos);
+                const [dir, align] = getAlignment(tooltip, this.$el, this.pos);
 
                 this.origin =
                     this.axis === 'y'
                         ? `${flipPosition(dir)}-${align}`
                         : `${align}-${flipPosition(dir)}`;
 
-                const scope = createScope().add(
+                this.showScope.add(
                     onEscape(this.hide),
                     on(document, pointerDown, ({ target }) => {
                         if (!this.$el.contains(target)) {
@@ -116,10 +119,10 @@ export default {
                     }),
                     onParentScroll(this.$el, update),
                 );
-                once(this.tooltip, 'hide', scope.dispose, { self: true });
             });
 
-            if (!(await this.toggleElement(this.tooltip, true))) {
+            // A canceled show must not hide a newer one
+            if (!(await this.toggleElement(tooltip, true)) && this.tooltip === tooltip) {
                 this.hide();
             }
         },

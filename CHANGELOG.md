@@ -111,6 +111,7 @@
 - Fix `uk-logo-inverse` with `uk-svg` in Logo component
 - Fix content jumping when an animated sticky becomes inactive, e.g. at its `media` breakpoint, in Sticky component
 - Fix Enter and Space keys not working on links, buttons and inputs inside a toggle in Toggle component
+- Fix original `title` attribute being lost if Tooltip is triggered again during its `delay`
 
 ## 3.25.34 (December 21, 2026)
 
