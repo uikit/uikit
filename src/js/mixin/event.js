@@ -1,4 +1,13 @@
-import { on, once, pointerCancel, pointerDown, pointerUp } from 'uikit-util';
+import {
+    getTargetedElement,
+    isSameSiteAnchor,
+    on,
+    once,
+    overflowParents,
+    pointerCancel,
+    pointerDown,
+    pointerUp,
+} from 'uikit-util';
 import { keyMap } from '../util/keys';
 
 // Matches keyboard focus on or inside an element, unlike `:focus-within`
@@ -17,6 +26,16 @@ export function maybeDefaultPreventClick(e) {
     ) {
         e.preventDefault();
     }
+}
+
+export function isHashTargetOutside({ defaultPrevented, current }, el) {
+    const { hash } = current;
+    return (
+        !defaultPrevented &&
+        hash &&
+        isSameSiteAnchor(current) &&
+        !el.contains(getTargetedElement(current))
+    );
 }
 
 export function onEscape(handler, isEligible = () => true) {
@@ -44,4 +63,8 @@ export function onOutsidePointer(handler, isOutside, isEligible) {
             true,
         );
     });
+}
+
+export function onParentScroll(el, handler) {
+    return on([document, ...overflowParents(el)], 'scroll', handler, { passive: true });
 }

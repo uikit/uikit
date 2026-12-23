@@ -69,7 +69,8 @@ export function getTargetedElement(el) {
             // Malformed encoding, use the literal fragment
         }
         return id
-            ? ownerDocument.getElementById(id) || ownerDocument.getElementsByName(id)[0]
+            ? ownerDocument.getElementById(id) ||
+                  toArray(ownerDocument.getElementsByName(id)).find((el) => matches(el, 'a'))
             : ownerDocument.documentElement;
     }
 }

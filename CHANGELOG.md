@@ -90,6 +90,8 @@
 - Fix slide translate in and out events being triggered twice on resize in Slider component
 - Fix slide in and out events not being triggered for the entering slide if the slider contains hidden slides in Slider component
 - Fix Tooltip not closing on ESC or when removed while its input has focus
+- Fix Drop and Modal closing when clicking an anchor to a target inside them if its fragment is percent-encoded, not a valid selector or refers to a `name` attribute
+- Fix links targeting form fields by `name` in Scroll and Scrollspy Nav components
 - Fix stuttering parallax animations on iOS Safari in Parallax and Grid components
 - Fix background parallax with `cover` not applied to elements sharing the same background image in Parallax component
 - Fix parallax not updating on viewport height changes in Slider and Slideshow components

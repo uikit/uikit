@@ -6,7 +6,6 @@ import {
     dimensions,
     includes,
     isFocusable,
-    isSameSiteAnchor,
     matches,
     on,
     once,
@@ -20,7 +19,7 @@ import { awaitAnimations, awaitFrame } from '../util/await';
 import { preventBackgroundScroll } from '../util/scroll';
 import Class from './class';
 import Container from './container';
-import { maybeDefaultPreventClick, onEscape, onOutsidePointer } from './event';
+import { isHashTargetOutside, maybeDefaultPreventClick, onEscape, onOutsidePointer } from './event';
 import Togglable from './togglable';
 
 const active = [];
@@ -72,16 +71,9 @@ export default {
             delegate: ({ selClose }) => `${selClose},a[href*="#"]`,
 
             handler(e) {
-                const { current, defaultPrevented } = e;
-                const { hash } = current;
-                if (
-                    !defaultPrevented &&
-                    hash &&
-                    isSameSiteAnchor(current) &&
-                    !this.$el.contains($(hash))
-                ) {
+                if (isHashTargetOutside(e, this.$el)) {
                     this.hide();
-                } else if (matches(current, this.selClose)) {
+                } else if (matches(e.current, this.selClose)) {
                     maybeDefaultPreventClick(e);
                     this.hide();
                 }

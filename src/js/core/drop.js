@@ -1,5 +1,4 @@
 import {
-    $,
     $$,
     addClass,
     append,
@@ -7,7 +6,6 @@ import {
     css,
     hasClass,
     includes,
-    isSameSiteAnchor,
     isTouch,
     matches,
     observeResize,
@@ -30,9 +28,11 @@ import { generateId } from '../api/instance';
 import Class from '../mixin/class';
 import Container from '../mixin/container';
 import {
+    isHashTargetOutside,
     maybeDefaultPreventClick,
     onEscape,
     onOutsidePointer,
+    onParentScroll,
     selFocusVisible,
 } from '../mixin/event';
 import Position, { dirs, storeScrollPosition } from '../mixin/position';
@@ -130,14 +130,8 @@ export default {
 
             delegate: () => 'a[href*="#"]',
 
-            handler({ defaultPrevented, current }) {
-                const { hash } = current;
-                if (
-                    !defaultPrevented &&
-                    hash &&
-                    isSameSiteAnchor(current) &&
-                    !this.$el.contains($(hash))
-                ) {
+            handler(e) {
+                if (isHashTargetOutside(e, this.$el)) {
                     this.hide(false);
                 }
             },
@@ -435,10 +429,8 @@ function listenForResize(drop) {
     ];
 }
 
-function listenForScroll(drop, fn = () => drop.$emit()) {
-    return on([document, ...overflowParents(drop.$el)], 'scroll', fn, {
-        passive: true,
-    });
+function listenForScroll(drop) {
+    return onParentScroll(drop.$el, () => drop.$emit());
 }
 
 function listenForEscClose(drop) {
@@ -446,7 +438,7 @@ function listenForEscClose(drop) {
 }
 
 function listenForScrollClose(drop) {
-    return listenForScroll(drop, () => drop.hide(false));
+    return onParentScroll(drop.$el, () => drop.hide(false));
 }
 
 function listenForFocusClose(drop) {

@@ -10,7 +10,6 @@ import {
     offset,
     on,
     once,
-    overflowParents,
     pointerDown,
     pointerEnter,
     pointerLeave,
@@ -20,7 +19,7 @@ import { createScope } from '../mixin/internal/scope';
 import { generateId } from '../api/instance';
 import { parseOptions } from '../api/options';
 import Container from '../mixin/container';
-import { onEscape } from '../mixin/event';
+import { onEscape, onParentScroll } from '../mixin/event';
 import Position from '../mixin/position';
 import Togglable from '../mixin/togglable';
 
@@ -115,9 +114,7 @@ export default {
                             this.hide();
                         }
                     }),
-                    on([document, ...overflowParents(this.$el)], 'scroll', update, {
-                        passive: true,
-                    }),
+                    onParentScroll(this.$el, update),
                 );
                 once(this.tooltip, 'hide', scope.dispose, { self: true });
             });
