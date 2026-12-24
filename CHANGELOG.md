@@ -114,6 +114,7 @@
 - Fix Enter and Space keys not working on links, buttons and inputs inside a toggle in Toggle component
 - Fix original `title` attribute being lost if Tooltip is triggered again during its `delay`
 - Fix error when an open Lightbox is removed from the page, leaving its components connected
+- Fix components being reset when an attribute with a list or object option is set again to the same value
 
 ## 3.25.34 (December 21, 2026)
 
