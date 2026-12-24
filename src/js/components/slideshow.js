@@ -37,7 +37,7 @@ export default {
     methods: {
         // Updates slide parallax elements on resize
         _restorePosition() {
-            this._translate(1);
+            this._translate(1).reset();
         },
     },
 };
