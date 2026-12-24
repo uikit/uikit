@@ -425,10 +425,17 @@
 // Inverse
 // ========================================================================
 
+@inverse-card-hover-background:                     @inverse-global-muted-background;
+
 @inverse-card-badge-background:                     @inverse-global-primary-background;
 @inverse-card-badge-color:                          @inverse-global-inverse-color;
 
 .hook-inverse() {
+
+    .uk-card-hover:not(.uk-card-default, .uk-card-primary, .uk-card-secondary, .uk-card-overlay):hover {
+        background-color: @inverse-card-hover-background;
+        .hook-inverse-card-hover();
+    }
 
     &.uk-card-badge {
         background-color: @inverse-card-badge-background;
@@ -438,4 +445,5 @@
 
 }
 
+.hook-inverse-card-hover() {}
 .hook-inverse-card-badge() {}

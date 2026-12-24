@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix unreadable text when hovering cards with `uk-card-hover` and no style modifier in inverse mode
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
