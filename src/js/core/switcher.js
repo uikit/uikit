@@ -222,28 +222,52 @@ export default {
             );
         },
 
-        show(item) {
+        async show(item) {
             const prev = this.index();
             const next = this.next(item);
 
-            this.children.forEach((child, i) => {
-                toggleClass(child, this.cls, next === i);
-                attr(this.toggles[i], {
-                    'aria-selected': next === i,
-                    tabindex: next === i ? null : -1,
-                });
-            });
+            setActive(this, next);
+
+            const call = {};
+            calls.set(this, call);
 
             const animate = prev >= 0 && prev !== next;
-            this.connects.forEach(async ({ children }) => {
-                const actives = toArray(children).filter(
-                    (child, i) => i !== next && hasClass(child, this.cls),
-                );
+            const switched = await Promise.all(
+                this.connects.map(async ({ children }) => {
+                    const actives = toArray(children).filter(
+                        (child, i) => i !== next && hasClass(child, this.cls),
+                    );
 
-                if (await this.toggleElement(actives, false, animate)) {
-                    await this.toggleElement(children[next], true, animate);
-                }
-            });
+                    if (await this.toggleElement(actives, false, animate)) {
+                        await this.toggleElement(children[next], true, animate);
+                        return true;
+                    }
+
+                    return false;
+                }),
+            );
+
+            // Keep the previous item active if hiding was prevented, unless a newer call took over
+            if (
+                prev >= 0 &&
+                switched.length &&
+                !switched.some(Boolean) &&
+                calls.get(this) === call
+            ) {
+                setActive(this, prev);
+            }
         },
     },
 };
+
+const calls = new WeakMap();
+
+function setActive({ children, toggles, cls }, index) {
+    children.forEach((child, i) => {
+        toggleClass(child, cls, index === i);
+        attr(toggles[i], {
+            'aria-selected': index === i,
+            tabindex: index === i ? null : -1,
+        });
+    });
+}

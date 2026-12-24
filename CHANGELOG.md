@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix Switcher and Tab components marking the new item as active when hiding the current item is prevented
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
