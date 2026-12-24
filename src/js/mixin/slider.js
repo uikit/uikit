@@ -226,13 +226,12 @@ export default {
         // Activates slides without a transition, e.g. while dragging
         _seek(prevIndex, nextIndex) {
             const { slides } = this;
-            const { triggerShow, triggerShown, triggerHide, triggerHidden } = useTriggers(this);
 
             if (~this.prevIndex) {
                 for (const i of new Set([this.index, this.prevIndex])) {
                     if (!includes([nextIndex, prevIndex], i)) {
-                        triggerHide(slides[i]);
-                        triggerHidden(slides[i]);
+                        advance(this, slides[i], 'itemhide');
+                        advance(this, slides[i], 'itemhidden');
                     }
                 }
             }
@@ -243,13 +242,13 @@ export default {
             this.index = nextIndex;
 
             if (prevIndex !== nextIndex) {
-                triggerHide(slides[prevIndex]);
+                advance(this, slides[prevIndex], 'itemhide');
             }
 
-            triggerShow(slides[nextIndex]);
+            advance(this, slides[nextIndex], 'itemshow', 'itemshown');
 
-            if (changed) {
-                triggerShown(slides[prevIndex]);
+            if (changed && prevIndex === nextIndex) {
+                advance(this, slides[nextIndex], 'itemshown');
             }
         },
 
@@ -283,47 +282,33 @@ export function speedUp(x) {
     return 0.5 * x + 300; // parabola through (400,500; 600,600; 1800,1200)
 }
 
-function useTriggers(cmp) {
-    const { clsSlideActive, clsEnter, clsLeave } = cmp;
+// The events of a slide, in the order they repeat
+const cycle = [
+    'beforeitemshow',
+    'itemshow',
+    'itemshown',
+    'beforeitemhide',
+    'itemhide',
+    'itemhidden',
+];
 
-    return { triggerShow, triggerShown, triggerHide, triggerHidden };
+// Triggers the events following the slide's last one, until one of `events` is the last
+function advance(cmp, slide, ...events) {
+    let last = getLastEvent(cmp, slide);
+    while (!includes(events, last)) {
+        last = cycle[(cycle.indexOf(last) + 1) % cycle.length];
+        trigger(slide, last, [cmp]);
+    }
+}
 
-    function triggerShow(el) {
-        if (hasClass(el, clsLeave)) {
-            triggerHide(el);
-            triggerHidden(el);
-        }
-
-        if (!hasClass(el, clsSlideActive)) {
-            trigger(el, 'beforeitemshow', [cmp]);
-            trigger(el, 'itemshow', [cmp]);
-        }
+function getLastEvent({ clsEnter, clsLeave, clsSlideActive }, slide) {
+    if (hasClass(slide, clsLeave)) {
+        return 'itemhide';
     }
 
-    function triggerShown(el) {
-        if (hasClass(el, clsEnter)) {
-            trigger(el, 'itemshown', [cmp]);
-        }
+    if (!hasClass(slide, clsSlideActive)) {
+        return 'itemhidden';
     }
 
-    function triggerHide(el) {
-        if (!hasClass(el, clsSlideActive)) {
-            triggerShow(el);
-        }
-
-        if (hasClass(el, clsEnter)) {
-            triggerShown(el);
-        }
-
-        if (!hasClass(el, clsLeave)) {
-            trigger(el, 'beforeitemhide', [cmp]);
-            trigger(el, 'itemhide', [cmp]);
-        }
-    }
-
-    function triggerHidden(el) {
-        if (hasClass(el, clsLeave)) {
-            trigger(el, 'itemhidden', [cmp]);
-        }
-    }
+    return hasClass(slide, clsEnter) ? 'itemshow' : 'itemshown';
 }
