@@ -97,7 +97,11 @@ export default {
 
             beforeshow(e) {
                 if (includes(active, this)) {
-                    return false;
+                    // Still allow reversing a hide
+                    if (this.isToggled()) {
+                        e.preventDefault();
+                    }
+                    return;
                 }
 
                 if (!this.stack && active.length) {
