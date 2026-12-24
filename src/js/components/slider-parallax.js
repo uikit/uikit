@@ -37,15 +37,20 @@ export default {
 
                 const entering = endsWith(type, 'in');
                 const backwards = dir < 0;
-                const from = this.getCss(entering !== backwards ? percent / 2 : 1 - percent / 2);
+                const from = entering !== backwards ? percent / 2 : 1 - percent / 2;
                 if (translating) {
-                    css(this.$el, from);
+                    css(this.$el, this.getCss(from));
                     return;
                 }
 
-                const to = this.getCss(entering ? 0.5 : dir > 0 ? 1 : 0);
-                css(this.$el, to);
-                parallaxTransition.play(this.$el, [from, to], { duration, easing: timing });
+                const to = entering ? 0.5 : dir > 0 ? 1 : 0;
+                const stops = this.keyframes
+                    .map((frame) => ({ ...frame, offset: (frame.offset - from) / (to - from) }))
+                    .filter(({ offset }) => offset > 0 && offset < 1)
+                    .sort((a, b) => a.offset - b.offset);
+                const frames = [this.getCss(from), ...stops, this.getCss(to)];
+                css(this.$el, this.getCss(to));
+                parallaxTransition.play(this.$el, frames, { duration, easing: timing });
             },
         },
     ],
