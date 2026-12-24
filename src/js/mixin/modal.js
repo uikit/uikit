@@ -15,11 +15,12 @@ import {
 } from 'uikit-util';
 import { defineEvents, selfEvent } from '../api/events';
 import { awaitAnimations, awaitFrame } from '../util/await';
+import { addLayer } from '../util/layer';
 import { createScope } from '../util/scope';
 import { preventBackgroundScroll } from '../util/scroll';
 import Class from './class';
 import Container from './container';
-import { isHashTargetOutside, maybeDefaultPreventClick, onEscape, onOutsidePointer } from './event';
+import { isHashTargetOutside, maybeDefaultPreventClick, onOutsidePointer } from './event';
 import Togglable from './togglable';
 
 const active = [];
@@ -116,7 +117,8 @@ export default {
                     this.overlay && preventBackgroundFocus(this),
                     this.overlay && preventBackgroundScroll(this.$el),
                     this.bgClose && listenForBackgroundClose(this),
-                    this.escClose && listenForEscClose(this),
+                    // Without `escClose`, Escape still must not close the layers below
+                    addLayer(this.$el, () => this.escClose && this.hide()),
                 );
 
                 once(this.$el, 'hidden', scope.dispose, { self: true });
@@ -215,13 +217,6 @@ function listenForBackgroundClose(modal) {
             (!modal.overlay || modal.$el.contains(target)) &&
             Boolean(modal.panel) &&
             !modal.panel.contains(target),
-        () => active.at(-1) === modal,
-    );
-}
-
-function listenForEscClose(modal) {
-    return onEscape(
-        () => modal.hide(),
         () => active.at(-1) === modal,
     );
 }

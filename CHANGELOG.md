@@ -99,6 +99,9 @@
 - Fix slide translate in and out events being triggered for the wrong slides in RTL in Slider component
 - Fix slide translate in and out events being triggered twice on resize in Slider component
 - Fix slide in and out events not being triggered for the entering slide if the slider contains hidden slides in Slider component
+- Fix ESC closing all open layers at once instead of only the one opened last in Modal, Offcanvas, Lightbox, Drop, Navbar, Dropnav and Tooltip components
+- Fix focus not returning to the toggle when closing with ESC while the focus is inside in Drop component
+- Fix ESC closing layers instead of only canceling the text composition of an input method in Modal, Offcanvas, Lightbox, Drop, Navbar, Dropnav and Tooltip components
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix Drop and Modal closing when clicking an anchor to a target inside them if its fragment is percent-encoded, not a valid selector or refers to a `name` attribute
 - Fix links targeting form fields by `name` in Scroll and Scrollspy Nav components

@@ -38,14 +38,6 @@ export function isHashTargetOutside({ defaultPrevented, current }, el) {
     );
 }
 
-export function onEscape(handler, isEligible = () => true) {
-    return on(document, 'keydown', (e) => {
-        if (e.keyCode === keyMap.ESC && isEligible()) {
-            handler(e);
-        }
-    });
-}
-
 export function onOutsidePointer(handler, isOutside, isEligible) {
     return on(document, pointerDown, ({ target }) => {
         if (!isOutside(target) || (isEligible && !isEligible())) {

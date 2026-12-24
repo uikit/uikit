@@ -168,11 +168,6 @@ export default {
                 const { current, keyCode, shiftKey } = e;
                 const active = this.getActive();
 
-                if (keyCode === keyMap.ESC && active) {
-                    closeDropdown(e, active);
-                    return;
-                }
-
                 if (active?.targetEl === current && keyCode === keyMap.TAB && !shiftKey) {
                     const [first] = getFocusableElements(active.$el);
                     if (first) {
@@ -199,11 +194,6 @@ export default {
 
                 const active = this.getActive();
                 if (!active || active.$el !== current) {
-                    return;
-                }
-
-                if (keyCode === keyMap.ESC) {
-                    closeDropdown(e, active);
                     return;
                 }
 
@@ -380,12 +370,6 @@ export default {
         },
     },
 };
-
-function closeDropdown(e, drop) {
-    e.preventDefault();
-    drop.hide(false);
-    drop.targetEl?.focus();
-}
 
 function getFocusableElements(el) {
     return $$(selFocusable, el).filter(

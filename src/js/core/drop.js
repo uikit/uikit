@@ -29,7 +29,6 @@ import Container from '../mixin/container';
 import {
     isHashTargetOutside,
     maybeDefaultPreventClick,
-    onEscape,
     onOutsidePointer,
     onParentScroll,
     selFocusVisible,
@@ -41,6 +40,7 @@ import Position, {
     storeScrollPosition,
 } from '../mixin/position';
 import Togglable from '../mixin/togglable';
+import { addLayer } from '../util/layer';
 import { createScope } from '../util/scope';
 import { preventBackgroundScroll } from '../util/scroll';
 import { MouseTracker } from './internal/mouse-tracker';
@@ -214,7 +214,7 @@ export default {
 
                 const scope = createScope().add(
                     ...listenForResize(this),
-                    listenForEscClose(this),
+                    addLayer(this.$el, (e) => closeOnEscape(this, e)),
                     listenForFocusClose(this),
                     listenForBackgroundClose(this),
                     this.autoUpdate && listenForScroll(this),
@@ -436,8 +436,15 @@ function listenForScroll(drop) {
     return onParentScroll(drop.$el, () => drop.$emit());
 }
 
-function listenForEscClose(drop) {
-    return onEscape(() => drop.hide(false));
+function closeOnEscape(drop, e) {
+    e.preventDefault();
+
+    // Focus before hiding, a toggle with `focus` mode would show the drop again otherwise
+    if (matches(drop.$el, ':focus-within')) {
+        drop.targetEl?.focus();
+    }
+
+    drop.hide(false);
 }
 
 function listenForScrollClose(drop) {

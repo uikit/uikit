@@ -18,9 +18,10 @@ import {
 import { generateId } from '../api/instance';
 import { parseOptions } from '../api/options';
 import Container from '../mixin/container';
-import { onEscape, onParentScroll } from '../mixin/event';
+import { onParentScroll } from '../mixin/event';
 import Position from '../mixin/position';
 import Togglable from '../mixin/togglable';
+import { addLayer } from '../util/layer';
 import { createScope } from '../util/scope';
 
 export default {
@@ -111,7 +112,7 @@ export default {
                         : `${align}-${flipPosition(dir)}`;
 
                 this.showScope.add(
-                    onEscape(this.hide),
+                    addLayer(tooltip, this.hide),
                     on(document, pointerDown, ({ target }) => {
                         if (!this.$el.contains(target)) {
                             this.hide();
