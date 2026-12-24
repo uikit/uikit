@@ -115,6 +115,7 @@
 - Fix original `title` attribute being lost if Tooltip is triggered again during its `delay`
 - Fix error when an open Lightbox is removed from the page, leaving its components connected
 - Fix components being reset when an attribute with a list or object option is set again to the same value
+- Fix error preventing components from being initialized if an element has a `constructor` attribute
 
 ## 3.25.34 (December 21, 2026)
 

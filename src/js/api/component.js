@@ -4,7 +4,7 @@ import App from './app';
 const PREFIX = 'uk-';
 const elementComponents = new WeakMap();
 
-export const components = {};
+export const components = Object.create(null);
 
 export function component(name, options) {
     const id = PREFIX + hyphenate(name);
