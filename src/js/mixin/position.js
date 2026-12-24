@@ -20,20 +20,16 @@ export default {
 
     methods: {
         positionAt(element, target, boundary) {
-            let offset = [this.getPositionOffset(element), this.getShiftOffset(element)];
-            const placement = [this.flip && 'flip', this.shift && 'shift'];
-
+            const offset = [this.getPositionOffset(element), this.getShiftOffset(element)];
             const attach = {
                 element: [this.inset ? this.dir : flipPosition(this.dir), this.align],
                 target: [this.dir, this.align],
             };
 
-            if (this.axis === 'y') {
-                for (const prop in attach) {
-                    attach[prop].reverse();
-                }
-                offset.reverse();
-                placement.reverse();
+            // Steps expect `[x, y]`
+            const main = this.axis === 'x' ? 0 : 1;
+            if (main) {
+                [offset, attach.element, attach.target].forEach((values) => values.reverse());
             }
 
             const restoreScrollPosition = storeScrollPosition(element);
@@ -42,15 +38,19 @@ export default {
             const elDim = dimensions(element);
             css(element, { top: -elDim.height, left: -elDim.width });
 
-            positionAt(element, target, {
+            const placement = positionAt(element, target, {
+                main,
                 attach,
                 offset,
                 boundary,
-                placement,
+                flip: this.flip,
+                shift: this.shift,
                 viewportOffset: this.getViewportOffset(element),
             });
 
             restoreScrollPosition();
+
+            return placement;
         },
 
         getPositionOffset(element = this.$el) {

@@ -7,7 +7,6 @@ import {
     isFocusable,
     isTouch,
     matches,
-    offset,
     on,
     once,
     pointerDown,
@@ -102,14 +101,12 @@ export default {
                 }
 
                 const update = () => this.positionAt(tooltip, this.$el);
-                update();
+                const [dir, align] = update();
+                const side = flipPosition(dir);
 
-                const [dir, align] = getAlignment(tooltip, this.$el, this.pos);
-
-                this.origin =
-                    this.axis === 'y'
-                        ? `${flipPosition(dir)}-${align}`
-                        : `${align}-${flipPosition(dir)}`;
+                this.origin = includes(['top', 'bottom'], dir)
+                    ? `${side}-${align}`
+                    : `${align}-${side}`;
 
                 this.showScope.add(
                     addLayer(tooltip, this.hide),
@@ -144,31 +141,6 @@ function makeFocusable(el) {
     if (!isFocusable(el)) {
         el.tabIndex = 0;
     }
-}
-
-function getAlignment(el, target, [dir, align]) {
-    const elOffset = offset(el);
-    const targetOffset = offset(target);
-    const properties = [
-        ['left', 'right'],
-        ['top', 'bottom'],
-    ];
-
-    for (const props of properties) {
-        if (elOffset[props[0]] >= targetOffset[props[1]]) {
-            dir = props[1];
-            break;
-        }
-        if (elOffset[props[1]] <= targetOffset[props[0]]) {
-            dir = props[0];
-            break;
-        }
-    }
-
-    const props = includes(properties[0], dir) ? properties[1] : properties[0];
-    align = props.find((prop) => elOffset[prop] === targetOffset[prop]) || 'center';
-
-    return [dir, align];
 }
 
 function parseProps(options) {

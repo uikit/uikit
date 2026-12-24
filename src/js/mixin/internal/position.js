@@ -14,93 +14,121 @@ export const dirs = [
     ['height', 'y', 'top', 'bottom'],
 ];
 
+// Returns where the element landed as `[dir, align]`, `align` is `center` if it was shifted
 export function positionAt(element, target, options) {
-    if (!isArray(target)) {
-        target = [target, target];
-    }
+    const { attach, main, position, shifted } = shift(
+        flip(
+            attachTo({ ...options, element, target: isArray(target) ? target : [target, target] }),
+        ),
+    );
 
-    offset(element, getPosition(element, target, options));
+    offset(element, position);
+
+    return [attach.target[main], shifted ? 'center' : attach.target[1 - main]];
 }
 
-function getPosition(element, target, options) {
-    const position = attachTo(element, target, options);
-    const { boundary, viewportOffset, placement } = options;
+function attachTo(state) {
+    const { element, target, attach, offset: offsetBy } = state;
+    let position = offset(element);
 
-    let offsetPosition = position;
-    for (const [i, [prop, , start, end]] of Object.entries(dirs)) {
-        const viewport = getViewport(element, target[i], viewportOffset, boundary, i);
-
-        if (isWithin(position, viewport, i)) {
-            continue;
-        }
-
-        let offsetBy = 0;
-
-        if (placement[i] === 'flip') {
-            const attach = options.attach.target[i];
-            if (
-                (attach === end && position[end] <= viewport[end]) ||
-                (attach === start && position[start] >= viewport[start])
-            ) {
-                continue;
-            }
-
-            offsetBy = flip(element, target, options, i)[start] - position[start];
-
-            const scrollArea = getScrollArea(element, target[i], viewportOffset, i);
-
-            if (!isWithin(applyOffset(position, offsetBy, i), scrollArea, i)) {
-                if (isWithin(position, scrollArea, i)) {
-                    continue;
-                }
-
-                if (options.recursion) {
-                    return false;
-                }
-
-                const newPos = flipAxis(element, target, options);
-
-                if (newPos && isWithin(newPos, scrollArea, 1 - i)) {
-                    return newPos;
-                }
-
-                continue;
-            }
-        } else if (placement[i] === 'shift') {
-            const targetOffset = offset(target[i]);
-            const axisOffset = options.offset[i];
-            offsetBy =
-                clamp(
-                    clamp(position[start], viewport[start], viewport[end] - position[prop]),
-                    targetOffset[start] - position[prop] + axisOffset,
-                    targetOffset[end] - axisOffset,
-                ) - position[start];
-        }
-
-        offsetPosition = applyOffset(offsetPosition, offsetBy, i);
-    }
-
-    return offsetPosition;
-}
-
-function attachTo(element, target, { attach, offset: offsetBy }) {
-    let elOffset = offset(element);
-
-    for (const [i, [prop, , start, end]] of Object.entries(dirs)) {
+    for (const [i, [prop, , start, end]] of dirs.entries()) {
         const targetOffset =
             attach.target[i] === attach.element[i] ? offsetViewport(target[i]) : offset(target[i]);
 
-        elOffset = applyOffset(
-            elOffset,
+        position = applyOffset(
+            position,
             targetOffset[start] -
-                elOffset[start] +
+                position[start] +
                 moveBy(attach.target[i], end, targetOffset[prop]) -
-                moveBy(attach.element[i], end, elOffset[prop]) +
+                moveBy(attach.element[i], end, position[prop]) +
                 offsetBy[i],
             i,
         );
     }
-    return elOffset;
+
+    return { ...state, position };
+}
+
+// Tries the opposite side first, then the other axis
+function flip(state) {
+    if (!state.flip) {
+        return state;
+    }
+
+    const flipped = flipSide(state);
+    if (flipped) {
+        return flipped;
+    }
+
+    const swapped = flipSide(attachTo(swapAxes(state)));
+    return swapped && isWithin(swapped.position, getScrollArea(state), swapped.main)
+        ? swapped
+        : state;
+}
+
+// Returns nothing if the element can't be scrolled into view on either side
+function flipSide(state) {
+    const { element, target, attach, main, position, viewportOffset, boundary } = state;
+    const [, , start, end] = dirs[main];
+    const viewport = getViewport(element, target[main], viewportOffset, boundary, main);
+    const side = attach.target[main];
+
+    if (
+        isWithin(position, viewport, main) ||
+        (side === end && position[end] <= viewport[end]) ||
+        (side === start && position[start] >= viewport[start])
+    ) {
+        return state;
+    }
+
+    const scrollArea = getScrollArea(state);
+    return [attachTo(oppositeSide(state)), state].find(({ position }) =>
+        isWithin(position, scrollArea, main),
+    );
+}
+
+function shift(state) {
+    const { element, target, main, position, viewportOffset, boundary } = state;
+    const i = 1 - main;
+    const [prop, , start, end] = dirs[i];
+    const viewport = state.shift && getViewport(element, target[i], viewportOffset, boundary, i);
+
+    if (!viewport || isWithin(position, viewport, i)) {
+        return state;
+    }
+
+    const targetOffset = offset(target[i]);
+    const axisOffset = state.offset[i];
+    const offsetBy =
+        clamp(
+            clamp(position[start], viewport[start], viewport[end] - position[prop]),
+            targetOffset[start] - position[prop] + axisOffset,
+            targetOffset[end] - axisOffset,
+        ) - position[start];
+
+    return { ...state, position: applyOffset(position, offsetBy, i), shifted: offsetBy !== 0 };
+}
+
+function oppositeSide({ attach, offset, main, ...state }) {
+    const flipMain = (sides) => sides.map((side, i) => (i === main ? flipPosition(side) : side));
+    return {
+        ...state,
+        main,
+        attach: { element: flipMain(attach.element), target: flipMain(attach.target) },
+        offset: offset.map((value, i) => (i === main ? -value : value)),
+    };
+}
+
+const swappedSides = { left: 'top', top: 'left', right: 'bottom', bottom: 'right' };
+
+function swapAxes({ attach, offset, main, ...state }) {
+    const swap = (sides) => sides.map((side) => swappedSides[side] || side).reverse();
+    return {
+        ...state,
+        main: 1 - main,
+        attach: { element: swap(attach.element), target: swap(attach.target) },
+        offset: [...offset].reverse(),
+    };
 }
 
 function applyOffset(position, offset, i) {
@@ -130,9 +158,10 @@ export function getViewport(element, target, viewportOffset, boundary, i) {
     return viewport;
 }
 
-function getScrollArea(element, target, viewportOffset, i) {
-    const [prop, axis, start, end] = dirs[i];
-    const [scrollElement] = commonScrollParents(element, target);
+// Area the element can be scrolled into view along the main axis
+function getScrollArea({ element, target, main, viewportOffset }) {
+    const [prop, axis, start, end] = dirs[main];
+    const [scrollElement] = commonScrollParents(element, target[main]);
     const viewport = offsetViewport(scrollElement);
 
     if (['auto', 'scroll'].includes(css(scrollElement, `overflow-${axis}`))) {
@@ -162,45 +191,4 @@ function getIntersectionArea(...rects) {
 function isWithin(positionA, positionB, i) {
     const [, , start, end] = dirs[i];
     return positionA[start] >= positionB[start] && positionA[end] <= positionB[end];
-}
-
-function flip(element, target, { offset, attach }, i) {
-    return attachTo(element, target, {
-        attach: {
-            element: flipAttach(attach.element, i),
-            target: flipAttach(attach.target, i),
-        },
-        offset: flipOffset(offset, i),
-    });
-}
-
-function flipAxis(element, target, options) {
-    return getPosition(element, target, {
-        ...options,
-        attach: {
-            element: options.attach.element.map(flipAttachAxis).reverse(),
-            target: options.attach.target.map(flipAttachAxis).reverse(),
-        },
-        offset: [...options.offset].reverse(),
-        placement: [...options.placement].reverse(),
-        recursion: true,
-    });
-}
-
-function flipAttach(attach, i) {
-    const newAttach = [...attach];
-    newAttach[i] = flipPosition(attach[i]);
-    return newAttach;
-}
-
-const flippedAxis = { left: 'top', top: 'left', right: 'bottom', bottom: 'right' };
-
-function flipAttachAxis(prop) {
-    return flippedAxis[prop] || prop;
-}
-
-function flipOffset(offset, i) {
-    offset = [...offset];
-    offset[i] *= -1;
-    return offset;
 }
