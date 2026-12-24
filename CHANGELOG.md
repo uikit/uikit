@@ -102,6 +102,7 @@
 - Fix ESC closing all open layers at once instead of only the one opened last in Modal, Offcanvas, Lightbox, Drop, Navbar, Dropnav and Tooltip components
 - Fix focus not returning to the toggle when closing with ESC while the focus is inside in Drop component
 - Fix ESC closing layers instead of only canceling the text composition of an input method in Modal, Offcanvas, Lightbox, Drop, Navbar, Dropnav and Tooltip components
+- Fix dropdowns with their own `uk-dropdown` attribute being initialized twice in Dropnav and Navbar components
 - Fix Tooltip not closing on ESC or when removed while its input has focus
 - Fix Drop and Modal closing when clicking an anchor to a target inside them if its fragment is percent-encoded, not a valid selector or refers to a `name` attribute
 - Fix links targeting form fields by `name` in Scroll and Scrollspy Nav components

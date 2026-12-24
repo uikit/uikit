@@ -353,20 +353,22 @@ export default {
 
         initializeDropdowns() {
             const { animation, dropbar } = this.$props;
-            this.$create(
-                'drop',
-                this.dropdowns.filter((el) => !this.getDropdown(el)),
-                {
-                    ...this.$props,
-                    // The dropbar already reveals its dropdowns
-                    animation: dropbar && isTransition(animation) ? false : animation,
-                    flip: this.flip && !dropbar,
-                    shift: true,
-                    pos: `bottom-${this.align}`,
-                    boundary: false,
-                    boundaryX: this.boundary === true ? this.$el : this.boundary,
-                },
-            );
+            const options = {
+                ...this.$props,
+                // The dropbar already reveals its dropdowns
+                animation: dropbar && isTransition(animation) ? false : animation,
+                flip: this.flip && !dropbar,
+                shift: true,
+                pos: `bottom-${this.align}`,
+                boundary: false,
+                boundaryX: this.boundary === true ? this.$el : this.boundary,
+            };
+
+            for (const el of this.dropdowns.filter((el) => !this.getDropdown(el))) {
+                // Match the attribute, which would create a second component otherwise
+                const name = matches(el, '[uk-dropdown],[data-uk-dropdown]') ? 'dropdown' : 'drop';
+                this.$create(name, el, options);
+            }
         },
     },
 };
