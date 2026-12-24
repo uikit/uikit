@@ -19,7 +19,8 @@ export default {
     },
 
     pull: {
-        percent: (current, next, dir) => (dir < 0 ? 1 - translated(next) : translated(current)),
+        percent: (current, next, dir) =>
+            current && dir > 0 ? translated(current) : 1 - translated(next, dir < 0 ? 100 : 30),
 
         translate: (percent, dir) =>
             dir < 0
@@ -34,7 +35,8 @@ export default {
     },
 
     push: {
-        percent: (current, next, dir) => (dir > 0 ? 1 - translated(next) : translated(current)),
+        percent: (current, next, dir) =>
+            current && dir < 0 ? translated(current) : 1 - translated(next, dir > 0 ? 100 : 30),
 
         translate: (percent, dir) =>
             dir < 0
@@ -53,6 +55,6 @@ export function scale3d(value) {
     return `scale3d(${value}, ${value}, 1)`;
 }
 
-export function opacityPercent(current) {
-    return 1 - css(current, 'opacity');
+export function opacityPercent(current, next) {
+    return current ? 1 - css(current, 'opacity') : Number(css(next, 'opacity'));
 }

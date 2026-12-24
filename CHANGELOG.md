@@ -118,6 +118,7 @@
 - Fix unit being ignored if a preceding stop has a position but no unit in Parallax component
 - Fix dropbar resize observer not being disconnected when showing a nested drop or removing the Dropnav component
 - Fix active drag not being aborted when the component is disconnected or reset in Slider, Slideshow, Sortable and Overflow Drag components
+- Fix dragging while bouncing back from the first or last slide in Slider and Slideshow components
 - Fix `uk-logo-inverse` with `uk-svg` in Logo component
 - Fix content jumping when an animated sticky becomes inactive, e.g. at its `media` breakpoint, in Sticky component
 - Fix Enter and Space keys not working on links, buttons and inputs inside a toggle in Toggle component

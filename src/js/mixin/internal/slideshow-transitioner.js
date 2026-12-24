@@ -55,12 +55,11 @@ export default function createTransitioner(prev, next, dir, { animation, easing 
         },
 
         percent() {
-            // The first Lightbox slide only animates in
-            return prev ? percent(prev, next, dir) : 1 - percent(next, next, dir);
+            return percent(prev, next, dir);
         },
 
         getDistance() {
-            return prev?.offsetWidth;
+            return (prev || next).offsetWidth;
         },
     };
 }

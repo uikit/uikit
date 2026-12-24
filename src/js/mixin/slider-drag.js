@@ -69,10 +69,15 @@ function start(cmp, e) {
 
     if (cmp._transitioner) {
         cmp.percent = cmp._transitioner.percent();
-        state.distance -= cmp._transitioner.getDistance() * cmp.percent * cmp.dir;
-
         cmp._transitioner.cancel();
         cmp._transitioner.translate(cmp.percent);
+
+        // Bouncing back from an edge, turn it into the drag past that edge
+        if (cmp.index === cmp.prevIndex) {
+            reverse(cmp);
+        }
+
+        state.distance -= cmp._transitioner.getDistance() * cmp.percent * cmp.dir;
 
         cmp.dragging = true;
 
@@ -129,8 +134,7 @@ function end(cmp, state) {
         const reversed = !edge && state.lastDelta * cmp.dir > 0;
 
         if (edge || reversed) {
-            cmp.percent = 1 - cmp.percent;
-            cmp.dir *= -1;
+            reverse(cmp);
         }
 
         if (reversed) {
@@ -143,13 +147,17 @@ function end(cmp, state) {
 
         if (edge) {
             cmp._show(false, cmp.index, true);
-            cmp._transitioner = null;
         } else {
             cmp.show(cmp.dir > 0 ? 'next' : 'previous', true);
         }
     }
 
     cmp.percent = null;
+}
+
+function reverse(cmp) {
+    cmp.percent = 1 - cmp.percent;
+    cmp.dir *= -1;
 }
 
 function getDistance(cmp, prev, next) {

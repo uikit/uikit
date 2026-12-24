@@ -183,7 +183,6 @@ export default {
             if (stack !== this.stack) {
                 return;
             }
-            this._transitioner = null;
             // The index changed even if the animation was canceled
             prev && trigger(prev, 'itemhidden', [this]);
             trigger(next, 'itemshown', [this]);
@@ -204,7 +203,7 @@ export default {
             return this.getIndex(index, prevIndex);
         },
 
-        _show(prev, next, force) {
+        async _show(prev, next, force) {
             if (!force && !prev) {
                 this._translate(1);
                 return;
@@ -220,7 +219,12 @@ export default {
 
             const running = transitioner.show(duration, this.percent, length > 1);
             this._transitioner = transitioner;
-            return running;
+            await running;
+
+            // Dragging takes over the transitioner
+            if (this._transitioner === transitioner && !this.dragging) {
+                this._transitioner = null;
+            }
         },
 
         // Activates slides without a transition, e.g. while dragging

@@ -16,7 +16,7 @@ export default function createTransitioner(prev, next, dir, { center, easing, ge
     const nextIndex = slides.indexOf(next);
     const from = prev
         ? getLeft(geometry, prev, center)
-        : getLeft(geometry, next, center) + widths[nextIndex] * dir;
+        : getLeft(geometry, next, center) - widths[nextIndex] * dir * sign;
     const to = next ? getLeft(geometry, next, center) : from + widths[prevIndex] * dir * sign;
     const follow = followLatest();
 
@@ -71,7 +71,8 @@ export default function createTransitioner(prev, next, dir, { center, easing, ge
 
         percent() {
             const x = new DOMMatrix(css(list, 'transform')).m41 * sign;
-            return Math.abs((x + from) / (to - from));
+            // Negative if dragged past an edge by more than a slide
+            return (x + from) / (from - to);
         },
 
         getDistance() {
