@@ -268,6 +268,7 @@ export default {
             }
 
             this.targetEl = target;
+            this.target = undefined; // reset cached value
 
             clearTimers(this);
 
@@ -437,14 +438,12 @@ function setAriaOwns({ targetEl, $el }) {
 
 function listenForResize(drop) {
     const update = () => drop.$emit();
-    return [
-        observeViewportResize(update),
-        observeResize(overflowParents(drop.$el).concat(drop.target), update),
-    ];
+    const parents = [drop.$el, ...drop.target].flatMap(overflowParents);
+    return [observeViewportResize(update), observeResize(parents.concat(drop.target), update)];
 }
 
 function listenForScroll(drop) {
-    return onParentScroll(drop.$el, () => drop.$emit());
+    return onParentScroll([drop.$el, ...drop.target], () => drop.$emit());
 }
 
 function closeOnEscape(drop, e) {
@@ -459,7 +458,7 @@ function closeOnEscape(drop, e) {
 }
 
 function listenForScrollClose(drop) {
-    return onParentScroll(drop.$el, () => drop.hide(false));
+    return onParentScroll([drop.$el, ...drop.target], () => drop.hide(false));
 }
 
 function listenForFocusClose(drop) {

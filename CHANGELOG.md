@@ -83,6 +83,7 @@
 - Fix sorting items within a row in RTL in Sortable component
 - Fix positioning and stretching edge cases in Drop and Tooltip components
 - Fix animation origin in Tooltip component if it flips to the other axis or its target has a border or the same size
+- Fix Drop with `container` not following its target or closing with `close-on-scroll` when the target's scroll container is scrolled or resized
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly
 - Fix extra top margin on stacked notifications after the first notification closes
 - Fix Notification triggering the `close` event twice when closed during its open transition or while already closing

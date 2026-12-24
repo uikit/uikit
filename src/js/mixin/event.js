@@ -7,6 +7,7 @@ import {
     pointerCancel,
     pointerDown,
     pointerUp,
+    toNodes,
 } from 'uikit-util';
 import { keyMap } from '../util/keys';
 
@@ -57,6 +58,7 @@ export function onOutsidePointer(handler, isOutside, isEligible) {
     });
 }
 
-export function onParentScroll(el, handler) {
-    return on([document, ...overflowParents(el)], 'scroll', handler, { passive: true });
+export function onParentScroll(els, handler) {
+    const parents = toNodes(els).flatMap(overflowParents);
+    return on([document, ...parents], 'scroll', handler, { passive: true });
 }
