@@ -286,6 +286,11 @@ export default {
                     prev = active;
                     active.hide(false, false);
                 }
+
+                // Hiding a nested drop reactivates this one
+                if (isActive(this)) {
+                    return;
+                }
                 delay = false;
             }
 
@@ -297,7 +302,13 @@ export default {
             addClass(this.$el, this.clsEnter);
 
             this.showTimer = setTimeout(
-                () => this.toggleElement(this.$el, true),
+                () => {
+                    this.toggleElement(this.$el, true);
+                    // `beforeshow` was prevented
+                    if (!isActive(this)) {
+                        removeClass(this.$el, this.clsEnter);
+                    }
+                },
                 (delay && this.delayShow) || 0,
             );
         },
