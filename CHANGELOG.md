@@ -89,6 +89,8 @@
 - Fix tapping during a forward transition returning to the previous slide in Slider and Slideshow components
 - Fix moving back past the first set with `sets` and `center` options in finite Slider component
 - Fix last slides not being reachable with `sets` and `center` options in Slider component
+- Fix extra sets caused by rounding differences in Firefox with `sets` option in Slider component
+- Fix initial `index` being ignored if it does not start a set with `sets` option in Slider component
 - Fix wrong slide being marked as active if the target slide does not start a set with `sets` option in Slider component
 - Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, and keep playing while focus moves within the hover target
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern

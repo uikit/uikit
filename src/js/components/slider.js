@@ -27,6 +27,9 @@ import {
 } from './internal/slider-geometry';
 import createTransitioner from './internal/slider-transitioner';
 
+// Firefox reports slightly different widths for equally sized slides
+const tolerance = 0.005;
+
 export default {
     mixins: [Class, Slider, SliderReactive, SliderParallax, SliderPreload],
 
@@ -62,8 +65,7 @@ export default {
             }
 
             const { widths, max } = measureWidths(this.list, this.slides);
-            // 0.005: Firefox reports different widths for calc(100% / 3)
-            const index = widths.findIndex((_, i) => sum(widths.slice(0, i)) >= max - 0.005);
+            const index = widths.findIndex((_, i) => sum(widths.slice(0, i)) >= max - tolerance);
 
             return ~index ? index : this.length - 1;
         },
@@ -79,14 +81,15 @@ export default {
             for (let i = 0; i < this.length; i++) {
                 const slideWidth = widths[i];
 
-                if (left + slideWidth > width) {
+                if (left + slideWidth > width + tolerance) {
                     left = 0;
                 }
 
                 if (this.center) {
                     if (
                         left < width / 2 &&
-                        left + slideWidth + widths[getIndex(i + 1, this.slides)] / 2 > width / 2
+                        left + slideWidth + widths[getIndex(i + 1, this.slides)] / 2 >
+                            width / 2 + tolerance
                     ) {
                         sets.push(i);
                         left = (width - slideWidth) / 2;
@@ -263,7 +266,7 @@ export default {
             }
         },
 
-        getValidIndex(index = this.index, prevIndex = this.prevIndex, dir = this.dir) {
+        getValidIndex(index = this.index, prevIndex = this.prevIndex, dir = this.dir || 1) {
             index = this.getIndex(index, prevIndex);
 
             let prev;
