@@ -44,11 +44,9 @@ export default function createTransitioner(prev, next, dir, { center, easing, ge
         },
 
         translate(percent) {
-            if (percent !== this.percent()) {
-                const remaining = this.getDistance() * dir * sign * (1 - percent);
-                const x = clamp(remaining - to, -totalWidth, width);
-                css(list, 'transform', translate(x * sign, 'px'));
-            }
+            const remaining = this.getDistance() * dir * sign * (1 - percent);
+            const x = clamp(remaining - to, -totalWidth, width);
+            css(list, 'transform', translate(x * sign, 'px'));
 
             const { actives, itemIn, itemOut } = getItems(geometry, prev, next, center);
 

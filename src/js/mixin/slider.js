@@ -84,6 +84,14 @@ export default {
     watch: {
         slides(slides, prev) {
             if (prev) {
+                // Follow the current slides if others were added or removed
+                for (const key of ['index', 'prevIndex']) {
+                    const index = slides.indexOf(prev[this[key]]);
+                    if (~index) {
+                        this[key] = index;
+                    }
+                }
+
                 this.$emit();
             }
         },
@@ -158,6 +166,11 @@ export default {
             const next = this.slides[nextIndex];
 
             if (prev === next) {
+                // The index may be out of range after slides were removed
+                if (this.index !== nextIndex) {
+                    this.index = nextIndex;
+                    this.$emit();
+                }
                 reset();
                 return;
             }

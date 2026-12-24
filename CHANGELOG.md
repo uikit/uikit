@@ -94,6 +94,9 @@
 - Fix extra sets caused by rounding differences in Firefox with `sets` option in Slider component
 - Fix initial `index` being ignored if it does not start a set with `sets` option in Slider component
 - Fix wrong slide being marked as active if the target slide does not start a set with `sets` option in Slider component
+- Fix current slide disappearing after slides were removed in Slider and Slideshow components
+- Fix current slide changing if slides are added or removed before it in Slider and Slideshow components
+- Fix initial `index` being ignored in finite Slider component in RTL
 - Fix videos with `autoplay: hover` in Video component: make `hover-target` focusable, start playback on keyboard focus only instead of tap or click, and keep playing while focus moves within the hover target
 - Fix Navbar and Dropnav keyboard navigation to follow the disclosure pattern
 - Fix dropbar closing while hovered after clicking another nav item in Navbar and Dropnav components

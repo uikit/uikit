@@ -1,3 +1,5 @@
+import { hasClass } from 'uikit-util';
+
 export default {
     update: {
         write() {
@@ -7,7 +9,12 @@ export default {
 
             const index = this.getValidIndex();
 
-            if (!~this.prevIndex || this.index !== index) {
+            // No slide is active after the active one was removed
+            if (
+                !~this.prevIndex ||
+                this.index !== index ||
+                !hasClass(this.slides, this.clsActive)
+            ) {
                 this.show(index);
             } else {
                 this._restorePosition?.();
