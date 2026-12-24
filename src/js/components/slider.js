@@ -25,7 +25,7 @@ import {
     measureWidths,
     sum,
 } from './internal/slider-geometry';
-import Transitioner from './internal/slider-transitioner';
+import createTransitioner from './internal/slider-transitioner';
 
 export default {
     mixins: [Class, Slider, SliderReactive, SliderParallax, SliderPreload],
@@ -61,16 +61,9 @@ export default {
                 return this.sets.at(-1);
             }
 
-            let lft = 0;
             const { widths, max } = measureWidths(this.list, this.slides);
-            const index = widths.findIndex((width) => {
-                // 0.005: Firefox reports different widths for calc(100% / 3)
-                if (lft >= max - 0.005) {
-                    return true;
-                }
-
-                lft += width;
-            });
+            // 0.005: Firefox reports different widths for calc(100% / 3)
+            const index = widths.findIndex((_, i) => sum(widths.slice(0, i)) >= max - 0.005);
 
             return ~index ? index : this.length - 1;
         },
@@ -215,7 +208,7 @@ export default {
         _createTransitioner(prev, next, dir, options) {
             const { list, slides, center } = this;
             const geometry = measure(list, slides);
-            return Transitioner(prev, next, dir, { ...options, list, geometry, center });
+            return createTransitioner(prev, next, dir, { ...options, list, geometry, center });
         },
 
         reorder() {
@@ -273,20 +266,11 @@ export default {
         getValidIndex(index = this.index, prevIndex = this.prevIndex, dir = this.dir) {
             index = this.getIndex(index, prevIndex);
 
-            if (!this.sets) {
-                return index;
-            }
-
             let prev;
-
-            do {
-                if (includes(this.sets, index)) {
-                    return index;
-                }
-
+            while (this.sets && !includes(this.sets, index) && index !== prev) {
                 prev = index;
                 index = this.getIndex(index + dir, prevIndex);
-            } while (index !== prev);
+            }
 
             return index;
         },

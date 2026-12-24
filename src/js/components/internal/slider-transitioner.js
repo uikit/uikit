@@ -10,7 +10,7 @@ import { getItems, getLeft } from './slider-geometry';
 const transition = createAnimation();
 const sign = isRtl ? -1 : 1;
 
-export default function (prev, next, dir, { center, easing, geometry, list }) {
+export default function createTransitioner(prev, next, dir, { center, easing, geometry, list }) {
     const { slides, width, widths, offsets, totalWidth } = geometry;
     const prevIndex = slides.indexOf(prev);
     const nextIndex = slides.indexOf(next);

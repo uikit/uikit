@@ -1,7 +1,7 @@
 import { addClass, removeClass } from 'uikit-util';
 import { resize } from '../api/observables.js';
 import Animations from './internal/slideshow-animations';
-import Transitioner from './internal/slideshow-transitioner';
+import createTransitioner from './internal/slideshow-transitioner';
 import Slider from './slider.js';
 
 export default {
@@ -26,7 +26,7 @@ export default {
 
     methods: {
         _createTransitioner(prev, next, dir, options) {
-            return Transitioner(prev, next, dir, { ...options, animation: this.animation });
+            return createTransitioner(prev, next, dir, { ...options, animation: this.animation });
         },
     },
 

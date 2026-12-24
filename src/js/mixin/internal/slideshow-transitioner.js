@@ -3,7 +3,7 @@ import { followLatest, notifyTransition, triggerUpdate } from './transition-util
 
 const transition = createAnimation();
 
-export default function Transitioner(prev, next, dir, { animation, easing }) {
+export default function createTransitioner(prev, next, dir, { animation, easing }) {
     const { percent, translate } = animation;
     const to = frames(1);
     const follow = followLatest();
