@@ -124,6 +124,8 @@
 - Fix components being reset when an attribute with a list or object option is set again to the same value
 - Fix error preventing components from being initialized if an element has a `constructor` attribute
 - Fix Drop being treated as open after its `beforeshow` event was prevented
+- Fix Modal and Offcanvas not opening anymore and blocking ESC and background clicks of other modals after their `beforeshow` event was prevented
+- Fix page freezing when opening a Modal or Offcanvas while the `beforehide` event of an open one is prevented
 - Fix open Drop being shown again when `show()` is called while a nested Drop is open
 
 ## 3.25.34 (December 21, 2026)

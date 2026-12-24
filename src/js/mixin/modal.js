@@ -101,14 +101,20 @@ export default {
                 }
 
                 if (!this.stack && active.length) {
-                    Promise.all(active.map((modal) => modal.hide())).then(this.show);
                     e.preventDefault();
-                } else {
-                    active.push(this);
+                    const hiding = active.map((modal) => modal.hide());
+                    // Don't retry if `beforehide` was prevented
+                    if (!active.some((modal) => modal.isToggled())) {
+                        Promise.all(hiding).then(this.show);
+                    }
                 }
             },
 
             show() {
+                if (!includes(active, this)) {
+                    active.push(this);
+                }
+
                 if (this.stack) {
                     css(this.$el, 'zIndex', toFloat(css(this.$el, 'zIndex')) + active.length);
                 }
