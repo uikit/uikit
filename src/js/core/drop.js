@@ -391,14 +391,14 @@ function position(drop) {
 
     css(drop.$el, 'maxWidth', maxWidth);
 
-    drop.positionAt(drop.$el, drop.target, drop.boundary);
+    const place = () => drop.positionAt(drop.$el, drop.target, drop.boundary)[0];
 
-    if (area) {
+    // Fill the space between target and area on the side the drop landed
+    const fill = () => {
         const [prop, axis, start, end] = dirs[main];
         const targetOffset = offset(drop.target[main]);
         const elOffset = offset(drop.$el);
 
-        // Fill the space between target and area on the side the drop landed
         const size =
             targetOffset[start] > elOffset[start]
                 ? targetOffset[drop.inset ? end : start] - area[start]
@@ -409,7 +409,14 @@ function position(drop) {
             [`overflow-${axis}`]: 'auto',
         });
 
-        drop.positionAt(drop.$el, drop.target, drop.boundary);
+        return place();
+    };
+
+    const side = place();
+
+    // Fill again if the drop switches sides with its new size
+    if (area && fill() !== side) {
+        fill();
     }
 
     restoreScrollPosition();

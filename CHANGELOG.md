@@ -82,6 +82,7 @@
 - Fix additional pointers interfering with a drag in Slider, Slideshow and Sortable components
 - Fix sorting items within a row in RTL in Sortable component
 - Fix positioning and stretching edge cases in Drop and Tooltip components
+- Fix stretched Drop not filling the available space if it switches sides while being sized
 - Fix animation origin in Tooltip component if it flips to the other axis or its target has a border or the same size
 - Fix Drop with `container` not following its target or closing with `close-on-scroll` when the target's scroll container is scrolled or resized
 - Fix fade animation in Filter component skipping the fade-out or cutting off the height transition when interrupted repeatedly
