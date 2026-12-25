@@ -3,7 +3,7 @@ import { components, createComponent, getComponent, getComponents } from './comp
 import { callConnected, callDisconnected } from './hooks';
 
 export default function (App) {
-    if (inBrowser && window.MutationObserver) {
+    if (inBrowser) {
         if (document.body) {
             requestAnimationFrame(() => init(App));
         } else {

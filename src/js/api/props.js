@@ -36,7 +36,7 @@ function getProps(opts) {
             continue;
         }
 
-        value = props[key] === Boolean && value === '' ? true : coerce(props[key], value);
+        value = coerce(props[key], value);
 
         if (prop === 'target' && startsWith(value, '_')) {
             continue;

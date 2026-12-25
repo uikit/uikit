@@ -15,15 +15,12 @@ import {
 import { registerTargets } from './targets';
 
 export function initEvents(instance) {
-    let index = 0;
-    for (const event of instance.$options.events || []) {
-        if (hasOwn(event, 'handler')) {
-            registerEvent(instance, event, `_events${index++}`);
-        } else {
-            for (const key in event) {
-                registerEvent(instance, { name: key, handler: event[key] }, `_events${index++}`);
-            }
-        }
+    const events = (instance.$options.events || []).flatMap((event) =>
+        hasOwn(event, 'handler') ? event : defineEvents({}, event),
+    );
+
+    for (const [index, event] of events.entries()) {
+        registerEvent(instance, event, `_events${index}`);
     }
 }
 
