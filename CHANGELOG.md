@@ -137,6 +137,7 @@
 - Fix `show` and `shown` events triggering again when `show()` is called on an open Modal or Offcanvas
 - Fix open Drop being shown again when `show()` is called while a nested Drop is open
 - Fix component not being found or disconnected anymore if the instance it replaced is destroyed again
+- Fix components staying connected if moved into an element that was just removed from the page
 
 ## 3.25.34 (December 21, 2026)
 

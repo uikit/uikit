@@ -10,10 +10,7 @@ export default function (App) {
         attachToElement(el, instance);
 
         instance.$options.el = el;
-
-        if (el.isConnected) {
-            callConnected(instance);
-        }
+        callConnected(instance);
     };
 
     App.prototype.$destroy = function (removeEl = false) {

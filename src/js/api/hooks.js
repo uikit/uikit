@@ -14,7 +14,8 @@ export function callHook(instance, hook) {
 }
 
 export function callConnected(instance) {
-    if (instance._connected) {
+    // The element may already be removed again
+    if (instance._connected || !instance.$el?.isConnected) {
         return;
     }
 
