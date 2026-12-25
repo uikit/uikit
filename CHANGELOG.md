@@ -140,6 +140,7 @@
 - Fix components staying connected if moved into an element that was just removed from the page
 - Fix swipes ending exactly at the left or top edge of the viewport being ignored in Switcher and Offcanvas components
 - Fix attribute changes being ignored for props added with `UIkit.mixin()` after the component was first used
+- Fix `UIkit.use()` not returning `UIkit` if the plugin is already installed
 
 ## 3.25.34 (December 21, 2026)
 

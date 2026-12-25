@@ -11,12 +11,10 @@ export default function (App) {
     App.update = update;
 
     App.use = function (plugin) {
-        if (plugin.installed) {
-            return;
+        if (!plugin.installed) {
+            plugin.call(null, this);
+            plugin.installed = true;
         }
-
-        plugin.call(null, this);
-        plugin.installed = true;
 
         return this;
     };
