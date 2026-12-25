@@ -1,4 +1,14 @@
-import { css, getEventPos, matches, on, once, resetProps, scrollParents, width } from 'uikit-util';
+import {
+    css,
+    getEventPos,
+    isTag,
+    matches,
+    on,
+    once,
+    resetProps,
+    scrollParents,
+    width,
+} from 'uikit-util';
 
 let scrollLocks = 0;
 export function preventBackgroundScroll(el) {
@@ -24,14 +34,15 @@ export function preventBackgroundScroll(el) {
                     prev = pos;
 
                     if (
-                        !scrollParents(e.target).some((scrollParent) => {
-                            if (!el.contains(scrollParent)) {
-                                return false;
-                            }
-
-                            let { scrollHeight, clientHeight } = scrollParent;
-                            return clientHeight < scrollHeight;
-                        })
+                        ![e.target, ...scrollParents(e.target)].some(
+                            (node) =>
+                                el.contains(node) &&
+                                node.clientHeight < node.scrollHeight &&
+                                // Firefox reports `visible` for textareas
+                                ['auto', 'scroll', isTag(node, 'textarea') && 'visible'].includes(
+                                    css(node, 'overflowY'),
+                                ),
+                        )
                     ) {
                         e.preventDefault();
                     }
