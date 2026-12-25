@@ -48,7 +48,7 @@ export default {
 function start(cmp, e) {
     // Relative to the position of the current slides
     const state = { distance: 0, lastDelta: 0 };
-    const tracked = drag(e, cmp.list, {
+    const abort = drag(e, cmp.list, {
         // Take over a running transition right away
         threshold: cmp._transitioner ? 0 : cmp.threshold,
         inertia: 0,
@@ -63,9 +63,11 @@ function start(cmp, e) {
         },
     });
 
-    if (!tracked) {
+    if (!abort) {
         return;
     }
+
+    cmp._abortDrag = abort;
 
     if (cmp._transitioner) {
         cmp.percent = cmp._transitioner.percent();

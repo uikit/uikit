@@ -1,20 +1,15 @@
-import { hasClass } from 'uikit-util';
-
 export default {
     update: {
         write() {
-            if (this.stack.length || this.dragging || this.parallax) {
+            if (!this.length || this.stack.length || this.dragging || this.parallax) {
                 return;
             }
 
             const index = this.getValidIndex();
 
-            // No slide is active after the active one was removed
-            if (
-                !~this.prevIndex ||
-                this.index !== index ||
-                !hasClass(this.slides, this.clsActive)
-            ) {
+            if (!~this.prevIndex || this.index !== index) {
+                this._reset();
+                this.index = index;
                 this.show(index);
             } else {
                 this._restorePosition?.();

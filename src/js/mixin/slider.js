@@ -42,23 +42,11 @@ export default {
     }),
 
     connected() {
-        this.prevIndex = -1;
         this.index = this.getValidIndex(this.$props.index);
-        this.stack = [];
     },
 
     disconnected() {
-        this._stop();
-        this.dragging = false;
-        this.percent = 0;
-        removeClass(
-            children(this.list),
-            this.clsActive,
-            this.clsActivated,
-            this.clsSlideActive,
-            this.clsEnter,
-            this.clsLeave,
-        );
+        this._reset();
     },
 
     computed: {
@@ -82,18 +70,19 @@ export default {
     },
 
     watch: {
-        slides(slides, prev) {
-            if (prev) {
-                // Follow the current slides if others were added or removed
-                for (const key of ['index', 'prevIndex']) {
-                    const index = slides.indexOf(prev[this[key]]);
-                    if (~index) {
-                        this[key] = index;
-                    }
+        slides: {
+            immediate: false,
+
+            handler(slides, prev) {
+                // Start over at the current slide
+                const index = slides.indexOf(prev[this.index]);
+                if (~index) {
+                    this.index = index;
                 }
 
+                this._reset();
                 this.$emit();
-            }
+            },
         },
     },
 
@@ -121,11 +110,23 @@ export default {
             this.stack.splice(1, 0, ...Array(count).fill(index));
         },
 
-        _stop() {
-            this.stack = [];
+        _reset() {
+            this._abortDrag?.();
             this._transitioner?.cancel();
             this._transitioner?.reset();
             this._transitioner = null;
+            this.stack = [];
+            this.dragging = false;
+            this.percent = 0;
+            this.prevIndex = -1;
+            removeClass(
+                children(this.list),
+                this.clsActive,
+                this.clsActivated,
+                this.clsSlideActive,
+                this.clsEnter,
+                this.clsLeave,
+            );
         },
 
         async show(index, force = false) {
@@ -166,11 +167,6 @@ export default {
             const next = this.slides[nextIndex];
 
             if (prev === next) {
-                // The index may be out of range after slides were removed
-                if (this.index !== nextIndex) {
-                    this.index = nextIndex;
-                    this.$emit();
-                }
                 reset();
                 return;
             }

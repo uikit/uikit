@@ -172,9 +172,7 @@ export default {
 
             hide() {
                 this.hideControls();
-
-                removeClass(this.slides, this.clsActive);
-                this._stop();
+                this._reset();
             },
 
             hidden() {
