@@ -96,7 +96,7 @@ export function swipe(options) {
 
                 const { x, y } = getEventPos(e);
 
-                if ((x && Math.abs(pos.x - x) > 100) || (y && Math.abs(pos.y - y) > 100)) {
+                if (Math.abs(pos.x - x) > 100 || Math.abs(pos.y - y) > 100) {
                     setTimeout(() => {
                         trigger(target, 'swipe');
                         trigger(target, `swipe${swipeDirection(pos.x, pos.y, x, y)}`);

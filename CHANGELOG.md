@@ -138,6 +138,7 @@
 - Fix open Drop being shown again when `show()` is called while a nested Drop is open
 - Fix component not being found or disconnected anymore if the instance it replaced is destroyed again
 - Fix components staying connected if moved into an element that was just removed from the page
+- Fix swipes ending exactly at the left or top edge of the viewport being ignored in Switcher and Offcanvas components
 
 ## 3.25.34 (December 21, 2026)
 
