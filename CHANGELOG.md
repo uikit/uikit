@@ -136,6 +136,7 @@
 - Fix page freezing when opening a Modal or Offcanvas while the `beforehide` event of an open one is prevented
 - Fix `show` and `shown` events triggering again when `show()` is called on an open Modal or Offcanvas
 - Fix open Drop being shown again when `show()` is called while a nested Drop is open
+- Fix component not being found or disconnected anymore if the instance it replaced is destroyed again
 
 ## 3.25.34 (December 21, 2026)
 

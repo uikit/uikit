@@ -1,4 +1,4 @@
-import { $$, camelize, hyphenate, isEmpty, isPlainObject } from 'uikit-util';
+import { $$, camelize, hyphenate, isPlainObject } from 'uikit-util';
 import App from './app';
 
 const PREFIX = 'uk-';
@@ -67,21 +67,17 @@ export function getComponent(element, name) {
 }
 
 export function attachToElement(element, instance) {
-    let components = elementComponents.get(element);
-
-    if (!components) {
-        components = {};
-        elementComponents.set(element, components);
-    }
-
+    const components = getComponents(element);
     components[instance.$options.name] = instance;
+    elementComponents.set(element, components);
 }
 
 export function detachFromElement(element, instance) {
-    const components = elementComponents.get(element);
-    delete components?.[instance.$options.name];
+    const { name } = instance.$options;
+    const components = getComponents(element);
 
-    if (isEmpty(components)) {
-        elementComponents.delete(element);
+    // May have been replaced by a newer instance
+    if (components[name] === instance) {
+        delete components[name];
     }
 }
