@@ -6,7 +6,6 @@ import {
     hyphenate,
     isEqual,
     isUndefined,
-    memoize,
     startsWith,
 } from 'uikit-util';
 import { coerce, parseOptions } from './options';
@@ -58,12 +57,6 @@ function getProps(opts) {
     return data;
 }
 
-const getAttributes = memoize((id, props) => {
-    const attributes = Object.keys(props);
-    const filter = [...attributes, id].flatMap((key) => [hyphenate(key), `data-${hyphenate(key)}`]);
-    return { attributes, filter };
-});
-
 export function initPropsObserver(instance) {
     const { $options, $props } = instance;
     const { id, props, el } = $options;
@@ -72,7 +65,7 @@ export function initPropsObserver(instance) {
         return;
     }
 
-    const { attributes, filter } = getAttributes(id, props);
+    const attributes = Object.keys(props);
 
     const observer = new MutationObserver((records) => {
         const data = getProps($options);
@@ -90,7 +83,10 @@ export function initPropsObserver(instance) {
 
     observer.observe(el, {
         attributes: true,
-        attributeFilter: filter,
+        attributeFilter: [...attributes, id].flatMap((key) => [
+            hyphenate(key),
+            `data-${hyphenate(key)}`,
+        ]),
     });
 
     instance.$scope.add(observer);
