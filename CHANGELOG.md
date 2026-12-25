@@ -141,6 +141,7 @@
 - Fix swipes ending exactly at the left or top edge of the viewport being ignored in Switcher and Offcanvas components
 - Fix attribute changes being ignored for props added with `UIkit.mixin()` after the component was first used
 - Fix `UIkit.use()` not returning `UIkit` if the plugin is already installed
+- Fix hooks, events and updates of mixins, including global ones, running twice in components extending a component constructor, e.g. `extends: UIkit.component('modal')`
 
 ## 3.25.34 (December 21, 2026)
 

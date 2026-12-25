@@ -15,6 +15,7 @@ import {
 const strats = {};
 
 strats.events =
+    strats.update =
     strats.watch =
     strats.observe =
     strats.created =
@@ -27,10 +28,6 @@ strats.events =
 
 strats.args = function (parentVal, childVal) {
     return childVal !== false && concatStrat(childVal || parentVal);
-};
-
-strats.update = function (parentVal, childVal) {
-    return concatStrat(parentVal, isFunction(childVal) ? { read: childVal } : childVal);
 };
 
 strats.computed =
@@ -67,14 +64,12 @@ function mergeFnData(parentVal, childVal, vm) {
 
 function concatStrat(parentVal, childVal) {
     parentVal = parentVal && !isArray(parentVal) ? [parentVal] : parentVal;
+    childVal = childVal && !isArray(childVal) ? [childVal] : childVal;
 
-    return childVal
-        ? parentVal
-            ? parentVal.concat(childVal)
-            : isArray(childVal)
-              ? childVal
-              : [childVal]
-        : parentVal;
+    // Skip shared entries, e.g. global mixins are also part of an extended component constructor
+    return parentVal && childVal
+        ? parentVal.concat(childVal.filter((value) => !includes(parentVal, value)))
+        : childVal || parentVal;
 }
 
 function defaultStrat(parentVal, childVal) {

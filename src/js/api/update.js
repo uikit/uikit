@@ -1,8 +1,10 @@
-import { assign, isPlainObject } from 'uikit-util';
+import { assign, isFunction, isPlainObject } from 'uikit-util';
 
 export function initUpdates(instance) {
     instance._data = {};
-    instance._updates = [...(instance.$options.update || [])];
+    instance._updates = (instance.$options.update || []).map((update) =>
+        isFunction(update) ? { read: update } : update,
+    );
 
     instance.$scope.add(() => (instance._updates = instance._data = null));
 }
