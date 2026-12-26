@@ -39,6 +39,10 @@ export default function (App) {
     };
 
     App.prototype.$reset = function () {
+        if (!this._connected) {
+            return;
+        }
+
         callDisconnected(this);
         callConnected(this);
     };
