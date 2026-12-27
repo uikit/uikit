@@ -2,6 +2,10 @@
 
 ## 3.25.34 (December 21, 2026)
 
+### Added
+
+- Add support for pages enforcing Trusted Types (`require-trusted-types-for 'script'`) with a Trusted Types policy named `uikit`
+
 ### Fixed
 
 - Fix Nav sublists losing their list semantics
