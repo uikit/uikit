@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP
+
+### Fixed
+
+- Fix disabled buttons using the styles of enabled buttons in inverse mode
+
 ## 3.25.34 (December 21, 2026)
 
 ### Fixed
